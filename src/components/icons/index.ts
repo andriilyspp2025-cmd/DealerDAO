@@ -1,0 +1,13 @@
+export { default as IconClose } from './IconClose.svelte';
+export { default as IconWeb3 } from './IconWeb3.svelte';
+export { default as IconVault } from './IconVault.svelte';
+export { default as IconShield } from './IconShield.svelte';
+export { default as IconShieldCheck } from './IconShieldCheck.svelte';
+export { default as IconUserAdd } from './IconUserAdd.svelte';
+export { default as IconDeposit } from './IconDeposit.svelte';
+export { default as IconCard } from './IconCard.svelte';
+export { default as IconCrypto } from './IconCrypto.svelte';
+export { default as IconQrCode } from './IconQrCode.svelte';
+export { default as IconDownload } from './IconDownload.svelte';
+export { default as IconSearch } from './IconSearch.svelte';
+export { default as IconMenu } from './IconMenu.svelte';

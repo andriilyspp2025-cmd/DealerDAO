@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <style>
+      .bg { fill: #090909; }
+      .hexagon-fill { fill: #013220; }
+      .hexagon-stroke { stroke: #A6824A; stroke-width: 10; stroke-linejoin: round; }
+      .chart-line { stroke: #A6824A; stroke-width: 8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .bar-outline { fill: #013220; stroke: #A6824A; stroke-width: 7; stroke-linejoin: round; }
+      .vertex-circle { fill: #4A0000; stroke: #A6824A; stroke-width: 7; }
+    </style>
+  </defs>
+
+  <!-- Темний фон Onyx -->
+  <rect width="500" height="500" class="bg" />
+
+  <!-- Основний геометричний шестикутник (Dark British Racing Green) -->
+  <polygon points="250,50 423.2,150 423.2,350 250,450 76.8,350 76.8,150" class="hexagon-fill hexagon-stroke" />
+
+  <!-- Базова горизонтальна лінія графіку -->
+  <line x1="120" y1="330" x2="380" y2="330" class="chart-line" />
+
+  <!-- Строгі порожні стовпчики з дуже мінімальним закругленням (rx="2") -->
+  <rect x="150" y="270" width="45" height="60" rx="2" class="bar-outline" />
+  <rect x="227" y="225" width="45" height="105" rx="2" class="bar-outline" />
+  <rect x="305" y="180" width="45" height="150" rx="2" class="bar-outline" />
+
+  <!-- Лінія тренду -->
+  <line x1="140" y1="240" x2="335" y2="150" class="chart-line" />
+
+  <!-- Акцентна вершина тренду (Oxblood з облямівкою Antique Gold) -->
+  <circle cx="335" cy="150" r="14" class="vertex-circle" />
+
+  <!-- Вершини шестикутника -->
+  <circle cx="250" cy="50" r="18" class="vertex-circle" />
+  <circle cx="423.2" cy="150" r="18" class="vertex-circle" />
+  <circle cx="423.2" cy="350" r="18" class="vertex-circle" />
+  <circle cx="250" cy="450" r="18" class="vertex-circle" />
+  <circle cx="76.8" cy="350" r="18" class="vertex-circle" />
+  <circle cx="76.8" cy="150" r="18" class="vertex-circle" />
+</svg>

@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090909">
+    <title>Часті питання (FAQ) | DealerDAO</title>
+    <meta name="description" content="Відповіді на часті питання про DealerDAO: Provably Fair, калькулятор депозиту, запуск live-кімнат для стрімерів, Computer Vision та оплату карткою.">
+    <meta name="author" content="DealerDAO">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://dealerdao.org/faq.html">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DealerDAO">
+    <meta property="og:url" content="https://dealerdao.org/faq.html">
+    <meta property="og:title" content="Часті питання (FAQ) | DealerDAO">
+    <meta property="og:description" content="Відповіді на часті питання про DealerDAO: Provably Fair, калькулятор депозиту, запуск live-кімнат для стрімерів, Computer Vision та оплату карткою.">
+    <meta property="og:image" content="https://dealerdao.org/assets/Logo/logo-main.svg">
+    <meta property="og:locale" content="uk_UA">
+    <meta property="og:locale:alternate" content="en_US">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@DealerDAO_Off">
+    <meta name="twitter:creator" content="@DealerDAO_Off">
+    <meta name="twitter:title" content="Часті питання (FAQ) | DealerDAO">
+    <meta name="twitter:description" content="Відповіді на часті питання про DealerDAO: Provably Fair, калькулятор депозиту, запуск live-кімнат для стрімерів, Computer Vision та оплату карткою.">
+    <meta name="twitter:image" content="https://dealerdao.org/assets/Logo/logo-main.svg">
+
+    <!-- Schema.org FAQPage Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Чи потрібен мені криптогаманець або знання Web3 для гри?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ні, криптогаманець не обов’язковий. Ви можете поповнювати рахунок звичайною банківською карткою Visa / Mastercard або за допомогою Apple Pay і Google Pay. Конвертація у стейблкоїн USDT відбувається автоматично у фоновому режимі без необхідності зберігати seed-фрази чи оплачувати комісії мережі (gas fee)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Як перевірити чесність роздачі карт (Provably Fair)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "У вікні трансляції кожної кімнати є дія «Перевірити роздачу» (Verify this hand). Натиснувши її, ви отримуєте криптографічний хеш раунду та посилання на незмінний on-chain запис. Система Computer Vision фіксує кожну витягнуту з шуза карту та звіряє її зі згенерованим хешем колоди."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Що таке індикатор Bankroll Health і навіщо він потрібен?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Bankroll Health — це публічний показник платоспроможності столу в реальному часі. Він відображає співвідношення поточного банкролу кімнати до встановлених лімітів ставок: Зелений (Healthy, >80%), Жовтий (Warning, 50-80%) та Червоний (Low, <50%). Це гарантує, що у дилера завжди є кошти для моментальної виплати будь-якого вашого виграшу."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Як стати дилером та запустити власну ігрову кімнату?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Процес складається з чотирьох простих кроків: 1) Скористайтеся калькулятором на сайті та оберіть гру (Blackjack, Roulette, Baccarat, Poker); 2) Внесіть стартовий банкрол у свій персональний MPC-ваулт; 3) Пройдіть швидку AML-перевірку особи дилера; 4) Налаштуйте веб-камеру, підключіть Computer Vision і починайте прямий ефір."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Що таке ізольовані MPC-ваулти і чим вони безпечніші за рахунки звичайних казино?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "MPC (Multi-Party Computation) ваулт — це криптографічно захищене сховище, ключі до якого розділені між учасниками. Кошти кожної окремої кімнати ізольовані: вони ніколи не змішуються з коштами інших дилерів чи самої платформи DealerDAO. Навіть у разі збою в одній кімнаті інші залишаються на 100% захищеними."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" type="image/svg+xml" href="assets/Logo/logo-mini.svg">
+    <link rel="icon" type="image/png" href="assets/Logo/logo-mini.png">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/tokens.css?v=1.3">
+    <link rel="stylesheet" href="css/base.css?v=1.3">
+    <link rel="stylesheet" href="css/components.css?v=1.3">
+    <link rel="stylesheet" href="css/layout.css?v=1.3">
+  </head>
+  <body data-page="faq">
+    <a class="skip-link" href="#main" data-i18n="skipLink">Перейти до основного вмісту</a>
+
+    <header class="site-header">
+      <div class="container header-container">
+        <nav class="site-nav" aria-label="Головна навігація" data-i18n-aria="mainNavAria">
+          <a class="site-logo" href="index.html" aria-label="Головна сторінка DealerDAO" data-i18n-aria="navLogoAria">
+            <img class="logo-mark" src="assets/Logo/logo-main.svg" alt="" aria-hidden="true">
+            <img class="logo-text" src="assets/Logo/logo-text.svg" alt="DealerDAO">
+          </a>
+          <div class="nav-menu" id="main-menu">
+            <a href="index.html#live-rooms" data-i18n="navLiveRooms">Лайв-кімнати</a>
+            <a href="index.html#how-it-works" data-i18n="navHowItWorks">Як це працює</a>
+            <a href="index.html#security" data-i18n="navSecurity">Безпека</a>
+            <a href="about.html" data-i18n="navAbout">Про нас</a>
+            <a href="faq.html" class="is-active" aria-current="page" data-i18n="footerFaq">Часті питання</a>
+            <a href="contact.html" data-i18n="footerContact">Контакти</a>
+            <a href="dealer.html" data-i18n="navForDealers">Дилерам</a>
+            <a href="index.html#calculator" data-i18n="navSignIn">Увійти</a>
+            <button type="button" class="btn btn-primary button-gold nav-deposit-btn" data-modal-target="deposit-modal">
+              <svg class="btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+              <span data-i18n="navDeposit">Внести депозит</span>
+            </button>
+          </div>
+          <div class="nav-actions">
+            <div class="lang-switch" role="group" aria-label="Вибір мови" data-i18n-aria="langSwitchAria">
+              <svg class="lang-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1 4-10z"/></svg>
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" aria-label="English" data-i18n-aria="langEnAria">EN</button>
+              <button type="button" class="lang-btn is-active" data-lang="uk" aria-pressed="true" aria-label="Українська" data-i18n-aria="langUkAria">UA</button>
+            </div>
+            <button class="menu-toggle" type="button" aria-label="Відкрити меню" aria-expanded="false" aria-controls="main-menu" data-i18n-aria="menuOpenAria">
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="faq-section" aria-labelledby="faq-title">
+        <div class="container">
+          <nav class="breadcrumb-nav" aria-label="Навігаційний ланцюжок" data-i18n-aria="breadcrumbAria">
+            <a href="index.html" class="back-link">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              <span data-i18n="contactBackHome">Повернутися на головну</span>
+            </a>
+          </nav>
+
+          <header class="faq-header">
+            <p class="hero-badge">
+              <svg class="badge-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span data-i18n="faqBadge">FAQ та Довідковий центр</span>
+            </p>
+            <h1 id="faq-title" data-i18n="faqTitle">Часті питання</h1>
+            <p class="faq-subtitle" data-i18n="faqSubtitle">Дізнайтеся все про децентралізований live-геймінг, роботу ізольованих MPC-ваултів, перевірку чесності роздач та початок гри без криптобар’єрів.</p>
+          </header>
+
+          <div class="faq-controls">
+            <!-- Search Bar -->
+            <div class="faq-search-wrapper">
+              <span class="faq-search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
+              <input type="search" id="faq-search" class="faq-search-input" placeholder="Пошук за питаннями або ключовими словами..." data-i18n-placeholder="faqSearchPlaceholder" autocomplete="off" aria-label="Пошук за питаннями">
+              <button type="button" id="faq-search-clear" class="faq-search-clear" hidden aria-label="Очистити пошук" data-i18n-aria="faqSearchClear">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="faq-categories" role="group" aria-label="Категорії питань">
+              <button type="button" class="faq-cat-btn is-active" data-category="all" aria-pressed="true" data-i18n="faqCatAll">Всі питання</button>
+              <button type="button" class="faq-cat-btn" data-category="players" aria-pressed="false" data-i18n="faqCatPlayers">Гравцям</button>
+              <button type="button" class="faq-cat-btn" data-category="dealers" aria-pressed="false" data-i18n="faqCatDealers">Дилерам і стрімерам</button>
+              <button type="button" class="faq-cat-btn" data-category="security" aria-pressed="false" data-i18n="faqCatSecurity">Чесність і Безпека</button>
+              <button type="button" class="faq-cat-btn" data-category="payments" aria-pressed="false" data-i18n="faqCatPayments">Платежі та AML</button>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion Groups -->
+          <div class="faq-groups" id="faq-groups-container">
+            <!-- Group 1: For Players -->
+            <section class="faq-group" data-category="players" aria-labelledby="faq-group-players">
+              <div class="faq-group-header">
+                <span class="faq-group-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+                <h2 id="faq-group-players" class="faq-group-title" data-i18n="faqGroupPlayersTitle">Питання від гравців</h2>
+              </div>
+              <div class="faq-list">
+                <details class="faq-item" id="faq-q1" data-category="players">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ1">Чи потрібен мені криптогаманець або знання Web3 для гри?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA1">Ні, криптогаманець не обов’язковий. Ви можете поповнювати рахунок звичайною банківською карткою Visa / Mastercard або за допомогою Apple Pay і Google Pay. Конвертація у стейблкоїн USDT відбувається автоматично у фоновому режимі без необхідності зберігати seed-фрази чи оплачувати комісії мережі (gas fee).</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q2" data-category="players">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ2">Як перевірити чесність роздачі карт (Provably Fair)?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA2">У вікні трансляції кожної кімнати є дія «Перевірити роздачу» (Verify this hand). Натиснувши її, ви отримуєте криптографічний хеш раунду та посилання на незмінний on-chain запис. Система Computer Vision фіксує кожну витягнуту з шуза карту та звіряє її зі згенерованим хешем колоди.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q3" data-category="players">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ3">Що таке індикатор Bankroll Health і навіщо він потрібен?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA3">Bankroll Health — це публічний показник платоспроможності столу в реальному часі. Він відображає співвідношення поточного банкролу кімнати до встановлених лімітів ставок: Зелений (Healthy, >80%), Жовтий (Warning, 50-80%) та Червоний (Low, &lt;50%). Це гарантує, що у дилера завжди є кошти для моментальної виплати будь-якого вашого виграшу.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q4" data-category="players">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ4">Які мінімальні та максимальні ставки діють за столами?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA4">Кожен стрімер-дилер самостійно налаштовує діапазон ставок залежно від обраного банкролу. Зазвичай мінімальні ставки починаються від 1-5 USDT для доступної гри, а максимальні можуть досягати 500-1000 USDT для High Stakes столів.</p>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- Group 2: For Dealers & Streamers -->
+            <section class="faq-group" data-category="dealers" aria-labelledby="faq-group-dealers">
+              <div class="faq-group-header">
+                <span class="faq-group-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </span>
+                <h2 id="faq-group-dealers" class="faq-group-title" data-i18n="faqGroupDealersTitle">Питання для дилерів та стрімерів</h2>
+              </div>
+              <div class="faq-list">
+                <details class="faq-item" id="faq-q5" data-category="dealers">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ5">Як стати дилером та запустити власну ігрову кімнату?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA5">Процес складається з чотирьох простих кроків: 1) Скористайтеся калькулятором на сайті та оберіть гру (Blackjack, Roulette, Baccarat, Poker); 2) Внесіть стартовий банкрол у свій персональний MPC-ваулт; 3) Пройдіть швидку AML-перевірку особи дилера; 4) Налаштуйте веб-камеру, підключіть Computer Vision і починайте прямий ефір.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q6" data-category="dealers">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ6">Як працює калькулятор стартового депозиту?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA6">Калькулятор аналізує математичне очікування гри, волатильність і задані ліміти ставок. Він автоматично розраховує: рекомендований загальний банкрол, необхідний буфер ризику (резерв), теоретичний максимальний збиток (Theoretical Max Loss) за серію невдалих раундів та точку беззбитковості кімнати.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q7" data-category="dealers">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ7">У чому відмінність між профілями ризику Conservative, Balanced та Aggressive?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA7">Консервативний профіль (Conservative) вимагає більшого резервного капіталу (х300-400 від макс. ставки) для максимального захисту від довгих апстріків гравців. Збалансований (Balanced) пропонує оптимальне співвідношення капіталу до прибутковості (х150-200). Агресивний (Aggressive) дозволяє відкрити стіл із мінімальним стартовим депозитом (х75-100), але має вужчі межі допустимого просідання.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q8" data-category="dealers">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ8">Що станеться, якщо гравці виграють багато грошей поспіль?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA8">Виплати гравцям здійснюються автоматично зі смарт-контракту вашого MPC-ваулту. Якщо баланс опуститься до зони Low (&lt;50%), система тимчасово зменшить максимальний розмір ставки за столом або поставить прийом нових ставок на паузу, запропонувавши дилеру поповнити резервний ваулт.</p>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- Group 3: Fairness & Security -->
+            <section class="faq-group" data-category="security" aria-labelledby="faq-group-security">
+              <div class="faq-group-header">
+                <span class="faq-group-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <h2 id="faq-group-security" class="faq-group-title" data-i18n="faqGroupSecurityTitle">Чесність, Computer Vision та Безпека</h2>
+              </div>
+              <div class="faq-list">
+                <details class="faq-item" id="faq-q9" data-category="security">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ9">Як саме працює технологія Computer Vision (CV) під час гри?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA9">Нейромережа комп'ютерного зору в реальному часі аналізує відеопотік зі столу дилера з затримкою менше 1 секунди. Вона розпізнає номінали та масті карт, щойно вони залишають шуз, перевіряє їх на відповідність правилам і накладає інтерактивні плашки з коефіцієнтом упевненості прямо на екран трансляції.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q10" data-category="security">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ10">Що таке ізольовані MPC-ваулти і чим вони безпечніші за рахунки звичайних казино?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA10">MPC (Multi-Party Computation) ваулт — це криптографічно захищене сховище, ключі до якого розділені між учасниками. Кошти кожної окремої кімнати ізольовані: вони ніколи не змішуються з коштами інших дилерів чи самої платформи DealerDAO. Навіть у разі збою в одній кімнаті інші залишаються на 100% захищеними.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q11" data-category="security">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ11">Чи може дилер підтасувати карти або змінити результат гри?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA11">Ні. По-перше, колода має попередньо згенерований і захешований у блокчейні порядок (Provably Fair commit-reveal). По-друге, Computer Vision негайно підніме тривогу, якщо на стіл потрапить зайва карта або карта з іншим номіналом, автоматично зупинивши раунд для арбітражу.</p>
+                  </div>
+                </details>
+              </div>
+            </section>
+
+            <!-- Group 4: Payments & AML -->
+            <section class="faq-group" data-category="payments" aria-labelledby="faq-group-payments">
+              <div class="faq-group-header">
+                <span class="faq-group-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                </span>
+                <h2 id="faq-group-payments" class="faq-group-title" data-i18n="faqGroupPaymentsTitle">Платежі, виведення та AML-перевірка</h2>
+              </div>
+              <div class="faq-list">
+                <details class="faq-item" id="faq-q12" data-category="payments">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ12">Які валюти та платіжні методи підтримуються?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA12">Гравці можуть використовувати USD, EUR, UAH через банківські картки (Visa, Mastercard), Apple Pay та Google Pay. Для прямих крипто-транзакцій підтримується стейблкоїн USDT у мережах Arbitrum, TRC-20, ERC-20 та Polygon із мінімальними комісіями.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q13" data-category="payments">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ13">Чому платіж карткою або перевірка AML можуть бути відхилені?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA13">Платіж карткою може бути відхилений вашим банком-емітентом через обмеження на онлайн-операції (у такому разі кошти не списуються, і ми пропонуємо Apple Pay чи іншу картку). AML-перевірка відхиляє транзакції або заявки, якщо адреса чи джерело коштів пов'язані з санкційними або мікшерними сервісами високого ризику.</p>
+                  </div>
+                </details>
+
+                <details class="faq-item" id="faq-q14" data-category="payments">
+                  <summary class="faq-question">
+                    <span data-i18n="faqQ14">Як швидко здійснюється виведення виграшів?</span>
+                    <span class="faq-chevron" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </span>
+                  </summary>
+                  <div class="faq-answer">
+                    <p data-i18n="faqA14">Виведення виграшів відбувається практично миттєво після закінчення сесії, оскільки смарт-контракт ваулту не вимагає тривалих ручних перевірок або схвалень оператора. Кошти надходять на ваш гаманець або назад на картку згідно з регламентом платіжного шлюзу.</p>
+                  </div>
+                </details>
+              </div>
+            </section>
+          </div>
+
+          <!-- Empty State (Hidden by default) -->
+          <div class="faq-no-results" id="faq-no-results" hidden role="region" aria-live="polite">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            <h3 data-i18n="faqNoResultsTitle">Нічого не знайдено</h3>
+            <p data-i18n="faqNoResultsDesc">Спробуйте змінити пошуковий запит або обрати іншу категорію.</p>
+            <button type="button" class="btn btn-secondary faq-reset-btn" id="faq-reset-btn" data-i18n="faqResetSearch">Скинути фільтри</button>
+          </div>
+
+          <!-- Bottom CTA Banner -->
+          <div class="faq-cta-banner">
+            <div class="faq-cta-content">
+              <h2 data-i18n="faqCtaTitle">Залишилися запитання?</h2>
+              <p data-i18n="faqCtaDesc">Не знайшли відповіді на своє питання або маєте спеціальний запит щодо інтеграції чи партнерства? Зверніться до нашої служби підтримки.</p>
+            </div>
+            <div class="faq-cta-actions">
+              <a href="contact.html" class="btn btn-primary button-gold">
+                <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                <span data-i18n="faqCtaContactBtn">Зв'язатися з нами</span>
+              </a>
+              <a href="https://t.me/DealerDAO" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+                <span data-i18n="faqCtaTelegramBtn">Написати в Telegram</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-content">
+        <div class="footer-brand">
+          <a href="index.html" aria-label="Головна сторінка DealerDAO" data-i18n-aria="navLogoAria"><img src="assets/Logo/logo-main.svg" alt="DealerDAO"></a>
+          <p data-i18n="footerTagline">Чесний live-геймінг із прозорим банкролом і грою без криптобар’єрів.</p>
+          <div class="footer-socials" role="list" aria-label="Посилання на спільноту" data-i18n-aria="footerCommunityAria">
+            <a href="https://t.me/DealerDAO" class="footer-social-link" role="listitem" aria-label="Telegram" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+            </a>
+            <a href="https://x.com/DealerDAO_Off" class="footer-social-link" role="listitem" aria-label="X (Twitter)" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="https://discord.com" class="footer-social-link" role="listitem" aria-label="Discord" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.929 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.894.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            </a>
+            <a href="https://github.com/andriilyspp2025-cmd" class="footer-social-link" role="listitem" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            </a>
+          </div>
+        </div>
+        <nav class="footer-nav" aria-label="Навігація у підвалі" data-i18n-aria="footerNavAria">
+          <div>
+            <h2 data-i18n="footerColPlatform">Платформа</h2>
+            <a href="index.html#hero" data-i18n="footerHome">Головна</a>
+            <a href="index.html#for-dealers" data-i18n="footerForDealers">Дилерам</a>
+            <a href="index.html#for-dealers" data-i18n="footerDealerApp">Заявка дилера</a>
+            <a href="index.html#live-rooms" data-i18n="footerLiveRooms">Лайв-кімнати</a>
+          </div>
+          <div>
+            <h2 data-i18n="footerColCompany">Компанія</h2>
+            <a href="about.html" data-i18n="footerAbout">Про нас</a>
+            <a href="index.html#security" data-i18n="footerSecurity">Безпека</a>
+            <a href="index.html#how-it-works" data-i18n="footerHowItWorks">Як це працює</a>
+            <a href="faq.html" class="is-active" data-i18n="footerFaq">Часті питання</a>
+            <a href="contact.html" data-i18n="footerContact">Контакти</a>
+          </div>
+          <div>
+            <h2 data-i18n="footerColResources">Ресурси</h2>
+            <a href="index.html#security" data-i18n="footerProvablyFair">Доказова чесність</a>
+            <a href="index.html#calculator" data-i18n="footerCalculator">Калькулятор депозиту</a>
+            <a href="index.html#security" data-i18n="footerAml">AML-перевірка</a>
+            <a href="index.html#security" data-i18n="footerCv">Комп'ютерний зір</a>
+          </div>
+        </nav>
+        <div class="footer-bottom">
+          <small data-i18n="footerCopyright">© 2026 DealerDAO. Всі права захищені.</small>
+          <small data-i18n="footerLegal">Політика конфіденційності · Умови використання · Відповідальна гра</small>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Deposit Modal -->
+    <div class="modal-container modal-deposit" id="deposit-modal" role="dialog" aria-modal="true" aria-labelledby="deposit-modal-title" hidden>
+      <button type="button" class="modal-close" aria-label="Закрити вікно поповнення" data-i18n-aria="modalCloseAria">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+
+      <div class="deposit-modal-header">
+        <div class="deposit-header-icon" aria-hidden="true">
+      <div class="deposit-modal-header">
+        <div class="deposit-header-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+        </div>
+        <div>
+          <h2 id="deposit-modal-title" data-i18n="depositModalTitle">Внести депозит</h2>
+          <p class="deposit-modal-subtitle" data-i18n="depositModalSubtitle">Оберіть зручний спосіб поповнення вашого балансу у DealerDAO</p>
+        </div>
+      </div>
+
+      <!-- Deposit Method Tabs -->
+      <div class="deposit-tabs" role="tablist" aria-label="Методи депозиту">
+        <button type="button" role="tab" class="deposit-tab-btn is-active" id="tab-card-btn" aria-selected="true" aria-controls="deposit-tab-card" data-deposit-tab="card">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          <span data-i18n="depositTabFiat">Картка / Фіат</span>
+        </button>
+        <button type="button" role="tab" class="deposit-tab-btn" id="tab-crypto-btn" aria-selected="false" aria-controls="deposit-tab-crypto" data-deposit-tab="crypto">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path fill="#090909" d="M13.5 8h-3v1.5H8.75v1.5h1.75v3.25H8.75v1.5h1.75V17h1.5v-1.25h1.5v1.25H15V15.75h1.25v-1.5H15v-3.25h1.25v-1.5H15V8h-1.5zm0 4.75h-1.5V11h1.5v1.75z"/></svg>
+          <span data-i18n="depositTabCrypto">USDT / Крипто</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Card / Fiat -->
+      <div class="deposit-tab-pane is-active" id="deposit-tab-card" role="tabpanel" aria-labelledby="tab-card-btn">
+        <form class="deposit-form" id="deposit-card-form">
+          <div class="form-field">
+            <label for="deposit-amount-input">
+              <span data-i18n="depositAmountLabel">Сума поповнення (USDT)</span>
+            </label>
+            <div class="deposit-input-wrapper">
+              <input type="number" id="deposit-amount-input" name="amount" min="10" max="10000" step="5" value="100" required>
+              <span class="deposit-currency-tag">USDT</span>
+            </div>
+          </div>
+
+          <!-- Quick Preset Amounts -->
+          <div class="deposit-presets" role="group" aria-label="Швидкий вибір суми">
+            <button type="button" class="deposit-preset-btn" data-amount="50">50</button>
+            <button type="button" class="deposit-preset-btn is-active" data-amount="100">100</button>
+            <button type="button" class="deposit-preset-btn" data-amount="250">250</button>
+            <button type="button" class="deposit-preset-btn" data-amount="500">500</button>
+            <button type="button" class="deposit-preset-btn" data-amount="1000">1000</button>
+          </div>
+
+          <!-- Payment Methods Selection -->
+          <div class="form-field">
+            <label>
+              <span data-i18n="depositMethodLabel">Платіжний метод</span>
+            </label>
+            <div class="deposit-methods-grid">
+              <label class="deposit-method-card">
+                <input type="radio" name="pay-method" value="card" checked>
+                <div class="method-card-content">
+                  <div class="method-card-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                  </div>
+                  <div class="method-card-info">
+                    <strong>Visa / Mastercard</strong>
+                    <span class="method-sub">Миттєво · Без комісії</span>
+                  </div>
+                </div>
+              </label>
+
+              <label class="deposit-method-card">
+                <input type="radio" name="pay-method" value="apple-pay">
+                <div class="method-card-content">
+                  <div class="method-card-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.89c.65-.79 1.1-1.9 1-3.01-.98.04-2.16.65-2.84 1.44-.6.69-1.12 1.8-1 2.89 1.1.09 2.2-.53 2.84-1.32z"/></svg>
+                  </div>
+                  <div class="method-card-info">
+                    <strong>Apple Pay</strong>
+                    <span class="method-sub">В 1 дотик · 0% fee</span>
+                  </div>
+                </div>
+              </label>
+
+              <label class="deposit-method-card">
+                <input type="radio" name="pay-method" value="google-pay">
+                <div class="method-card-content">
+                  <div class="method-card-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm0-4h-2V7h2v7z"/></svg>
+                  </div>
+                  <div class="method-card-info">
+                    <strong>Google Pay</strong>
+                    <span class="method-sub">Швидка оплата</span>
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Security / AML badge -->
+          <div class="deposit-security-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="depositAmlBadge">AML-перевірка активна · Ізольований MPC-ваулт</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary button-gold deposit-submit-btn" id="deposit-submit-btn">
+            <span class="deposit-submit-text" data-i18n="depositSubmitBtn">Внести депозит 100 USDT</span>
+          </button>
+
+          <div class="deposit-status-msg" id="deposit-status-msg" hidden role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <!-- Tab 2: USDT / Crypto -->
+      <div class="deposit-tab-pane" id="deposit-tab-crypto" role="tabpanel" aria-labelledby="tab-crypto-btn" hidden>
+        <div class="deposit-crypto-content">
+          <div class="form-field">
+            <label for="crypto-network-select">
+              <span data-i18n="depositCryptoNetworkLabel">Оберіть мережу</span>
+            </label>
+            <select id="crypto-network-select">
+              <option value="arbitrum" selected>Arbitrum One (Рекомендовано — низькі комісії)</option>
+              <option value="trc20">Tron (TRC-20)</option>
+              <option value="polygon">Polygon (PoS)</option>
+              <option value="erc20">Ethereum (ERC-20)</option>
+            </select>
+          </div>
+
+          <div class="deposit-qr-card">
+            <div class="deposit-qr-wrapper" aria-hidden="true">
+              <svg width="120" height="120" viewBox="0 0 120 120" fill="currentColor">
+                <rect width="120" height="120" fill="#E5C98A" rx="8"/>
+                <path fill="#090909" d="M10 10h30v30H10zm6 6v18h18V16zm4 4h10v10H20zM80 10h30v30H80zm6 6v18h18V16zm4 4h10v10H90zM10 80h30v30H10zm6 6v18h18V86zm4 4h10v10H20zM50 15h20v6H50zm0 14h10v6H50zm14 0h6v12H64zm-14 18h8v12h-8zm12 0h14v6H62zm18 0h6v18h-6zm6-26h24v6H86zm0 12h12v6H86zm16 0h8v14h-8zm-66 38h6v12h-6zm12 0h8v6h-8zm12 0h12v6H60zm-12 12h6v14h-6zm10 0h18v6H58zm0 10h10v6H58zm28-22h12v6H86zm18 0h6v14h-6zm-18 12h14v6H86zm0 10h8v6H86zm12 0h12v6H98z"/>
+              </svg>
+            </div>
+
+            <div class="deposit-address-container">
+              <span class="deposit-address-label" data-i18n="depositCryptoAddressLabel">Ваша адреса для поповнення USDT:</span>
+              <div class="deposit-address-box">
+                <code id="deposit-address-text">0x71C83e448bDE44aA0aFE21689b91950e9DAE319e</code>
+                <button type="button" class="btn btn-secondary deposit-copy-btn" id="deposit-copy-btn">
+                  <svg class="btn-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                  <span id="deposit-copy-text" data-i18n="depositCopyBtn">Скопіювати</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="deposit-security-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span data-i18n="depositAmlBadge">AML-перевірка активна · Ізольований MPC-ваулт</span>
+          </div>
+
+          <div class="deposit-crypto-warning">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span data-i18n="depositCryptoNotice">Зарахування після 12 підтверджень мережі.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/menu.js" defer></script>
+    <script src="js/modal.js" defer></script>
+    <script src="js/deposit.js" defer></script>
+    <script src="js/faq.js" defer></script>
+    <script src="js/lang.js" defer></script>
+  </body>
+</html>
+        <div class="auth-header-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+        </div>
+        <div>
+          <h2 id="auth-modal-title">Швидкий старт & Онбординг</h2>
+          <p class="auth-modal-subtitle">Прогресивний онбординг: почніть гру за 30 сек без зайвих форм. Посилення безпеки лише при виведенні коштів.</p>
+        </div>
+      </div>
+
+      <!-- Progressive Tiers Stepper / Tabs -->
+      <div class="auth-tabs" role="tablist" aria-label="Етапи онбордингу гравця">
+        <button type="button" role="tab" class="auth-tab-btn is-active" id="tab-stage1-btn" aria-selected="true" aria-controls="auth-pane-stage1" data-auth-tab="stage1">
+          <span class="auth-tab-num">1</span>
+          <span class="auth-tab-text">
+            <strong>Етап 1: Старт</strong>
+            <small>Zero Friction · $100/день</small>
+          </span>
+        </button>
+        <button type="button" role="tab" class="auth-tab-btn" id="tab-stage2-btn" aria-selected="false" aria-controls="auth-pane-stage2" data-auth-tab="stage2">
+          <span class="auth-tab-num">2</span>
+          <span class="auth-tab-text">
+            <strong>Етап 2: Безпека</strong>
+            <small>2FA & Whitelist · $2K</small>
+          </span>
+        </button>
+        <button type="button" role="tab" class="auth-tab-btn" id="tab-stage3-btn" aria-selected="false" aria-controls="auth-pane-stage3" data-auth-tab="stage3">
+          <span class="auth-tab-num">3</span>
+          <span class="auth-tab-text">
+            <strong>Етап 3: KYC/AML</strong>
+            <small>За тригерами · $50K+</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Pane 1: Етап 1 — Миттєвий старт (Zero Friction) -->
+      <div class="auth-tab-pane" id="auth-pane-stage1" role="tabpanel" aria-labelledby="tab-stage1-btn">
+        <form class="auth-form" id="fast-reg-form" novalidate>
+          <!-- 1. Нікнейм -->
+          <div class="form-field">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <label for="player-nickname">Нікнейм гравця (для столів) <span class="required-mark">*</span></label>
+              <span id="nick-availability-status" class="nick-status">Перевірка...</span>
+            </div>
+            <input type="text" id="player-nickname" name="nickname" required placeholder="наприклад: LuckyVortex" minlength="3" maxlength="25">
+          </div>
+
+          <!-- 2. Крипто-гаманець -->
+          <div class="form-field">
+            <label>Спосіб входу та гаманець <span class="required-mark">*</span></label>
+            <div class="auth-wallet-grid">
+              <button type="button" class="auth-wallet-option is-selected" data-wallet-type="web3auth">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Web3Auth 1-Click</span>
+                <small>Google / Apple MPC</small>
+              </button>
+              <button type="button" class="auth-wallet-option" data-wallet-type="metamask">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M21.7 8.1l-2.4-7.2c-.1-.3-.4-.5-.8-.5-.3 0-.6.2-.7.5L15.4 8H8.6L6.2.9c-.1-.3-.4-.5-.7-.5-.4 0-.7.2-.8.5L2.3 8.1c-.2.5 0 1.1.4 1.4L12 17.2l9.3-7.7c.4-.3.6-.9.4-1.4z"/></svg>
+                <span>MetaMask</span>
+                <small>Browser Extension</small>
+              </button>
+              <button type="button" class="auth-wallet-option" data-wallet-type="walletconnect">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0L12 19.5z"/></svg>
+                <span>WalletConnect</span>
+                <small>Rabby / Trust / QR</small>
+              </button>
+            </div>
+            <input type="hidden" id="selected-wallet-address" value="0x98Fc4E255d491fEb9fD5b0A2E2A6e87De430F931">
+            <div id="auth-connected-wallet-badge" class="connected-wallet-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Підключено: <strong>0x98Fc...F931</strong> (MPC-ваулт готовий)</span>
+            </div>
+          </div>
+
+          <!-- 3. Країна -->
+          <div class="form-field">
+            <label for="player-country">Країна перебування <span class="required-mark">*</span></label>
+            <select id="player-country" name="country" required>
+              <option value="" disabled selected>Оберіть країну...</option>
+              <option value="UA">Україна (UKR)</option>
+              <option value="PL">Польща (POL)</option>
+              <option value="DE">Німеччина (DEU)</option>
+              <option value="GB">Велика Британія (GBR)</option>
+              <option value="US">США (USA)</option>
+              <option value="CA">Канада (CAN)</option>
+              <option value="OTHER">Інша юрисдикція</option>
+            </select>
+          </div>
+
+          <!-- 4. Чекбокс згоди (порожній за замовчуванням!) -->
+          <label class="auth-checkbox-label">
+            <input type="checkbox" id="player-age-agree" required>
+            <div class="checkbox-custom-box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <span class="auth-checkbox-text">Мені є <strong>18+ років</strong> (або 21+ залежно від країни), я погоджуюсь з <a href="faq.html#rules" target="_blank">Правилами платформи</a> та Політикою конфіденційності.</span>
+          </label>
+
+          <!-- 5. Email (опціонально з інцентивом) -->
+          <div class="form-field" style="margin-top: var(--space-3);">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <label for="player-email">Email для відновлення (Опціонально)</label>
+              <span class="auth-badge-optional">Необов'язково</span>
+            </div>
+            <input type="email" id="player-email" name="email" placeholder="player@gmail.com">
+            <div class="auth-incentive-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+              <span><strong>+10 USDT Бонус:</strong> вкажіть Email для захисту балансу та отримання бонусу на перший депозит.</span>
+            </div>
+          </div>
+
+          <!-- Ліміти Tier 0 інфо -->
+          <div class="auth-tier-notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/></svg>
+            <span><strong>Початкові умови:</strong> Депозит без обмежень · Вивід до $100/день · P2P столи з низькими лімітами.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary button-gold auth-submit-btn">
+            <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>Почати гру за 30 секунд (Zero Friction)</span>
+          </button>
+
+          <div class="auth-status-box" id="auth-status-box" hidden role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <!-- Pane 2: Етап 2 — Безпека облікового запису (Low Friction) -->
+      <div class="auth-tab-pane" id="auth-pane-stage2" role="tabpanel" aria-labelledby="tab-stage2-btn" hidden>
+        <div class="auth-stage2-content">
+          <div class="auth-stage-banner">
+            <div class="stage-banner-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div>
+              <strong>Підвищення ліміту до $2,000 / день</strong>
+              <p>Захист від злому облікового запису (Account Takeover) та несанкціонованого виведення коштів.</p>
+            </div>
+          </div>
+
+          <!-- 1. 2FA Двофакторна аутентифікація -->
+          <div class="auth-security-card">
+            <div class="sec-card-header">
+              <div class="sec-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="sec-card-title">
+                <strong>1. Двофакторна аутентифікація (2FA)</strong>
+                <span>Google Authenticator або Authy для підтвердження виплат</span>
+              </div>
+            </div>
+            <div class="sec-card-body">
+              <p style="font-size: 0.85rem; color: var(--color-muted); margin: 0 0 10px;">Введіть 6-значний код із застосунку автентифікації для активації 2FA:</p>
+              <div style="display: flex; gap: var(--space-2);">
+                <input type="text" id="input-2fa-code" placeholder="123456" maxlength="6" style="max-width: 160px; letter-spacing: 0.2em; text-align: center; font-weight: 700;">
+                <button type="button" class="btn btn-secondary button-secondary" id="btn-enable-2fa">Активувати 2FA</button>
+              </div>
+              <div id="status-2fa-msg" class="auth-inline-status" hidden></div>
+            </div>
+          </div>
+
+          <!-- 2. Вайтлістинг адрес виводу з таймером охолодження -->
+          <div class="auth-security-card">
+            <div class="sec-card-header">
+              <div class="sec-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+              </div>
+              <div class="sec-card-title">
+                <strong>2. Вайтлістинг адрес виводу (Whitelisting)</strong>
+                <span>Захист 24-48 год: кошти йдуть лише на перевірені гаманці</span>
+              </div>
+            </div>
+            <div class="sec-card-body">
+              <p style="font-size: 0.85rem; color: var(--color-muted); margin: 0 0 10px;">Додайте вашу особисту USDT адресу. Зміна адреси блокується на 24 години для запобігання крадіжці коштів:</p>
+              <div style="display: flex; gap: var(--space-2);">
+                <input type="text" id="input-whitelist-addr" placeholder="0x... або T..." style="flex: 1;">
+                <button type="button" class="btn btn-secondary button-secondary" id="btn-add-whitelist">+ Додати</button>
+              </div>
+              <div id="whitelist-active-items" class="whitelist-items-wrap" style="margin-top: 10px;">
+                <div class="whitelist-item-row">
+                  <div class="whitelist-item-info">
+                    <code>0x71C83e44...319e</code>
+                    <span class="whitelist-cooldown-badge is-active">✓ Активно (Arbitrum One)</span>
+                  </div>
+                  <span class="badge-verified">Підтверджено</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. PIN-код транзакцій -->
+          <div class="auth-security-card">
+            <div class="sec-card-header">
+              <div class="sec-card-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div class="sec-card-title">
+                <strong>3. Фінансовий PIN-код транзакцій</strong>
+                <span>Окремий 4-значний PIN для швидкого підтвердження ставок та виводу</span>
+              </div>
+            </div>
+            <div class="sec-card-body">
+              <div style="display: flex; gap: var(--space-2); align-items: center;">
+                <input type="password" placeholder="••••" maxlength="4" style="max-width: 120px; letter-spacing: 0.3em; text-align: center;">
+                <button type="button" class="btn btn-secondary button-secondary" onclick="alert('PIN-код успішно встановлено!')">Зберегти PIN</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pane 3: Етап 3 — Trigger-based KYC / AML (High Friction) -->
+      <div class="auth-tab-pane" id="auth-pane-stage3" role="tabpanel" aria-labelledby="tab-stage3-btn" hidden>
+        <div class="auth-stage3-content">
+          <div class="auth-stage-banner vip-banner">
+            <div class="stage-banner-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </div>
+            <div>
+              <strong>Tier 2: Full Verified (VIP Ліміт $50,000+)</strong>
+              <p>KYC активується <strong>НЕ на старті</strong>, а виключно за тригерами безпеки та фінансовими порогами.</p>
+            </div>
+          </div>
+
+          <div class="kyc-triggers-grid">
+            <div class="kyc-trigger-card">
+              <div class="trigger-badge">Тригер 1</div>
+              <strong>Вивід понад $2,000</strong>
+              <p>Автоматичний запит ID для захисту банкролу казино та виключення фроду спільників (Chip Dumping).</p>
+            </div>
+            <div class="kyc-trigger-card">
+              <div class="trigger-badge">Тригер 2</div>
+              <strong>On-Chain AML Ризик</strong>
+              <p>Chainalysis / TRM Labs скринінг виявив зв'язок із міксерами (Tornado Cash) або санкціями.</p>
+            </div>
+            <div class="kyc-trigger-card">
+              <div class="trigger-badge">Тригер 3</div>
+              <strong>Фіатний шлюз</strong>
+              <p>Поповнення банківською карткою (MoonPay / Banxa) вимагає перевірки особи провайдером.</p>
+            </div>
+            <div class="kyc-trigger-card">
+              <div class="trigger-badge">Тригер 4</div>
+              <strong>Аудит безпеки</strong>
+              <p>Випадкова вибіркова перевірка алгоритмами безпеки MPC-ваултів.</p>
+            </div>
+          </div>
+
+          <div class="kyc-sdk-box">
+            <div style="font-weight: 700; margin-bottom: 6px; font-size: 1rem;">Інтеграція Sumsub WebSDK (ID + Liveness селфі)</div>
+            <p style="font-size: 0.85rem; color: var(--color-muted); margin: 0 0 14px;">Швидка верифікація за 90 секунд: фото паспорта/ID-картки + 3D селфі для зняття всіх лімітів на виведення коштів.</p>
+            <button type="button" class="btn btn-primary button-gold" id="btn-run-kyc-demo">
+              <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span>Пройти верифікацію Sumsub (Liveness Check)</span>
+            </button>
+            <div id="kyc-demo-status" class="auth-status-box" hidden></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/menu.js" defer></script>
+    <script src="js/modal.js" defer></script>
+    <script src="js/deposit.js" defer></script>
+    <script src="js/auth-modal.js" defer></script>
+    <script src="js/faq.js" defer></script>
+    <script src="js/lang.js" defer></script>
+  </body>
+</html>

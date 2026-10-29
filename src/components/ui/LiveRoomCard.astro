@@ -1,0 +1,29 @@
+---
+import type { LiveRoomCard as RoomData } from '../../constants/home';
+
+interface Props {
+  room: RoomData;
+}
+
+const { room } = Astro.props;
+---
+
+<div class="card-glass-interactive space-y-4">
+  <div class="flex items-center justify-between">
+    <span class="badge-live">{room.badgeLive}</span>
+    <span class="badge-verified">{room.badgeCv}</span>
+  </div>
+  <div class="aspect-video bg-black/60 rounded-lg flex items-center justify-center text-4xl border border-border">
+    {room.icon}
+  </div>
+  <div>
+    <h3 class="text-base font-bold text-white">{room.title}</h3>
+    <span class="text-xs text-gray-400">{room.dealerNote}</span>
+  </div>
+  <div class="pt-3 border-t border-border text-xs flex justify-between items-center">
+    <span class="text-gray-400">{room.bankrollLabel}</span>
+    <span class={`font-bold ${room.isWarning ? 'text-amber-400' : 'text-accent-green'}`}>
+      {room.bankrollStatus}
+    </span>
+  </div>
+</div>

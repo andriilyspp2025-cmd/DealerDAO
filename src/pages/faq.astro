@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import FaqAccordion from '../components/FaqAccordion.svelte';
+import PageHeader from '../components/ui/PageHeader.astro';
+import { FAQ_PAGE_TEXT } from '../constants';
+---
+
+<Layout title={FAQ_PAGE_TEXT.meta.title} description={FAQ_PAGE_TEXT.meta.description}>
+  <section class="py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <PageHeader 
+        badge={FAQ_PAGE_TEXT.header.badge} 
+        title={FAQ_PAGE_TEXT.header.title} 
+        subtitle={FAQ_PAGE_TEXT.header.subtitle} 
+      />
+
+      <FaqAccordion client:load />
+    </div>
+  </section>
+</Layout>

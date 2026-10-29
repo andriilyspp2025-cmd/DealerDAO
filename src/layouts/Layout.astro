@@ -1,0 +1,46 @@
+---
+import HeaderNav from '../components/HeaderNav.svelte';
+import Footer from '../components/Footer.astro';
+import AuthModal from '../components/AuthModal.svelte';
+import DepositModal from '../components/DepositModal.svelte';
+import '../styles/app.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = "DealerDAO — децентралізований live-геймінг", 
+  description = "Чесні live-ігри з власним банкролом, контролем карт Computer Vision та грою без криптобар'єрів." 
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="uk" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/assets/Logo/logo-mini.svg" />
+    <link rel="icon" type="image/png" href="/assets/Logo/logo-mini.png" />
+    <link rel="stylesheet" href="/css/fonts.css" />
+  </head>
+  <body class="bg-background text-gray-200 min-h-screen flex flex-col font-sans antialiased">
+    <!-- Reactive Svelte Header with dynamic player badge & language switcher -->
+    <HeaderNav client:load />
+
+    <!-- Main Content -->
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <!-- Global Footer with 4 columns and legal links -->
+    <Footer />
+
+    <!-- Reactive Global Svelte Modals -->
+    <AuthModal client:load />
+    <DepositModal client:load />
+  </body>
+</html>

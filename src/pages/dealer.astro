@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DealerCalc from '../components/DealerCalc.svelte';
+import { DEALER_PAGE_TEXT } from '../constants';
+---
+
+<Layout title={DEALER_PAGE_TEXT.meta.title} description={DEALER_PAGE_TEXT.meta.description}>
+  <section class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Header -->
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="badge-gold mb-3">{DEALER_PAGE_TEXT.header.badge}</span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+          {DEALER_PAGE_TEXT.header.titlePrefix}<span class="text-gold">{DEALER_PAGE_TEXT.header.titleHighlight}</span>
+        </h1>
+        <p class="text-base text-gray-300 mt-4 leading-relaxed">
+          {DEALER_PAGE_TEXT.header.subtitle}
+        </p>
+        <div class="mt-8 flex flex-wrap justify-center gap-4">
+          <a href="/dealer-application" class="btn-gold px-6 py-3">{DEALER_PAGE_TEXT.header.ctaPrimary}</a>
+          <a href="/legal#dealer" class="btn-secondary px-6 py-3">{DEALER_PAGE_TEXT.header.ctaSecondary}</a>
+        </div>
+      </div>
+
+      <!-- 4 Steps Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-20">
+        {DEALER_PAGE_TEXT.steps.map((item) => (
+          <div class="card-glass space-y-3 relative">
+            <span class="step-circle-badge">
+              {item.step}
+            </span>
+            <h3 class="text-base font-bold text-white">{item.title}</h3>
+            <p class="text-xs text-gray-400">{item.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <!-- EARNINGS CALCULATOR COMPONENT -->
+      <div class="mb-20">
+        <DealerCalc client:visible />
+      </div>
+    </div>
+  </section>
+</Layout>

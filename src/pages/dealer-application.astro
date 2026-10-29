@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DealerApplicationForm from '../components/DealerApplicationForm.svelte';
+import PageHeader from '../components/ui/PageHeader.astro';
+---
+
+<Layout title="Анкета кандидата в ділери | DealerDAO" description="Подайте офіційну заявку на відкриття live-кімнати на платформі DealerDAO.">
+  <section class="py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <PageHeader 
+        badge="Офіційна заявка" 
+        title="Анкета ділера платформи" 
+        subtitle="Заповніть 4 розділи: досвід, технічні вимоги, стандарти Provably Fair та юридичну згоду. Розгляд триває до 24 годин." 
+      />
+
+      <DealerApplicationForm client:load />
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,180 @@
+{
+  "color": {
+    "primary": {
+      "value": "#004225",
+      "type": "color",
+      "description": "Основний бренд-зелений"
+    },
+    "secondary": {
+      "value": "#4A0000",
+      "type": "color",
+      "description": "Бордовий для декоративних/акцентних поверхонь"
+    },
+    "accent": {
+      "value": "#A6824A",
+      "type": "color",
+      "description": "Золото для акцентів і меж"
+    },
+    "accent-text": {
+      "value": "#E5C98A",
+      "type": "color",
+      "description": "Світле золото для тексту та іконок"
+    },
+    "background": {
+      "value": "#090909",
+      "type": "color"
+    },
+    "surface": {
+      "value": "#111713",
+      "type": "color"
+    },
+    "surface-elevated": {
+      "value": "#18221B",
+      "type": "color"
+    },
+    "text": {
+      "value": "#F5F1E8",
+      "type": "color"
+    },
+    "muted": {
+      "value": "#B7C0B8",
+      "type": "color"
+    },
+    "success": {
+      "value": "#55B889",
+      "type": "color"
+    },
+    "warning": {
+      "value": "#F2C66D",
+      "type": "color"
+    },
+    "error": {
+      "value": "#FF8084",
+      "type": "color"
+    },
+    "border": {
+      "value": "#66756A",
+      "type": "color",
+      "description": "Контрастна межа для темних поверхонь"
+    },
+    "border-on-primary": {
+      "value": "#8B9A8F",
+      "type": "color",
+      "description": "Межа для елементів на Primary"
+    },
+    "focus": {
+      "value": "#E5C98A",
+      "type": "color"
+    },
+    "text-inverse": {
+      "value": "#090909",
+      "type": "color"
+    }
+  },
+  "spacing": {
+    "4": {
+      "value": "4px",
+      "type": "spacing"
+    },
+    "8": {
+      "value": "8px",
+      "type": "spacing"
+    },
+    "12": {
+      "value": "12px",
+      "type": "spacing"
+    },
+    "16": {
+      "value": "16px",
+      "type": "spacing"
+    },
+    "24": {
+      "value": "24px",
+      "type": "spacing"
+    },
+    "32": {
+      "value": "32px",
+      "type": "spacing"
+    },
+    "48": {
+      "value": "48px",
+      "type": "spacing"
+    },
+    "64": {
+      "value": "64px",
+      "type": "spacing"
+    }
+  },
+  "radius": {
+    "none": {
+      "value": "0px",
+      "type": "borderRadius"
+    },
+    "sm": {
+      "value": "4px",
+      "type": "borderRadius"
+    },
+    "md": {
+      "value": "8px",
+      "type": "borderRadius"
+    },
+    "lg": {
+      "value": "12px",
+      "type": "borderRadius"
+    },
+    "xl": {
+      "value": "16px",
+      "type": "borderRadius"
+    },
+    "2xl": {
+      "value": "24px",
+      "type": "borderRadius"
+    },
+    "full": {
+      "value": "9999px",
+      "type": "borderRadius"
+    }
+  },
+  "border-width": {
+    "default": {
+      "value": "1px",
+      "type": "borderWidth"
+    },
+    "strong": {
+      "value": "2px",
+      "type": "borderWidth"
+    },
+    "emphasis": {
+      "value": "3px",
+      "type": "borderWidth"
+    }
+  },
+  "shadow": {
+    "1": {
+      "value": "0px 2px 8px 0px rgba(0,0,0,0.20)",
+      "type": "boxShadow"
+    },
+    "2": {
+      "value": "0px 8px 24px 0px rgba(0,0,0,0.28)",
+      "type": "boxShadow"
+    },
+    "3": {
+      "value": "0px 16px 48px 0px rgba(0,0,0,0.40)",
+      "type": "boxShadow"
+    }
+  },
+  "container": {
+    "max": {
+      "value": "1200px",
+      "type": "dimension"
+    },
+    "desktop-padding-x": {
+      "value": "24px",
+      "type": "dimension"
+    },
+    "mobile-padding-x": {
+      "value": "16px",
+      "type": "dimension"
+    }
+  }
+}

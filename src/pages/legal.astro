@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import LegalTabs from '../components/LegalTabs.svelte';
+import PageHeader from '../components/ui/PageHeader.astro';
+---
+
+<Layout title="Юридичний центр & Compliance | DealerDAO" description="Умови використання, Політика конфіденційності, AML/KYC, Відповідальна гра та Угода Ділера.">
+  <section class="py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <PageHeader 
+        badge="Юридичний центр & Compliance" 
+        title="Юридичні регламенти DealerDAO" 
+        subtitle="Прозорість, відповідальність та захист прав гравців і дилерів у децентралізованому live-геймінгу." 
+      />
+
+      <LegalTabs client:load />
+    </div>
+  </section>
+</Layout>

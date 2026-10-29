@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Calculator from '../components/Calculator.svelte';
+import LiveRoomCard from '../components/ui/LiveRoomCard.astro';
+import PillarCard from '../components/ui/PillarCard.astro';
+import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
+---
+
+<Layout title="DealerDAO — децентралізована платформа live-геймінгу">
+  <!-- HERO SECTION -->
+  <section class="relative pt-20 pb-28 overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(166,130,74,0.18),rgba(255,255,255,0))]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+      <div class="badge-gold mb-6 shadow-gold-sm">
+        <span>🛡️</span>
+        <span>{HOME_PAGE_TEXT.hero.badge}</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight max-w-4xl mx-auto leading-tight">
+        {HOME_PAGE_TEXT.hero.titlePrefix}<span class="bg-gradient-to-r from-gold via-[#c5a065] to-gold bg-clip-text text-transparent">{HOME_PAGE_TEXT.hero.titleHighlight}</span>
+      </h1>
+
+      <p class="mt-6 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
+        {HOME_PAGE_TEXT.hero.subtitle}
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+        <a href="#calculator" class="btn-gold text-sm px-6 py-3.5">
+          {HOME_PAGE_TEXT.hero.ctaPrimary}
+        </a>
+        <a href="#live-rooms" class="btn-secondary text-sm px-6 py-3.5">
+          {HOME_PAGE_TEXT.hero.ctaSecondary}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE ROOMS CATALOG -->
+  <section id="live-rooms" class="py-20 border-t border-border bg-surface/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+            <span>🔴</span> {HOME_PAGE_TEXT.liveRooms.title}
+          </h2>
+          <p class="text-sm text-gray-400 mt-1">
+            {HOME_PAGE_TEXT.liveRooms.subtitle}
+          </p>
+        </div>
+        <span class="badge-gold">{HOME_PAGE_TEXT.liveRooms.badgeCount}</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {HOME_PAGE_TEXT.liveRooms.rooms.map((room) => (
+          <LiveRoomCard room={room} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR SECTION -->
+  <section id="calculator" class="py-24 border-t border-border relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="section-heading-wrapper">
+        <span class="badge-gold mb-3">{CALCULATOR_TEXT.badge}</span>
+        <h2 class="section-title">{CALCULATOR_TEXT.title}</h2>
+        <p class="section-subtitle">
+          {CALCULATOR_TEXT.subtitle}
+        </p>
+      </div>
+
+      <Calculator client:visible />
+    </div>
+  </section>
+
+  <!-- SECURITY & TRUST SECTION -->
+  <section id="security" class="py-20 border-t border-border bg-surface/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="section-heading-wrapper">
+        <h2 class="section-title">{HOME_PAGE_TEXT.security.title}</h2>
+        <p class="section-subtitle">{HOME_PAGE_TEXT.security.subtitle}</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
+          <PillarCard icon={pillar.icon} title={pillar.title} description={pillar.description} />
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,395 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  
+  body {
+    @apply bg-background text-gray-200 font-sans antialiased selection:bg-gold selection:text-black min-h-screen flex flex-col;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply text-white font-bold tracking-tight;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in, .animate-in {
+  animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@layer components {
+  /* =========================================================================
+     Buttons
+     ========================================================================= */
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-sm text-black bg-gradient-to-r from-[#c5a065] via-gold to-[#856434] hover:brightness-110 active:scale-[0.98] transition-all duration-200 shadow-gold cursor-pointer;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm text-gray-300 bg-surface-elevated/80 border border-border hover:border-gold/40 hover:text-white active:scale-[0.98] transition-all duration-200 cursor-pointer;
+  }
+
+  .btn-icon-only {
+    @apply p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer;
+  }
+
+  .btn-tab {
+    @apply py-2.5 px-3 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer;
+  }
+
+  .btn-tab-active {
+    @apply btn-tab bg-gold/20 border-gold text-gold shadow-gold-sm;
+  }
+
+  .btn-tab-inactive {
+    @apply btn-tab bg-black/40 border-border text-gray-400 hover:text-white;
+  }
+
+  /* =========================================================================
+     Cards, Panels & Boxes
+     ========================================================================= */
+  .card-glass {
+    @apply bg-surface/90 backdrop-blur-md border border-border rounded-xl p-6 shadow-xl transition-all duration-200;
+  }
+
+  .card-glass-interactive {
+    @apply card-glass hover:border-gold/40 hover:shadow-gold-sm;
+  }
+
+  .card-gold-glow {
+    @apply bg-surface/90 border border-border-gold rounded-xl p-6 shadow-gold;
+  }
+
+  .panel-dark {
+    @apply p-4 rounded-xl bg-black/40 border border-border;
+  }
+
+  .panel-gold {
+    @apply p-4 rounded-xl bg-black/40 border border-border-gold;
+  }
+
+  .panel-soft-gold {
+    @apply p-3.5 rounded-xl bg-gold/10 border border-gold/30;
+  }
+
+  .action-tile {
+    @apply flex flex-col items-start p-3.5 rounded-xl bg-black/40 border border-border hover:border-gold/50 transition-all text-left cursor-pointer;
+  }
+
+  .choice-row {
+    @apply flex items-start gap-3 p-3 rounded-lg bg-black/40 border border-border cursor-pointer select-none text-xs;
+  }
+
+  .stat-card {
+    @apply card-glass py-6 text-center;
+  }
+
+  .stat-value {
+    @apply text-3xl sm:text-4xl font-extrabold text-gold;
+  }
+
+  .stat-label {
+    @apply text-xs text-gray-400 mt-1 block;
+  }
+
+  /* =========================================================================
+     Icon Boxes
+     ========================================================================= */
+  .icon-box-gold {
+    @apply w-10 h-10 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold shrink-0;
+  }
+
+  .icon-box-lg {
+    @apply w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-2xl text-gold shrink-0;
+  }
+
+  .avatar-circle {
+    @apply w-12 h-12 rounded-full bg-gold/20 border-2 border-gold flex items-center justify-center text-xl shrink-0;
+  }
+
+  .step-circle-badge {
+    @apply w-8 h-8 rounded-full bg-gold/20 text-gold font-bold flex items-center justify-center text-sm border border-gold/40 shrink-0;
+  }
+
+  /* =========================================================================
+     Inputs & Forms
+     ========================================================================= */
+  .input-base {
+    @apply w-full bg-black/40 border border-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors;
+  }
+
+  .select-base {
+    @apply input-base cursor-pointer;
+  }
+
+  .form-label {
+    @apply block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5;
+  }
+
+  /* =========================================================================
+     Alerts & Notifications
+     ========================================================================= */
+  .alert-box {
+    @apply p-3 rounded-lg text-xs border leading-relaxed;
+  }
+
+  .alert-error {
+    @apply alert-box bg-accent-red/15 text-accent-red border-accent-red/30;
+  }
+
+  .alert-success {
+    @apply alert-box bg-accent-green/15 text-accent-green border-accent-green/30;
+  }
+
+  .alert-warning {
+    @apply alert-box bg-amber-500/15 text-amber-300 border-amber-500/30;
+  }
+
+  .alert-info {
+    @apply alert-box bg-black/40 text-gray-300 border-border;
+  }
+
+  .alert-gold {
+    @apply alert-box bg-gold/10 text-gray-200 border-gold/30;
+  }
+
+  /* =========================================================================
+     Badges & Pills
+     ========================================================================= */
+  .badge-gold {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-gold border border-gold/30;
+  }
+
+  .badge-live {
+    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-red/20 text-accent-red border border-accent-red/40 uppercase tracking-wider;
+  }
+
+  .badge-verified {
+    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-accent-green/15 text-accent-green border border-accent-green/30;
+  }
+
+  .badge-vip {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500/20 to-gold/30 text-amber-300 border border-gold/50 shadow-gold-sm;
+  }
+
+  .pill-nav {
+    @apply flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer;
+  }
+
+  .pill-nav-active {
+    @apply pill-nav bg-gold/20 text-gold border border-gold shadow-gold-sm;
+  }
+
+  .pill-nav-inactive {
+    @apply pill-nav bg-surface border border-border text-gray-400 hover:text-white hover:border-gold/30;
+  }
+
+  /* =========================================================================
+     Modal Containers
+     ========================================================================= */
+  .modal-overlay {
+    @apply fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-200;
+  }
+
+  .modal-box {
+    @apply relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-surface border border-border rounded-2xl p-6 sm:p-8 shadow-2xl;
+  }
+
+  /* =========================================================================
+     Nav Links & Page Headers
+     ========================================================================= */
+  .nav-link {
+    @apply text-sm font-medium text-gray-300 hover:text-gold transition-colors;
+  }
+
+  .section-heading-wrapper {
+    @apply text-center max-w-2xl mx-auto mb-12 sm:mb-16;
+  }
+
+  .section-title {
+    @apply text-3xl sm:text-4xl font-extrabold text-white;
+  }
+
+  .section-subtitle {
+    @apply text-sm text-gray-400 mt-2;
+  }
+
+  .progress-track {
+    @apply w-full bg-black/40 h-2 rounded-full overflow-hidden border border-border;
+  }
+
+  .progress-bar-gold {
+    @apply bg-gradient-to-r from-gold to-[#c5a065] h-full transition-all duration-300;
+  }
+
+  /* =========================================================================
+     Interactive UI Widgets & Steppers
+     ========================================================================= */
+  .filter-pill {
+    @apply px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer;
+  }
+
+  .filter-pill-active {
+    @apply filter-pill bg-gold text-black shadow-gold-sm;
+  }
+
+  .filter-pill-inactive {
+    @apply filter-pill bg-surface border border-border text-gray-300 hover:border-gold/40;
+  }
+
+  .preset-btn {
+    @apply py-2 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer;
+  }
+
+  .preset-btn-active {
+    @apply preset-btn bg-gold/20 border-gold text-gold shadow-gold-sm;
+  }
+
+  .preset-btn-inactive {
+    @apply preset-btn bg-black/40 border-border text-gray-300 hover:border-gold/40;
+  }
+
+  .switch-tab-group {
+    @apply grid grid-cols-2 gap-2 p-1 bg-black/40 border border-border rounded-xl;
+  }
+
+  .switch-tab-btn {
+    @apply py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer;
+  }
+
+  .switch-tab-btn-active {
+    @apply switch-tab-btn bg-gold text-black shadow-gold-sm;
+  }
+
+  .switch-tab-btn-inactive {
+    @apply switch-tab-btn text-gray-400 hover:text-white;
+  }
+
+  .user-badge-btn {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/15 border border-gold/40 text-xs font-semibold text-white hover:border-gold hover:shadow-gold-sm transition-all cursor-pointer;
+  }
+
+  .lang-switcher-box {
+    @apply flex items-center border border-border rounded-lg p-0.5 bg-black/40 text-xs font-bold;
+  }
+
+  .lang-btn {
+    @apply px-2 py-1 rounded transition-colors cursor-pointer;
+  }
+
+  .lang-btn-active {
+    @apply lang-btn bg-gold text-black;
+  }
+
+  .lang-btn-inactive {
+    @apply lang-btn text-gray-400 hover:text-white;
+  }
+
+  .modal-close-btn {
+    @apply absolute top-5 right-5 text-gray-400 hover:text-white p-1 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-gold cursor-pointer;
+  }
+
+  .kyc-promo-card {
+    @apply p-4 rounded-xl bg-gradient-to-r from-surface-elevated to-gold/10 border space-y-3 text-xs;
+  }
+
+  .verified-banner {
+    @apply p-3.5 rounded-xl bg-accent-green/15 border border-accent-green/40 flex items-center gap-3 text-accent-green;
+  }
+
+  .faq-trigger-btn {
+    @apply w-full p-4 sm:p-5 flex justify-between items-center text-left text-sm font-bold text-white hover:text-gold transition-colors cursor-pointer;
+  }
+
+  .faq-answer-body {
+    @apply px-4 sm:px-5 pb-5 text-xs text-gray-300 leading-relaxed border-t border-white/5 pt-3 animate-in fade-in duration-150;
+  }
+
+  .tier-step {
+    @apply p-2.5 rounded-xl text-center text-xs;
+  }
+
+  .tier-step-active {
+    @apply tier-step bg-accent-green/15 border border-accent-green/40;
+  }
+
+  .tier-step-inactive {
+    @apply tier-step bg-black/40 border border-border;
+  }
+
+  .tier-step-vip {
+    @apply tier-step bg-gold/20 border border-gold/50 shadow-gold-sm;
+  }
+
+  .checkbox-tile {
+    @apply flex items-center gap-2 p-2.5 rounded-lg bg-black/40 border border-border cursor-pointer select-none text-xs;
+  }
+
+  .summary-stat-box {
+    @apply p-3 rounded-lg bg-surface/80 border border-border text-xs text-left space-y-1.5 text-gray-300;
+  }
+
+  .qr-placeholder-box {
+    @apply w-20 h-20 mx-auto rounded-lg bg-white/5 border border-border flex items-center justify-center text-gray-400;
+  }
+
+  .success-check-circle {
+    @apply w-16 h-16 mx-auto rounded-full bg-accent-green/20 border-2 border-accent-green flex items-center justify-center text-accent-green text-3xl;
+  }
+
+  .email-linked-box {
+    @apply p-3.5 rounded-xl bg-accent-green/10 border border-accent-green/30 flex items-center justify-between text-xs;
+  }
+
+  .email-prompt-box {
+    @apply p-4 rounded-xl bg-gold/10 border border-dashed border-gold/40 space-y-2 text-xs;
+  }
+
+  .bonus-notice-box {
+    @apply flex items-start gap-2 mt-2 p-2.5 rounded-lg bg-gold/5 border border-gold/20 text-xs text-gray-300;
+  }
+
+  .fiat-notice-box {
+    @apply flex items-center gap-2 p-3 rounded-lg bg-black/40 border border-border text-xs text-gray-400;
+  }
+
+  .btn-download-md {
+    @apply btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 text-gold border-gold/30 hover:border-gold;
+  }
+
+  .doc-header-bar {
+    @apply flex justify-between items-center text-xs text-gray-400 border-b border-border pb-4;
+  }
+
+  .legal-doc-body {
+    @apply space-y-6 animate-in fade-in text-sm text-gray-300 leading-relaxed;
+  }
+
+  .calc-summary-panel {
+    @apply lg:col-span-5 p-6 rounded-xl bg-black/60 border border-border-gold space-y-5;
+  }
+
+  .step-nav-bar {
+    @apply flex justify-between items-center pt-6 border-t border-border mt-8;
+  }
+
+  .site-header {
+    @apply sticky top-0 z-40 w-full bg-background/90 backdrop-blur-md border-b border-border;
+  }
+
+  .header-container {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between;
+  }
+
+  .mobile-drawer-panel {
+    @apply lg:hidden border-t border-border bg-surface px-4 py-6 space-y-4 animate-in fade-in;
+  }
+}

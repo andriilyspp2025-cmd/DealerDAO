@@ -1,0 +1,19 @@
+---
+interface Props {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+const { icon, title, description } = Astro.props;
+---
+
+<div class="card-glass space-y-3">
+  <div class="icon-box-lg">
+    {icon}
+  </div>
+  <h3 class="text-lg font-bold text-white">{title}</h3>
+  <p class="text-xs text-gray-300 leading-relaxed">
+    {description}
+  </p>
+</div>

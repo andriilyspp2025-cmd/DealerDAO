@@ -1,0 +1,15 @@
+---
+interface Props {
+  badge?: string;
+  title: string;
+  subtitle?: string;
+}
+
+const { badge, title, subtitle } = Astro.props;
+---
+
+<div class="section-heading-wrapper">
+  {badge && <span class="badge-gold mb-3">{badge}</span>}
+  <h1 class="section-title">{title}</h1>
+  {subtitle && <p class="section-subtitle">{subtitle}</p>}
+</div>

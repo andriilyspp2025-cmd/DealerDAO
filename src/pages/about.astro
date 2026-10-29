@@ -1,0 +1,36 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StatCard from '../components/ui/StatCard.astro';
+import PillarCard from '../components/ui/PillarCard.astro';
+import { ABOUT_PAGE_TEXT } from '../constants';
+---
+
+<Layout title={ABOUT_PAGE_TEXT.meta.title} description={ABOUT_PAGE_TEXT.meta.description}>
+  <section class="py-16 sm:py-24">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div class="section-heading-wrapper">
+        <span class="badge-gold mb-3">{ABOUT_PAGE_TEXT.header.badge}</span>
+        <h1 class="section-title">
+          {ABOUT_PAGE_TEXT.header.title} <span class="text-gold">{ABOUT_PAGE_TEXT.header.titleHighlight}</span>
+        </h1>
+        <p class="text-base text-gray-300 mt-4 leading-relaxed max-w-3xl mx-auto">
+          {ABOUT_PAGE_TEXT.header.description}
+        </p>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {ABOUT_PAGE_TEXT.stats.map((stat) => (
+          <StatCard value={stat.value} label={stat.label} />
+        ))}
+      </div>
+
+      <!-- Pillars -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {ABOUT_PAGE_TEXT.pillars.map((pillar) => (
+          <PillarCard icon={pillar.icon} title={pillar.title} description={pillar.description} />
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

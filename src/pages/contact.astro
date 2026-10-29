@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import { CONTACT_PAGE_TEXT } from '../constants';
+---
+
+<Layout title={CONTACT_PAGE_TEXT.meta.title} description={CONTACT_PAGE_TEXT.meta.description}>
+  <section class="py-16 sm:py-24">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <PageHeader 
+        badge={CONTACT_PAGE_TEXT.header.badge}
+        title={CONTACT_PAGE_TEXT.header.title}
+        subtitle={CONTACT_PAGE_TEXT.header.subtitle}
+      />
+
+      <div class="card-glass border-border-gold p-6 sm:p-8 space-y-6">
+        <form class="space-y-4" onsubmit={`event.preventDefault(); alert('${CONTACT_PAGE_TEXT.form.successAlert}');`}>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="contact-name" class="form-label">{CONTACT_PAGE_TEXT.form.nameLabel}</label>
+              <input id="contact-name" type="text" required placeholder={CONTACT_PAGE_TEXT.form.namePlaceholder} class="input-base" />
+            </div>
+            <div>
+              <label for="contact-email" class="form-label">{CONTACT_PAGE_TEXT.form.emailLabel}</label>
+              <input id="contact-email" type="email" required placeholder={CONTACT_PAGE_TEXT.form.emailPlaceholder} class="input-base" />
+            </div>
+          </div>
+
+          <div>
+            <label for="contact-reason" class="form-label">{CONTACT_PAGE_TEXT.form.reasonLabel}</label>
+            <select id="contact-reason" required class="input-base cursor-pointer">
+              <option value="" disabled selected>{CONTACT_PAGE_TEXT.form.reasonDefaultOption}</option>
+              {CONTACT_PAGE_TEXT.form.reasons.map((r) => (
+                <option value={r.value}>{r.label}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label for="contact-msg" class="form-label">{CONTACT_PAGE_TEXT.form.messageLabel}</label>
+            <textarea id="contact-msg" rows="4" required placeholder={CONTACT_PAGE_TEXT.form.messagePlaceholder} class="input-base resize-none"></textarea>
+          </div>
+
+          <button type="submit" class="btn-gold w-full py-3">
+            {CONTACT_PAGE_TEXT.form.submitButton}
+          </button>
+        </form>
+
+        <div class="pt-6 border-t border-border flex flex-wrap justify-between items-center text-xs text-gray-400 gap-4">
+          <div>
+            <span>{CONTACT_PAGE_TEXT.channels.telegramLabel} </span>
+            <a href={CONTACT_PAGE_TEXT.channels.telegramUrl} target="_blank" rel="noopener noreferrer" class="text-gold underline">{CONTACT_PAGE_TEXT.channels.telegramHandle}</a>
+          </div>
+          <div>
+            <span>{CONTACT_PAGE_TEXT.channels.emailLabel} </span>
+            <a href={`mailto:${CONTACT_PAGE_TEXT.channels.emailAddress}`} class="text-gold underline">{CONTACT_PAGE_TEXT.channels.emailAddress}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
