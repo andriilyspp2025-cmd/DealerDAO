@@ -27,11 +27,7 @@ export const ABOUT_PAGE_TEXT = {
       description: "Players top up their balance in their usual USD currency with a bank card or Apple Pay — no hassle with gas fees or private keys."
     },
     {
-<<<<<<< HEAD
       icon: "shield",
-=======
-      icon: "🛡️",
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
       title: "Every card verified",
       description: "The neural network highlights the cards over the video stream, and the \"Verify this hand\" button instantly checks the deal result against the immutable on-chain hash."
     }

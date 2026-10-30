@@ -1,10 +1,7 @@
 <script lang="ts">
   import { t } from '../../stores/langStore';
-<<<<<<< HEAD
   import Select from '../ui/Select.svelte';
   import type { SelectOption } from '../ui/Select.svelte';
-=======
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
 
   let {
     game = $bindable('blackjack'),
@@ -18,21 +15,12 @@
     riskProfile: 'conservative' | 'balanced' | 'aggressive';
   } = $props();
 
-<<<<<<< HEAD
   let gameOptions = $derived<SelectOption[]>([
     { value: 'blackjack', label: $t('calcGameBlackjack') },
     { value: 'roulette', label: $t('calcGameRoulette') },
     { value: 'baccarat', label: $t('calcGameBaccarat') },
     { value: 'poker', label: $t('calcGamePoker') }
   ]);
-=======
-  const gameOptionKeys: Record<string, 'calcGameBlackjack' | 'calcGameRoulette' | 'calcGameBaccarat' | 'calcGamePoker'> = {
-    blackjack: 'calcGameBlackjack',
-    roulette: 'calcGameRoulette',
-    baccarat: 'calcGameBaccarat',
-    poker: 'calcGamePoker'
-  };
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
 
   const riskProfiles: Array<{ id: 'conservative' | 'balanced' | 'aggressive'; key: 'calcRiskConservative' | 'calcRiskBalanced' | 'calcRiskAggressive' }> = [
     { id: 'conservative', key: 'calcRiskConservative' },
@@ -49,15 +37,7 @@
 
   <div>
     <label for="calc-game-select" class="form-label">{$t('calcGameLabel')}</label>
-<<<<<<< HEAD
     <Select bind:value={game} options={gameOptions} label={$t('calcGameLabel')} id="calc-game-select" />
-=======
-    <select id="calc-game-select" bind:value={game} class="input-base cursor-pointer">
-      {#each Object.entries(gameOptionKeys) as [id, key]}
-        <option value={id}>{$t(key)}</option>
-      {/each}
-    </select>
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   </div>
 
   <div class="grid grid-cols-2 gap-4">

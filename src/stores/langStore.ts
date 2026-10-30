@@ -81,7 +81,6 @@ export const translations = {
     usStatesAllowed: "Allowed",
     usStatesNotAllowed: "Not allowed",
     usStatesLastVerifiedLabel: "Last verified:",
-<<<<<<< HEAD
     usStatesDisclaimer: "State laws change. This list is informational, and you are responsible for checking local law.",
     authSignInTitle: "Sign in",
     authSignUpTitle: "Create account",
@@ -132,9 +131,6 @@ export const translations = {
     termsCheckbox18: "I confirm I am 18+ years old and I agree to the",
     authOrDivider: "or",
     dealerSignInRequired: "Sign in to submit a dealer application."
-=======
-    usStatesDisclaimer: "State laws change. This list is informational, and you are responsible for checking local law."
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   },
   uk: {
     pageTitle: "DealerDAO — децентралізований live-геймінг",
@@ -212,7 +208,6 @@ export const translations = {
     usStatesAllowed: "Дозволено",
     usStatesNotAllowed: "Заборонено",
     usStatesLastVerifiedLabel: "Остання перевірка:",
-<<<<<<< HEAD
     usStatesDisclaimer: "Закони штатів змінюються. Цей список є інформаційним, і ви самостійно відповідаєте за перевірку місцевого законодавства.",
     authSignInTitle: "Увійти",
     authSignUpTitle: "Створити акаунт",
@@ -263,9 +258,6 @@ export const translations = {
     termsCheckbox18: "Я підтверджую, що мені 18+ років, і погоджуюся з",
     authOrDivider: "або",
     dealerSignInRequired: "Увійдіть, щоб подати заявку дилера."
-=======
-    usStatesDisclaimer: "Закони штатів змінюються. Цей список є інформаційним, і ви самостійно відповідаєте за перевірку місцевого законодавства."
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   }
 };
 

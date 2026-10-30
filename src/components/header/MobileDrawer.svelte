@@ -1,11 +1,7 @@
 <script lang="ts">
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
-<<<<<<< HEAD
   import { signOut } from '../../lib/api/auth';
-=======
-  import { authStore } from '../../stores/authStore';
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   import { currentLang, t } from '../../stores/langStore';
   import { MOBILE_DRAWER_LINKS } from '../../constants/navigation';
 
@@ -27,11 +23,7 @@
   }
 
   function handleLogout() {
-<<<<<<< HEAD
     signOut();
-=======
-    authStore.logout();
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
     close();
   }
 </script>
@@ -54,11 +46,7 @@
           onclick={() => { onOpenAuth(); close(); }}
         >
           <span>👤 {session.nickname} ({session.tierLabel.split(':')[0]})</span>
-<<<<<<< HEAD
           <span class="text-gold font-bold flex items-center gap-1.5"><IconShield size={14} /> {$t('mobileLimits')}</span>
-=======
-          <span class="text-gold font-bold">🛡️ {$t('mobileLimits')}</span>
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
         </button>
         <button
           type="button"

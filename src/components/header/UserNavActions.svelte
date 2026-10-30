@@ -1,11 +1,7 @@
 <script lang="ts">
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
-<<<<<<< HEAD
   import { signOut } from '../../lib/api/auth';
-=======
-  import { authStore } from '../../stores/authStore';
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   import { currentLang, t } from '../../stores/langStore';
   import { modalStore } from '../../stores/modalStore';
   import IconDeposit from '../icons/IconDeposit.svelte';
@@ -36,11 +32,7 @@
 
   function handleLogout() {
     isProfileOpen = false;
-<<<<<<< HEAD
     signOut();
-=======
-    authStore.logout();
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
     modalStore.close();
   }
 </script>
@@ -91,11 +83,7 @@
               class="w-full text-left text-xs font-semibold text-gray-300 hover:text-gold px-2 py-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer"
               role="menuitem"
               onclick={openSecurityCenter}
-<<<<<<< HEAD
             ><span class="flex items-center gap-1.5"><IconShield size={14} /> {$t('menuSecurityCenter')}</span></button>
-=======
-            >🛡️ {$t('menuSecurityCenter')}</button>
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
             <button
               type="button"
               class="w-full text-left text-xs font-semibold text-gray-300 hover:text-accent-red px-2 py-2 rounded-lg hover:bg-accent-red/10 transition-colors cursor-pointer"

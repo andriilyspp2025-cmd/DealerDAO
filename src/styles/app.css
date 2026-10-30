@@ -7,15 +7,10 @@
     color-scheme: dark;
   }
 
-<<<<<<< HEAD
   /* html/body прозорі: інакше непрозорий фон root перекриває фіксований
      body::before із z-index:-1 (саме це ховало патерн). */
   html {
     background-color: transparent;
-=======
-  html {
-    background-color: #090909;
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   }
 
   body {
@@ -29,7 +24,6 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
-<<<<<<< HEAD
     background-color: #090909;
     background-image:
       linear-gradient(rgba(5, 8, 6, 0.45), rgba(5, 8, 6, 0.45)),
@@ -37,11 +31,6 @@
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-=======
-    background:
-      linear-gradient(rgba(5, 8, 6, 0.55), rgba(5, 8, 6, 0.55)),
-      url(/assets/Hero/hero_bg.svg) center / cover no-repeat;
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -586,7 +575,6 @@
 .legal-doc tbody tr:hover {
   background-color: rgba(166, 130, 74, 0.06);
 }
-<<<<<<< HEAD
 
 /* =========================================================================
    Кастомний Select (компонент ui/Select.svelte)
@@ -645,5 +633,3 @@ html {
 *::-webkit-scrollbar-corner {
   background: transparent;
 }
-=======
->>>>>>> 0a1cb66f02ec3254afd145b4e33433ad285788e1
