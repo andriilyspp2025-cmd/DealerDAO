@@ -1,35 +1,35 @@
 export const ABOUT_PAGE_TEXT = {
   meta: {
-    title: "Про нас | DealerDAO",
-    description: "Місія DealerDAO: децентралізований геймінг, відкритий банкрол та усунення криптобар'єрів."
+    title: "About us | DealerDAO",
+    description: "The DealerDAO mission: decentralized gaming, an open bankroll and the removal of crypto barriers."
   },
   header: {
-    badge: "Про DealerDAO",
-    title: "Чому ми створюємо",
+    badge: "About DealerDAO",
+    title: "Why we are building",
     titleHighlight: "DealerDAO",
-    description: "У традиційному live-геймінгу гравці сумніваються в чесності роздач і стикаються із затримками виплат, а дилери залежать від корпорацій. Ми будуємо децентралізовану P2P екосистему, де гарантом виступають смарт-контракти та комп'ютерний зір."
+    description: "In traditional live gaming, players doubt the fairness of deals and face payout delays, while dealers depend on corporations. We are building a decentralized P2P ecosystem where smart contracts and computer vision act as the guarantor."
   },
   stats: [
-    { value: "100%", label: "Provably Fair роздач" },
-    { value: "0%", label: "Змішування капіталу" },
-    { value: "< 1s", label: "Швидкість CV контролю" },
-    { value: "24/7", label: "Прозорі live-столи" }
+    { value: "100%", label: "Provably Fair deals" },
+    { value: "0%", label: "Capital commingling" },
+    { value: "< 1s", label: "CV control speed" },
+    { value: "24/7", label: "Transparent live tables" }
   ],
   pillars: [
     {
       icon: "📊",
-      title: "Прогнозований банкрол",
-      description: "Калькулятор стартового депозиту допомагає дилерам обрати профіль ризику (Conservative, Balanced, Aggressive) та заздалегідь оцінити резерв і ліміти."
+      title: "Predictable bankroll",
+      description: "The starting deposit calculator helps dealers choose a risk profile (Conservative, Balanced, Aggressive) and estimate the reserve and limits in advance."
     },
     {
       icon: "💳",
-      title: "Безбар'єрна гра",
-      description: "Гравці поповнюють баланс у звичній валюті USD банківською карткою чи Apple Pay — без складнощів із gas fee чи приватними ключами."
+      title: "Barrier-free gaming",
+      description: "Players top up their balance in their usual USD currency with a bank card or Apple Pay — no hassle with gas fees or private keys."
     },
     {
       icon: "🛡️",
-      title: "Перевірка кожної карти",
-      description: "Нейромережа підсвічує карти поверх відеопотоку, а кнопка «Verify this hand» миттєво звіряє результат роздачі з незмінним on-chain хешем."
+      title: "Every card verified",
+      description: "The neural network highlights the cards over the video stream, and the \"Verify this hand\" button instantly checks the deal result against the immutable on-chain hash."
     }
   ]
 } as const;

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CALCULATOR_TEXT } from '../../constants/calculator';
+  import { t } from '../../stores/langStore';
 
   let {
     game = $bindable('blackjack'),
@@ -13,59 +13,71 @@
     riskProfile: 'conservative' | 'balanced' | 'aggressive';
   } = $props();
 
-  const inputs = CALCULATOR_TEXT.inputs;
+  const gameOptionKeys: Record<string, 'calcGameBlackjack' | 'calcGameRoulette' | 'calcGameBaccarat' | 'calcGamePoker'> = {
+    blackjack: 'calcGameBlackjack',
+    roulette: 'calcGameRoulette',
+    baccarat: 'calcGameBaccarat',
+    poker: 'calcGamePoker'
+  };
+
+  const riskProfiles: Array<{ id: 'conservative' | 'balanced' | 'aggressive'; key: 'calcRiskConservative' | 'calcRiskBalanced' | 'calcRiskAggressive' }> = [
+    { id: 'conservative', key: 'calcRiskConservative' },
+    { id: 'balanced', key: 'calcRiskBalanced' },
+    { id: 'aggressive', key: 'calcRiskAggressive' }
+  ];
 </script>
 
 <div class="lg:col-span-7 space-y-5">
   <div>
-    <h3 class="text-xl font-bold text-white mb-1">{inputs.title}</h3>
-    <p class="text-xs text-gray-400">{inputs.description}</p>
+    <h3 class="text-xl font-bold text-white mb-1">{$t('calcInputsTitle')}</h3>
+    <p class="text-xs text-gray-400">{$t('calcInputsDesc')}</p>
   </div>
 
   <div>
-    <label for="calc-game-select" class="form-label">{inputs.gameLabel}</label>
+    <label for="calc-game-select" class="form-label">{$t('calcGameLabel')}</label>
     <select id="calc-game-select" bind:value={game} class="input-base cursor-pointer">
-      {#each inputs.games as g}
-        <option value={g.id}>{g.label}</option>
+      {#each Object.entries(gameOptionKeys) as [id, key]}
+        <option value={id}>{$t(key)}</option>
       {/each}
     </select>
   </div>
 
   <div class="grid grid-cols-2 gap-4">
     <div>
-      <label for="calc-min-bet-input" class="form-label">{inputs.minBetLabel}</label>
-      <input 
+      <label for="calc-min-bet-input" class="form-label">{$t('calcMinBetLabel')}</label>
+      <input
         id="calc-min-bet-input"
-        type="number" 
-        min="1" 
-        max="100" 
-        bind:value={minBet} 
+        type="number"
+        min="1"
+        max="100"
+        bind:value={minBet}
         class="input-base font-semibold"
       />
     </div>
     <div>
-      <label for="calc-max-bet-input" class="form-label">{inputs.maxBetLabel}</label>
-      <input 
+      <label for="calc-max-bet-input" class="form-label">{$t('calcMaxBetLabel')}</label>
+      <input
         id="calc-max-bet-input"
-        type="number" 
-        min="10" 
-        max="2000" 
-        step="10" 
-        bind:value={maxBet} 
+        type="number"
+        min="10"
+        max="2000"
+        step="10"
+        bind:value={maxBet}
         class="input-base font-semibold"
       />
     </div>
   </div>
 
   <div>
-    <span class="form-label">{inputs.riskProfileLabel}</span>
+    <span class="form-label">{$t('calcRiskProfileLabel')}</span>
     <div class="grid grid-cols-3 gap-2">
-      {#each inputs.riskProfiles as p}
-        <button 
-          type="button" 
-          class={riskProfile === p.id ? 'btn-tab-active' : 'btn-tab-inactive'}
-          onclick={() => riskProfile = p.id as any}
-        >{p.label}</button>
+      {#each riskProfiles as p}
+        <button
+          type="button"
+          class={riskProfile === p.id ? 'chip-risk-active' : 'chip-risk-inactive'}
+          aria-pressed={riskProfile === p.id}
+          onclick={() => riskProfile = p.id}
+        >{riskProfile === p.id ? `✓ ${$t(p.key)}` : $t(p.key)}</button>
       {/each}
     </div>
   </div>

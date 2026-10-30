@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import UADoc from '../content/legal/uk/privacy-policy.md';
+import ENDoc from '../content/legal/en/privacy-policy.md';
+---
+
+<Layout title="Privacy Policy | DealerDAO" description="How dealerDAO collects, uses and protects your personal data.">
+  <section class="py-16 sm:py-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="badge-gold mb-3">Legal documents</span>
+      </div>
+
+      <div class="card-glass border-border-gold p-6 sm:p-10" data-legal-switcher>
+        <article class="legal-doc" data-legal-version="uk" data-i18n-ignore hidden>
+          <UADoc />
+        </article>
+        <article class="legal-doc" data-legal-version="en" data-i18n-ignore>
+          <ENDoc />
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    import { initLegalDocSwitcher } from '../i18n/legal';
+    initLegalDocSwitcher();
+  </script>
+</Layout>

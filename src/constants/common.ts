@@ -1,8 +1,8 @@
 export const BRAND = {
   name: "DealerDAO",
-  tagline: "Децентралізована платформа live-геймінгу",
+  tagline: "Decentralized live-gaming platform",
   year: 2026,
-  copyright: "© 2026 DealerDAO. Всі права захищені.",
+  copyright: "© 2026 DealerDAO. All rights reserved.",
   contactEmail: "support@dealerdao.com",
   privacyEmail: "privacy@dealerdao.com",
   telegramHandle: "@DealerDAO",
@@ -10,14 +10,14 @@ export const BRAND = {
 } as const;
 
 export const COMMON_LABELS = {
-  close: "Закрити вікно",
-  copied: "Скопійовано ✓",
-  copy: "Копіювати",
-  back: "← Назад",
-  next: "Далі →",
-  submit: "Надіслати",
+  close: "Close window",
+  copied: "Copied ✓",
+  copy: "Copy",
+  back: "← Back",
+  next: "Next →",
+  submit: "Submit",
   live: "Live",
-  verified: "CV-Верифіковано",
+  verified: "CV-Verified",
   healthy: "Healthy",
   warning: "Warning"
 } as const;

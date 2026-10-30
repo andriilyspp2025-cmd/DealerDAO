@@ -6,13 +6,29 @@
   :root {
     color-scheme: dark;
   }
-  
+
+  html {
+    background-color: #090909;
+  }
+
   body {
-    @apply bg-background text-gray-200 font-sans antialiased selection:bg-gold selection:text-black min-h-screen flex flex-col;
+    @apply text-gray-200 font-sans antialiased selection:bg-gold selection:text-black min-h-screen flex flex-col;
+  }
+
+  /* Глобальний фоновий патерн DealerDAO (фіксований, з темним оверлеєм для контрасту) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(5, 8, 6, 0.55), rgba(5, 8, 6, 0.55)),
+      url(/assets/Hero/hero_bg.svg) center / cover no-repeat;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply text-white font-bold tracking-tight;
+    @apply text-white font-bold tracking-tight font-heading;
   }
 }
 
@@ -102,13 +118,15 @@
 
   /* =========================================================================
      Icon Boxes
-     ========================================================================= */
+     =========================================================================
+     SVG-іконки в /assets/Icons/ вже містять власну рамку та фон, тому
+     .icon-box-* — це лише обгортки-розміри без жодного декору. */
   .icon-box-gold {
-    @apply w-10 h-10 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-gold shrink-0;
+    @apply w-10 h-10 text-gold shrink-0;
   }
 
   .icon-box-lg {
-    @apply w-12 h-12 rounded-xl bg-gold/15 border border-gold/30 flex items-center justify-center text-2xl text-gold shrink-0;
+    @apply w-12 h-12 text-gold shrink-0;
   }
 
   .avatar-circle {
@@ -305,6 +323,49 @@
     @apply p-3.5 rounded-xl bg-accent-green/15 border border-accent-green/40 flex items-center gap-3 text-accent-green;
   }
 
+  /* =========================================================================
+     Risk Profile Chip-Pills (radio group)
+     ========================================================================= */
+  .chip-risk {
+    @apply inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold border transition-all cursor-pointer text-center;
+  }
+
+  .chip-risk-active {
+    @apply chip-risk bg-gold/20 border-gold text-gold shadow-gold-sm;
+  }
+
+  .chip-risk-inactive {
+    @apply chip-risk bg-black/40 border-border text-gray-300 hover:border-gold/40 hover:text-white;
+  }
+
+  /* =========================================================================
+     Bankroll Health bar (LiveRoomCard)
+     ========================================================================= */
+  .health-bar-track {
+    @apply w-full h-1.5 rounded-full bg-black/50 overflow-hidden border border-white/5;
+  }
+
+  .health-bar-fill {
+    @apply h-full rounded-full transition-all duration-500;
+  }
+
+  .health-fill-healthy {
+    @apply health-bar-fill bg-success;
+  }
+
+  .health-fill-watch {
+    @apply health-bar-fill bg-warning;
+  }
+
+  .health-fill-low {
+    @apply health-bar-fill bg-error;
+  }
+
+  /* Text link styled as button */
+  .link-btn {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-gold hover:text-gold-light transition-colors cursor-pointer;
+  }
+
   .faq-trigger-btn {
     @apply w-full p-4 sm:p-5 flex justify-between items-center text-left text-sm font-bold text-white hover:text-gold transition-colors cursor-pointer;
   }
@@ -365,12 +426,64 @@
     @apply btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 text-gold border-gold/30 hover:border-gold;
   }
 
-  .doc-header-bar {
-    @apply flex justify-between items-center text-xs text-gray-400 border-b border-border pb-4;
+  /* =========================================================================
+     Legal documents (rendered from markdown)
+     ========================================================================= */
+  .legal-doc {
+    @apply text-sm text-gray-300 leading-relaxed space-y-5;
   }
 
-  .legal-doc-body {
-    @apply space-y-6 animate-in fade-in text-sm text-gray-300 leading-relaxed;
+  .legal-doc h1 {
+    @apply text-2xl sm:text-3xl font-extrabold text-white mb-6;
+  }
+
+  .legal-doc h2 {
+    @apply text-lg sm:text-xl font-bold text-white mt-8 mb-3;
+  }
+
+  .legal-doc h3 {
+    @apply text-base font-bold text-gold mt-6 mb-2;
+  }
+
+  .legal-doc p {
+    @apply mb-3;
+  }
+
+  .legal-doc ul,
+  .legal-doc ol {
+    @apply list-disc pl-5 mb-4 space-y-1.5;
+  }
+
+  .legal-doc ol {
+    @apply list-decimal;
+  }
+
+  .legal-doc a {
+    @apply text-gold underline underline-offset-4 hover:text-gold-light break-all;
+  }
+
+  .legal-doc table {
+    @apply w-full text-xs border-collapse my-4;
+  }
+
+  .legal-doc th {
+    @apply text-left font-bold text-white bg-surface-elevated border border-border px-3 py-2;
+  }
+
+  .legal-doc td {
+    @apply border border-border px-3 py-2;
+  }
+
+  .legal-doc code {
+    @apply font-mono text-xs bg-black/40 border border-border rounded px-1.5 py-0.5;
+  }
+
+  .legal-doc hr {
+    @apply border-border my-6;
+  }
+
+  .legal-doc blockquote {
+    @apply border-l-2 border-gold pl-4 italic text-gray-400;
   }
 
   .calc-summary-panel {
@@ -392,4 +505,61 @@
   .mobile-drawer-panel {
     @apply lg:hidden border-t border-border bg-surface px-4 py-6 space-y-4 animate-in fade-in;
   }
+}
+
+/* =========================================================================
+   Глобальна інтерактивність (hover / focus-visible / active / reduced-motion)
+   ========================================================================= */
+
+/* Картки: тонкий золотий бордер + світіння + підйом */
+.card-glass,
+.card-glass-interactive {
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+
+@media (hover: hover) {
+  .card-glass:hover,
+  .card-glass-interactive:hover {
+    border-color: rgba(166, 130, 74, 0.5);
+    box-shadow: 0 0 0 1px rgba(166, 130, 74, 0.15), 0 8px 24px rgba(166, 130, 74, 0.12);
+    transform: translateY(-2px);
+  }
+}
+
+@media (hover: none) {
+  .card-glass:active,
+  .card-glass-interactive:active {
+    border-color: rgba(166, 130, 74, 0.5);
+    box-shadow: 0 0 0 1px rgba(166, 130, 74, 0.15), 0 8px 24px rgba(166, 130, 74, 0.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-glass,
+  .card-glass-interactive {
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .card-glass:hover,
+  .card-glass-interactive:hover {
+    transform: none;
+  }
+}
+
+/* Узгоджений gold focus ring для клікабельних елементів */
+:where(a, button, [role="button"], .nav-link, .user-badge-btn, .filter-pill, .chip-risk, .preset-btn, .switch-tab-btn):focus-visible {
+  outline: 2px solid #e5c98a;
+  outline-offset: 2px;
+}
+
+/* Курсор-пойнтер на всьому клікабельному (nav-link не мав його) */
+.nav-link {
+  cursor: pointer;
+}
+
+/* Рядки таблиць юридичних документів */
+.legal-doc tbody tr {
+  transition: background-color 200ms ease;
+}
+.legal-doc tbody tr:hover {
+  background-color: rgba(166, 130, 74, 0.06);
 }

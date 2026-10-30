@@ -8,6 +8,7 @@
   import UsStateSelector from './UsStateSelector.svelte';
   import EmailOptionalInput from './EmailOptionalInput.svelte';
   import TermsCheckbox from './TermsCheckbox.svelte';
+  import SupabaseAuthForm from './SupabaseAuthForm.svelte';
 
   let nickname = $state('');
   let country = $state('');
@@ -43,7 +44,7 @@
 <div class="space-y-6">
   <div class="flex items-center gap-3">
     <div class="icon-box-gold">
-      <IconUserAdd />
+      <IconUserAdd size={40} />
     </div>
     <div>
       <h2 class="text-xl font-bold text-white">{AUTH_TEXT.guest.title}</h2>
@@ -52,6 +53,8 @@
   </div>
 
   <FastConnectButtons />
+
+  <SupabaseAuthForm />
 
   <div class="relative flex items-center justify-center my-4">
     <div class="border-t border-border w-full"></div>

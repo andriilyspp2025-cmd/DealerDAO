@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { authStore, type PlayerSession } from '../../stores/authStore';
-  import { AUTH_TEXT } from '../../constants/auth';
+  import type { PlayerSession } from '../../stores/authStore';
   import IconShield from '../icons/IconShield.svelte';
   import PlayerProfileCard from './PlayerProfileCard.svelte';
   import EmailManagementCard from './EmailManagementCard.svelte';
@@ -11,22 +10,15 @@
   let { session }: { session: PlayerSession } = $props();
 </script>
 
-<div class="space-y-6">
-  <div class="flex items-center justify-between">
-    <div class="flex items-center gap-3">
-      <div class="icon-box-gold">
-        <IconShield />
-      </div>
-      <div>
-        <h2 class="text-xl font-bold text-white">{AUTH_TEXT.dashboard.title}</h2>
-        <p class="text-xs text-gray-400">{AUTH_TEXT.dashboard.subtitle}</p>
-      </div>
+<div class="space-y-4">
+  <div class="flex items-center gap-3 pb-3 border-b border-border">
+    <div class="icon-box-gold">
+      <IconShield size={40} />
     </div>
-    <button 
-      type="button" 
-      class="btn-secondary text-xs px-3 py-1.5 hover:text-accent-red hover:border-accent-red/40"
-      onclick={() => authStore.logout()}
-    >{AUTH_TEXT.dashboard.logoutButton}</button>
+    <div>
+      <h2 class="text-base font-bold text-white leading-tight">Security & limits center</h2>
+      <p class="text-[11px] text-gray-400">Progressive withdrawal levels</p>
+    </div>
   </div>
 
   <PlayerProfileCard {session} />

@@ -5,66 +5,64 @@ export interface NavLinkItem {
 }
 
 export const MAIN_NAV_LINKS: NavLinkItem[] = [
-  { href: "/#live-rooms", label: "Лайв-кімнати" },
-  { href: "/#how-it-works", label: "Як це працює" },
-  { href: "/#security", label: "Безпека" },
-  { href: "/about", label: "Про нас" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Контакти" },
-  { href: "/dealer", label: "Дилерам", isSpecial: true }
+  { href: "/live-rooms", label: "Live rooms" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#security", label: "Security" },
+  { href: "/dealer", label: "For dealers", isSpecial: true }
 ];
 
 export const MOBILE_DRAWER_LINKS: NavLinkItem[] = [
   ...MAIN_NAV_LINKS,
-  { href: "/legal", label: "Правова інформація" }
+  { href: "/legal", label: "Legal information" }
 ];
 
 export const FOOTER_SECTIONS = {
-  brandDescription: "Чесний live-геймінг із прозорим банкролом, захистом MPC-ваултів та грою без криптобар’єрів.",
+  brandDescription: "Fair live gaming with a transparent bankroll, protected MPC vaults and no crypto barriers.",
   platform: {
-    title: "Платформа",
+    title: "Platform",
     links: [
-      { href: "/", label: "Головна" },
-      { href: "/dealer", label: "Дилерам" },
-      { href: "/dealer-application", label: "Заявка дилера" },
-      { href: "/#live-rooms", label: "Лайв-кімнати" }
+      { href: "/", label: "Home" },
+      { href: "/dealer", label: "For dealers" },
+      { href: "/dealer-application", label: "Dealer application" },
+      { href: "/live-rooms", label: "Live rooms" }
     ]
   },
   company: {
-    title: "Компанія",
+    title: "Company",
     links: [
-      { href: "/about", label: "Про нас" },
-      { href: "/#security", label: "Безпека" },
-      { href: "/#how-it-works", label: "Як це працює" },
-      { href: "/faq", label: "Часті питання" },
-      { href: "/contact", label: "Контакти" }
+      { href: "/about", label: "About us" },
+      { href: "/#security", label: "Security" },
+      { href: "/#how-it-works", label: "How it works" },
+      { href: "/faq", label: "FAQ" },
+      { href: "/contact", label: "Contact" }
     ]
   },
   resources: {
-    title: "Ресурси",
+    title: "Resources",
     links: [
-      { href: "/#security", label: "Доказова чесність" },
-      { href: "/#calculator", label: "Калькулятор депозиту" },
-      { href: "/#security", label: "AML-перевірка" },
-      { href: "/#security", label: "Комп'ютерний зір" }
+      { href: "/#security", label: "Provably Fair" },
+      { href: "/#calculator", label: "Deposit calculator" },
+      { href: "/aml", label: "AML check" },
+      { href: "/#security", label: "Computer Vision" }
     ]
   },
   legal: {
-    title: "Правова інформація",
+    title: "Legal & Trust",
     links: [
-      { href: "/legal#terms", label: "Умови використання" },
-      { href: "/legal#privacy", label: "Політика конфіденційності" },
-      { href: "/legal#aml", label: "Політика AML / KYC" },
-      { href: "/legal#responsible", label: "Відповідальна гра" },
-      { href: "/legal#dealer", label: "Угода Ділера" },
-      { href: "/legal#cookies", label: "Політика Cookie" }
+      { href: "/terms", label: "Terms of Service" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/aml", label: "AML / KYC Policy" },
+      { href: "/responsible-gambling", label: "Responsible Gaming" },
+      { href: "/dealer-agreement", label: "Dealer Agreement" },
+      { href: "/cookies", label: "Cookie Policy" },
+      { href: "/us-states", label: "US state availability" }
     ]
   },
   bottomLinks: [
-    { href: "/legal#privacy", label: "Політика конфіденційності" },
-    { href: "/legal#terms", label: "Умови використання" },
-    { href: "/legal#aml", label: "AML / KYC" },
-    { href: "/legal#responsible", label: "Відповідальна гра" },
-    { href: "/legal#cookies", label: "Cookie" }
+    { href: "/privacy", label: "Privacy Policy" },
+    { href: "/terms", label: "Terms of Service" },
+    { href: "/aml", label: "AML / KYC" },
+    { href: "/responsible-gambling", label: "Responsible Gaming" },
+    { href: "/cookies", label: "Cookie" }
   ]
 } as const;

@@ -11,8 +11,8 @@ interface Props {
 }
 
 const { 
-  title = "DealerDAO — децентралізований live-геймінг", 
-  description = "Чесні live-ігри з власним банкролом, контролем карт Computer Vision та грою без криптобар'єрів." 
+  title = "DealerDAO — decentralized live gaming platform", 
+  description = "Fair live games with your own bankroll, Computer Vision card control and gaming without crypto barriers." 
 } = Astro.props;
 ---
 
@@ -42,5 +42,11 @@ const {
     <!-- Reactive Global Svelte Modals -->
     <AuthModal client:load />
     <DepositModal client:load />
+
+    <!-- Client-side i18n: static content switches EN↔UA together with langStore -->
+    <script>
+      import { initStaticI18n } from '../i18n/static';
+      initStaticI18n();
+    </script>
   </body>
 </html>

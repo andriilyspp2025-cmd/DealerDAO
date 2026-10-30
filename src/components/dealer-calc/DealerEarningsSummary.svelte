@@ -20,7 +20,7 @@
     <div class="text-4xl font-extrabold text-white mt-2">
       ${dealerMonthlyEarnings.toLocaleString('en-US')} <span class="text-sm font-normal text-gold">{e.monthlySuffix}</span>
     </div>
-    <p class="text-xs text-gray-400 mt-1">{e.dailyPrefix} <strong>${dealerDailyEarnings.toLocaleString('en-US')} {e.dailySuffix}</strong></p>
+    <p class="text-xs text-gray-400 mt-1">{e.dailyPrefix} <strong>${dealerDailyEarnings.toLocaleString('en-US')}<span> {e.dailySuffix}</span></strong></p>
   </div>
 
   <div class="summary-stat-box">

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { authStore, type PlayerSession } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
+  import { initSupabaseAuthListener } from '../lib/api/auth';
   import IconMenu from './icons/IconMenu.svelte';
   import DesktopNavLinks from './header/DesktopNavLinks.svelte';
   import UserNavActions from './header/UserNavActions.svelte';
@@ -10,6 +12,11 @@
   authStore.subscribe(value => session = value);
 
   let isMobileMenuOpen = $state(false);
+
+  onMount(() => {
+    // Sync Supabase Auth → player badge (when env is configured).
+    initSupabaseAuthListener();
+  });
 
   function openAuthModal() {
     modalStore.open('auth');
@@ -40,14 +47,14 @@
         class="btn-gold text-xs px-3 py-1.5"
         onclick={openDepositModal}
       >
-        <span>+ Депозит</span>
+        <span>+ Deposit</span>
       </button>
 
       <button 
         type="button" 
         class="p-2 text-gray-300 hover:text-white focus:outline-none"
         onclick={() => isMobileMenuOpen = !isMobileMenuOpen}
-        aria-label="Меню"
+        aria-label="Menu"
       >
         <IconMenu isOpen={isMobileMenuOpen} />
       </button>

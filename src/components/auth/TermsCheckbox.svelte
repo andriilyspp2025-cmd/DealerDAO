@@ -1,5 +1,6 @@
 <script lang="ts">
   import { AUTH_TEXT } from '../../constants/auth';
+  import { t } from '../../stores/langStore';
 
   let { checked = $bindable(false) }: { checked: boolean } = $props();
 </script>
@@ -13,8 +14,8 @@
   />
   <span>
     {AUTH_TEXT.guest.termsPart1} <strong>{AUTH_TEXT.guest.termsAge}</strong>. {AUTH_TEXT.guest.termsPart2} 
-    <a href="/legal#terms" target="_blank" class="text-gold underline">{AUTH_TEXT.guest.termsTermsLink}</a>, 
-    <a href="/legal#privacy" target="_blank" class="text-gold underline">{AUTH_TEXT.guest.termsPrivacyLink}</a> та 
-    <a href="/legal#responsible" target="_blank" class="text-gold underline">{AUTH_TEXT.guest.termsResponsibleLink}</a>.
+    <a href="/terms" target="_blank" class="text-gold underline">{$t('termsLinkLabel')}</a>, 
+    <a href="/privacy" target="_blank" class="text-gold underline">{$t('privacyLinkLabel')}</a> {$t('andWord')} 
+    <a href="/responsible-gambling" target="_blank" class="text-gold underline">{$t('responsibleLinkLabel')}</a>.
   </span>
 </label>

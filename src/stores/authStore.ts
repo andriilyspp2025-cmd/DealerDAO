@@ -44,6 +44,10 @@ function createAuthStore() {
 
   return {
     subscribe,
+    // Lets the data layer (Supabase) set a mapped session.
+    setSession: (session: PlayerSession | null) => {
+      persist(session);
+    },
     loginFast: (nickname: string, country: string, email: string | null = null, usState?: string) => {
       const randomId = 'PLR-' + Math.floor(10000 + Math.random() * 90000);
       const generatedWallet = '0x' + Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
@@ -125,7 +129,7 @@ function createAuthStore() {
       });
     },
     completeKyc: () => {
-      // ЗБІЛЬШЕННЯ ЛІМІТУ ВІДБУВАЄТЬСЯ САМЕ ПІСЛЯ KYC ДО $50,000+
+      // THE LIMIT INCREASE TO $50,000+ HAPPENS ONLY AFTER KYC
       update((current) => {
         if (!current) return null;
         const updated: PlayerSession = {
