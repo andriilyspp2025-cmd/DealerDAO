@@ -7,7 +7,7 @@
   type="button" 
   class="modal-close-btn"
   onclick={onClose}
-  aria-label="Закрити вікно"
+  aria-label="Close window"
 >
   <IconClose />
 </button>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { DEALER_APP_TEXT } from '../../constants/dealerApp';
+  import Select from '../ui/Select.svelte';
 
   let {
     streamFormat = $bindable('webrtc'),
@@ -21,20 +22,12 @@
 
   <div>
     <label for="app-stream-format" class="form-label">{t.streamFormatLabel}</label>
-    <select id="app-stream-format" bind:value={streamFormat} class="input-base cursor-pointer">
-      {#each t.streamFormats as item}
-        <option value={item.value}>{item.label}</option>
-      {/each}
-    </select>
+    <Select bind:value={streamFormat} options={t.streamFormats as any} label={t.streamFormatLabel} id="app-stream-format" />
   </div>
 
   <div>
     <label for="app-internet-speed" class="form-label">{t.internetSpeedLabel}</label>
-    <select id="app-internet-speed" bind:value={internetSpeed} class="input-base cursor-pointer">
-      {#each t.internetSpeeds as item}
-        <option value={item.value}>{item.label}</option>
-      {/each}
-    </select>
+    <Select bind:value={internetSpeed} options={t.internetSpeeds as any} label={t.internetSpeedLabel} id="app-internet-speed" />
   </div>
 
   <div class="space-y-3 pt-2">

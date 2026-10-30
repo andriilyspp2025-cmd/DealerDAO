@@ -1,25 +1,25 @@
 export const DEALER_CALC_TEXT = {
   sliders: {
-    title: "Калькулятор потенційного доходу дилера",
-    description: "Налаштуйте параметри своєї майбутньої кімнати та перегляньте орієнтовні виплати.",
-    hoursLabel: "Тривалість стріму на день:",
-    hoursUnit: "год.",
-    hoursSteps: ["1 год", "6 год", "12 год"],
-    playersLabel: "Середня кількість гравців за столом:",
-    playersUnit: "гравців",
-    playersSteps: ["1 гравець", "4 гравці", "7 гравців (Full Ring)"],
-    betLabel: "Середня ставка за раунд:",
+    title: "Dealer income potential calculator",
+    description: "Configure your future room and see estimated payouts.",
+    hoursLabel: "Streaming hours per day:",
+    hoursUnit: "h",
+    hoursSteps: ["1 h", "6 h", "12 h"],
+    playersLabel: "Average number of players at the table:",
+    playersUnit: "players",
+    playersSteps: ["1 player", "4 players", "7 players (Full Ring)"],
+    betLabel: "Average bet per round:",
     betUnit: "USDT",
     betSteps: ["5 USDT", "100 USDT", "200 USDT"]
   },
   earnings: {
-    badge: "Прогнозований дохід дилера",
-    monthlySuffix: "USDT / міс",
-    dailyPrefix: "Орієнтовно",
-    dailySuffix: "USDT за зміну",
-    turnoverLabel: "Денний оборот столу:",
-    shareLabel: "Частка дилера:",
-    shareValue: "90% від GGR столу",
-    ctaButton: "Подати анкету дилера →"
+    badge: "Projected dealer income",
+    monthlySuffix: "USDT / month",
+    dailyPrefix: "Approximately",
+    dailySuffix: "USDT per shift",
+    turnoverLabel: "Daily table turnover:",
+    shareLabel: "Dealer share:",
+    shareValue: "90% of the table GGR",
+    ctaButton: "Submit the dealer application →"
   }
 } as const;

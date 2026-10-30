@@ -1,36 +1,36 @@
 export const DEALER_PAGE_TEXT = {
   meta: {
-    title: "Дилерам та стрімерам | DealerDAO",
-    description: "Запустіть власну ігрову live-кімнату з власним банкролом та отримуйте до 90% доходу."
+    title: "For dealers & streamers | DealerDAO",
+    description: "Launch your own live gaming room with your own bankroll and earn up to 90% of the revenue."
   },
   header: {
-    badge: "Для стрімерів та круп'є",
-    titlePrefix: "Запустіть власну live-кімнату на ",
+    badge: "For streamers & dealers",
+    titlePrefix: "Launch your own live room on ",
     titleHighlight: "DealerDAO",
-    subtitle: "Проводьте ігри у прямому ефірі на власний банкрол, отримуйте до 90% від GGR кімнати та залучайте аудиторію з усього світу без посередників.",
-    ctaPrimary: "Подати анкету дилера →",
-    ctaSecondary: "Ознайомитися з Угодою Ділера"
+    subtitle: "Run games live on your own bankroll, earn up to 90% of the room’s GGR and attract a worldwide audience with no middlemen.",
+    ctaPrimary: "Submit the dealer application →",
+    ctaSecondary: "Review the Dealer Agreement"
   },
   steps: [
     {
       step: 1,
-      title: "Реєстрація та анкета",
-      description: "Заповніть анкету круп'є та підтвердіть базовий досвід або бажання стрімити."
+      title: "Registration & application",
+      description: "Complete the dealer application form and confirm basic experience or a willingness to stream."
     },
     {
       step: 2,
-      title: "Калібрування камери",
-      description: "2-хвилинний тест: нейромережа перевіряє чіткість камери 1080p та освітлення карт."
+      title: "Camera calibration",
+      description: "A 2-minute test: the neural network checks 1080p camera clarity and card lighting."
     },
     {
       step: 3,
-      title: "Внесення банкролу",
-      description: "Поповніть персональний ізольований MPC-ваулт для страхового покриття ставок."
+      title: "Bankroll deposit",
+      description: "Fund your personal isolated MPC vault to cover the insurance on bets."
     },
     {
       step: 4,
-      title: "Стрім та виплати",
-      description: "Оберіть Blackjack, Roulette або Poker і почніть ефір. Смарт-контракт розраховує кожен раунд."
+      title: "Stream & payouts",
+      description: "Choose Blackjack, Roulette or Poker and go live. The smart contract settles every round."
     }
   ]
 } as const;

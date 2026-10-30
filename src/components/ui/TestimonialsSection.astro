@@ -1,0 +1,29 @@
+---
+import { HOME_PAGE_TEXT, TESTIMONIALS } from '../../constants';
+
+const t = HOME_PAGE_TEXT.testimonials;
+---
+
+<section class="py-20 border-t border-border bg-surface/20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="section-heading-wrapper">
+      <span class="badge-gold mb-3">{t.badge}</span>
+      <h2 class="section-title">{t.title}</h2>
+      <p class="section-subtitle">{t.subtitle}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      {TESTIMONIALS.map((item) => (
+        <figure class="card-glass space-y-4">
+          <blockquote class="text-sm text-gray-300 leading-relaxed">
+            «{item.quote}»
+          </blockquote>
+          <figcaption>
+            <div class="text-sm font-bold text-white">{item.author}</div>
+            <div class="text-xs text-gray-400 mt-0.5">{item.role}</div>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
+import ContactReasonSelect from '../components/ContactReasonSelect.svelte';
 import { CONTACT_PAGE_TEXT } from '../constants';
 ---
 
@@ -14,7 +15,7 @@ import { CONTACT_PAGE_TEXT } from '../constants';
       />
 
       <div class="card-glass border-border-gold p-6 sm:p-8 space-y-6">
-        <form class="space-y-4" onsubmit={`event.preventDefault(); alert('${CONTACT_PAGE_TEXT.form.successAlert}');`}>
+        <form id="contact-form" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="contact-name" class="form-label">{CONTACT_PAGE_TEXT.form.nameLabel}</label>
@@ -28,12 +29,7 @@ import { CONTACT_PAGE_TEXT } from '../constants';
 
           <div>
             <label for="contact-reason" class="form-label">{CONTACT_PAGE_TEXT.form.reasonLabel}</label>
-            <select id="contact-reason" required class="input-base cursor-pointer">
-              <option value="" disabled selected>{CONTACT_PAGE_TEXT.form.reasonDefaultOption}</option>
-              {CONTACT_PAGE_TEXT.form.reasons.map((r) => (
-                <option value={r.value}>{r.label}</option>
-              ))}
-            </select>
+            <ContactReasonSelect client:load />
           </div>
 
           <div>
@@ -60,3 +56,18 @@ import { CONTACT_PAGE_TEXT } from '../constants';
     </div>
   </section>
 </Layout>
+
+<script>
+  import { translateToUa } from '../i18n/static';
+
+  const successMessage = 'Message sent! Our team will get back to you shortly.';
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target as HTMLFormElement;
+    if (form && form.id === 'contact-form') {
+      e.preventDefault();
+      const lang = localStorage.getItem('dealerdao_lang');
+      alert(lang === 'uk' ? translateToUa(successMessage) : successMessage);
+    }
+  });
+</script>

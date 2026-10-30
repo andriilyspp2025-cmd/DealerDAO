@@ -3,51 +3,65 @@ import Layout from '../layouts/Layout.astro';
 import Calculator from '../components/Calculator.svelte';
 import LiveRoomCard from '../components/ui/LiveRoomCard.astro';
 import PillarCard from '../components/ui/PillarCard.astro';
+import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
+import TestimonialsSection from '../components/ui/TestimonialsSection.astro';
+import IconShield from '../components/icons/IconShield.svelte';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
+
+const hero = HOME_PAGE_TEXT.hero;
+const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
 ---
 
-<Layout title="DealerDAO — децентралізована платформа live-геймінгу">
-  <!-- HERO SECTION -->
-  <section class="relative pt-20 pb-28 overflow-hidden">
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(166,130,74,0.18),rgba(255,255,255,0))]"></div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-      <div class="badge-gold mb-6 shadow-gold-sm">
-        <span>🛡️</span>
-        <span>{HOME_PAGE_TEXT.hero.badge}</span>
-      </div>
+<Layout title="DealerDAO — decentralized live-gaming platform">
+  <!-- §1 HERO: two columns — copy + live room preview -->
+  <section class="relative pt-16 pb-20 sm:pt-20 sm:pb-28 overflow-hidden border-b border-border">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(166,130,74,0.18),rgba(255,255,255,0))]"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+        <div class="text-center lg:text-left">
+          <div class="badge-gold mb-6 shadow-gold-sm">
+            <span><IconShield size={14} /></span>
+            <span>{hero.badge}</span>
+          </div>
 
-      <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight max-w-4xl mx-auto leading-tight">
-        {HOME_PAGE_TEXT.hero.titlePrefix}<span class="bg-gradient-to-r from-gold via-[#c5a065] to-gold bg-clip-text text-transparent">{HOME_PAGE_TEXT.hero.titleHighlight}</span>
-      </h1>
+          <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight">
+            {hero.titlePrefix}<span class="bg-gradient-to-r from-gold via-[#c5a065] to-gold bg-clip-text text-transparent">{hero.titleHighlight}</span>
+          </h1>
 
-      <p class="mt-6 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto leading-relaxed">
-        {HOME_PAGE_TEXT.hero.subtitle}
-      </p>
+          <p class="mt-6 text-base sm:text-lg text-gray-300 leading-relaxed">
+            {hero.subtitle}
+          </p>
 
-      <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
-        <a href="#calculator" class="btn-gold text-sm px-6 py-3.5">
-          {HOME_PAGE_TEXT.hero.ctaPrimary}
-        </a>
-        <a href="#live-rooms" class="btn-secondary text-sm px-6 py-3.5">
-          {HOME_PAGE_TEXT.hero.ctaSecondary}
-        </a>
+          <div class="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-4">
+            <a href="#calculator" class="btn-gold px-6 py-3.5">
+              {hero.ctaPrimary}
+            </a>
+            <a href="/live-rooms" class="btn-secondary px-6 py-3.5">
+              {hero.ctaSecondary}
+            </a>
+          </div>
+        </div>
+
+        <div class="max-w-md w-full mx-auto lg:mx-0 lg:ml-auto">
+          <LiveRoomCard room={heroRoom} />
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- LIVE ROOMS CATALOG -->
-  <section id="live-rooms" class="py-20 border-t border-border bg-surface/50">
+  <!-- §2 LIVE ROOMS -->
+  <section id="live-rooms" class="py-20 bg-surface/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white flex items-center gap-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
             <span>🔴</span> {HOME_PAGE_TEXT.liveRooms.title}
           </h2>
-          <p class="text-sm text-gray-400 mt-1">
+          <p class="text-sm text-gray-400 mt-1 max-w-xl">
             {HOME_PAGE_TEXT.liveRooms.subtitle}
           </p>
         </div>
-        <span class="badge-gold">{HOME_PAGE_TEXT.liveRooms.badgeCount}</span>
+        <span class="badge-gold shrink-0">{HOME_PAGE_TEXT.liveRooms.badgeCount}</span>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -55,11 +69,15 @@ import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
           <LiveRoomCard room={room} />
         ))}
       </div>
+
+      <div class="mt-10 text-center">
+        <a href="/live-rooms" class="link-btn">{HOME_PAGE_TEXT.liveRooms.viewAll}</a>
+      </div>
     </div>
   </section>
 
-  <!-- CALCULATOR SECTION -->
-  <section id="calculator" class="py-24 border-t border-border relative">
+  <!-- §3 CALCULATOR -->
+  <section id="calculator" class="py-24 border-t border-border relative bg-surface">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
         <span class="badge-gold mb-3">{CALCULATOR_TEXT.badge}</span>
@@ -73,19 +91,59 @@ import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
     </div>
   </section>
 
-  <!-- SECURITY & TRUST SECTION -->
-  <section id="security" class="py-20 border-t border-border bg-surface/40">
+  <!-- §4 SECURITY -->
+  <section id="security" class="py-20 border-t border-border bg-surface/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
+        <span class="badge-gold mb-3">{HOME_PAGE_TEXT.security.badge}</span>
         <h2 class="section-title">{HOME_PAGE_TEXT.security.title}</h2>
         <p class="section-subtitle">{HOME_PAGE_TEXT.security.subtitle}</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
-          <PillarCard icon={pillar.icon} title={pillar.title} description={pillar.description} />
+          <PillarCard iconUrl={pillar.iconUrl} number={pillar.number} title={pillar.title} description={pillar.description} />
         ))}
       </div>
     </div>
   </section>
+
+  <!-- §5 HOW IT WORKS -->
+  <section id="how-it-works" class="py-20 border-t border-border bg-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="section-heading-wrapper">
+        <span class="badge-gold mb-3">{HOME_PAGE_TEXT.howItWorks.badge}</span>
+        <h2 class="section-title">{HOME_PAGE_TEXT.howItWorks.title}</h2>
+        <p class="section-subtitle">{HOME_PAGE_TEXT.howItWorks.subtitle}</p>
+      </div>
+
+      <h3 class="text-base sm:text-lg font-bold text-gold uppercase tracking-wider mb-6">{HOME_PAGE_TEXT.howItWorks.dealersTitle}</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
+        {HOME_PAGE_TEXT.howItWorks.dealersSteps.map((step, i) => (
+          <div class="card-glass space-y-3">
+            <span class="step-circle-badge">{i + 1}</span>
+            <h4 class="text-base font-bold text-white">{step.title}</h4>
+            <p class="text-xs text-gray-300 leading-relaxed">{step.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="text-base sm:text-lg font-bold text-gold uppercase tracking-wider mb-6">{HOME_PAGE_TEXT.howItWorks.playersTitle}</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {HOME_PAGE_TEXT.howItWorks.playersSteps.map((step, i) => (
+          <div class="card-glass space-y-3">
+            <span class="step-circle-badge">{i + 1}</span>
+            <h4 class="text-base font-bold text-white">{step.title}</h4>
+            <p class="text-xs text-gray-300 leading-relaxed">{step.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- §6 TESTIMONIALS -->
+  <TestimonialsSection />
+
+  <!-- §7 CTA DUAL PANEL -->
+  <CtaDualPanel dealing={HOME_PAGE_TEXT.ctaDual.dealing} playing={HOME_PAGE_TEXT.ctaDual.playing} />
 </Layout>

@@ -5,7 +5,7 @@
 
 <div class="flex items-center gap-3">
   <div class="icon-box-gold">
-    <IconDeposit />
+    <IconDeposit size={40} />
   </div>
   <div>
     <h2 class="text-xl font-bold text-white">{DEPOSIT_TEXT.header.title}</h2>

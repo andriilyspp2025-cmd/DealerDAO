@@ -1,6 +1,8 @@
 <script lang="ts">
+  import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
-  import { currentLang } from '../../stores/langStore';
+  import { signOut } from '../../lib/api/auth';
+  import { currentLang, t } from '../../stores/langStore';
   import { MOBILE_DRAWER_LINKS } from '../../constants/navigation';
 
   let {
@@ -19,6 +21,11 @@
   function close() {
     isOpen = false;
   }
+
+  function handleLogout() {
+    signOut();
+    close();
+  }
 </script>
 
 {#if isOpen}
@@ -33,35 +40,40 @@
 
     <div class="pt-4 border-t border-border flex flex-col gap-3">
       {#if session}
-        <button 
-          type="button" 
+        <button
+          type="button"
           class="btn-secondary w-full justify-between"
           onclick={() => { onOpenAuth(); close(); }}
         >
           <span>👤 {session.nickname} ({session.tierLabel.split(':')[0]})</span>
-          <span class="text-gold font-bold">🛡️ Ліміти</span>
+          <span class="text-gold font-bold flex items-center gap-1.5"><IconShield size={14} /> {$t('mobileLimits')}</span>
         </button>
+        <button
+          type="button"
+          class="btn-secondary w-full text-accent-red hover:border-accent-red/40 hover:text-accent-red"
+          onclick={handleLogout}
+        >⏻ {$t('menuLogout')}</button>
       {:else}
-        <button 
-          type="button" 
+        <button
+          type="button"
           class="btn-secondary w-full"
           onclick={() => { onOpenAuth(); close(); }}
         >
-          Увійти / Реєстрація
+          {$t('navSignIn')}
         </button>
       {/if}
 
       <div class="flex justify-center gap-2 pt-2">
-        <button 
-          type="button" 
+        <button
+          type="button"
           class={lang === 'en' ? 'lang-btn-active' : 'lang-btn-inactive'}
           onclick={() => currentLang.setLang('en')}
         >English</button>
-        <button 
-          type="button" 
+        <button
+          type="button"
           class={lang === 'uk' ? 'lang-btn-active' : 'lang-btn-inactive'}
           onclick={() => currentLang.setLang('uk')}
-        >Українська</button>
+        >{$t('langUa')}</button>
       </div>
     </div>
   </div>

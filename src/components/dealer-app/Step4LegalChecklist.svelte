@@ -32,21 +32,21 @@
     <label class="choice-row">
       <input type="checkbox" bind:checked={agreeDealerAgreement} required class="rounded text-gold mt-0.5" />
       <span>
-        {t.checkDealer.before}<a href="/legal#dealer" target="_blank" class="text-gold underline">{t.checkDealer.link}</a>{t.checkDealer.after}
+        {t.checkDealer.before}<a href="/dealer-agreement" target="_blank" class="text-gold underline">{t.checkDealer.link}</a>{t.checkDealer.after}
       </span>
     </label>
 
     <label class="choice-row">
       <input type="checkbox" bind:checked={agreeTerms} required class="rounded text-gold mt-0.5" />
       <span>
-        {t.checkTerms.before}<a href="/legal#terms" target="_blank" class="text-gold underline">{t.checkTerms.link}</a>{t.checkTerms.after}
+        {t.checkTerms.before}<a href="/terms" target="_blank" class="text-gold underline">{t.checkTerms.link}</a>{t.checkTerms.after}
       </span>
     </label>
 
     <label class="choice-row">
       <input type="checkbox" bind:checked={agreeAml} required class="rounded text-gold mt-0.5" />
       <span>
-        {t.checkAml.before}<a href="/legal#aml" target="_blank" class="text-gold underline">{t.checkAml.link}</a>{t.checkAml.after}
+        {t.checkAml.before}<a href="/aml" target="_blank" class="text-gold underline">{t.checkAml.link}</a>{t.checkAml.after}
       </span>
     </label>
 
