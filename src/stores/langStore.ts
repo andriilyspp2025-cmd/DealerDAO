@@ -145,9 +145,6 @@ export const translations = {
     menuSecurityCenter: "Центр безпеки",
     menuLogout: "Вийти",
     mobileLimits: "Ліміти",
-    menuSecurityCenter: "Центр безпеки",
-    menuLogout: "Вийти",
-    mobileLimits: "Ліміти",
     footerFaq: "FAQ",
     footerContact: "Контакти",
     footerLegal: "Правова інформація",
@@ -268,29 +265,12 @@ export const translations = {
 
 export type TranslationKey = keyof typeof translations['en'];
 
-export type TranslationKey = keyof typeof translations['en'];
-
 function createLangStore() {
   const initial: Language = typeof window !== 'undefined'
     ? ((localStorage.getItem(STORAGE_KEY) as Language) === 'uk' ? 'uk' : 'en')
     : 'en';
-    ? ((localStorage.getItem(STORAGE_KEY) as Language) === 'uk' ? 'uk' : 'en')
-    : 'en';
 
   const { subscribe, set } = writable<Language>(initial);
-
-  if (typeof window !== 'undefined') {
-    // Синхронізація між кількома екземплярами модуля (окремі Vite-чанки островів):
-    // подія langchange + storage-подія (інші вкладки) оновлюють кожен store.
-    window.addEventListener('dealerdao:langchange', (event) => {
-      set((event as CustomEvent<Language>).detail === 'uk' ? 'uk' : 'en');
-    });
-    window.addEventListener('storage', (event) => {
-      if (event.key === STORAGE_KEY) {
-        set(event.newValue === 'uk' ? 'uk' : 'en');
-      }
-    });
-  }
 
   if (typeof window !== 'undefined') {
     // Синхронізація між кількома екземплярами модуля (окремі Vite-чанки островів):
@@ -320,18 +300,6 @@ function createLangStore() {
 
 export const currentLang = createLangStore();
 
-// EN — базовий та fallback: відсутній ключ ніколи не повертає український текст.
-export const t = derived(currentLang, ($lang) => (
-  key: TranslationKey,
-  params?: Record<string, string | number>
-) => {
-  let str = translations[$lang][key] || translations['en'][key] || key;
-  if (params) {
-    for (const [name, value] of Object.entries(params)) {
-      str = str.replaceAll(`{${name}}`, String(value));
-    }
-  }
-  return str;
 // EN — базовий та fallback: відсутній ключ ніколи не повертає український текст.
 export const t = derived(currentLang, ($lang) => (
   key: TranslationKey,
