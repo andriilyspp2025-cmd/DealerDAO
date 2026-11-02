@@ -34,7 +34,7 @@
     <div class="modal-box">
       <ModalCloseButton onClose={closeModal} />
 
-      <div class="space-y-6">
+      <div class="modal-scroll space-y-6">
         <DepositHeader />
         <DepositTabNav bind:activeTab />
 

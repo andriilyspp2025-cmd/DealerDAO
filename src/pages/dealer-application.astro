@@ -4,13 +4,13 @@ import DealerApplicationForm from '../components/DealerApplicationForm.svelte';
 import PageHeader from '../components/ui/PageHeader.astro';
 ---
 
-<Layout title="Анкета кандидата в ділери | DealerDAO" description="Подайте офіційну заявку на відкриття live-кімнати на платформі DealerDAO.">
+<Layout title="Dealer application | DealerDAO" description="Submit an official application to open a live room on the DealerDAO platform.">
   <section class="py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <PageHeader 
-        badge="Офіційна заявка" 
-        title="Анкета ділера платформи" 
-        subtitle="Заповніть 4 розділи: досвід, технічні вимоги, стандарти Provably Fair та юридичну згоду. Розгляд триває до 24 годин." 
+        badge="Official application" 
+        title="Dealer application form" 
+        subtitle="Complete 4 sections: experience, technical requirements, Provably Fair standards and legal consent. Review takes up to 24 hours." 
       />
 
       <DealerApplicationForm client:load />

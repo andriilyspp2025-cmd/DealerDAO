@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DEALER_APP_TEXT } from '../../constants/dealerApp';
+  import { t } from '../../stores/langStore';
 
   let { 
     dealerName, 
@@ -8,19 +8,17 @@
     dealerName: string; 
     dealerEmail: string; 
   } = $props();
-
-  const success = DEALER_APP_TEXT.success;
 </script>
 
 <div class="text-center py-12 space-y-4 animate-in fade-in">
   <div class="success-check-circle">
     ✓
   </div>
-  <h2 class="text-2xl font-bold text-white">{success.title}</h2>
+  <h2 class="text-2xl font-bold text-white">{$t('dealerSuccessTitle')}</h2>
   <p class="text-sm text-gray-300 max-w-md mx-auto">
-    {success.description(dealerName, dealerEmail)}
+    {$t('dealerSuccessDesc', { name: dealerName, email: dealerEmail })}
   </p>
   <div class="pt-4">
-    <a href="/" class="btn-gold">{success.homeButton}</a>
+    <a href="/" class="btn-gold">{$t('dealerHomeButton')}</a>
   </div>
 </div>

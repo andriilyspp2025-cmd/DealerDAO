@@ -1,27 +1,26 @@
 export const DEPOSIT_TEXT = {
   header: {
-    title: "Внести депозит",
-    subtitle: "Миттєве поповнення ігрового балансу без прихованих комісій"
+    title: "Make a deposit",
+    subtitle: "Instant top-up of your gaming balance with no hidden fees"
   },
   tabs: {
-    fiat: "Картка / Фіат",
-    crypto: "USDT / Крипто"
+    fiat: "Card / Fiat",
+    crypto: "USDT / Crypto"
   },
   fiat: {
-    amountLabel: "Сума поповнення (USD)",
+    amountLabel: "Top-up amount (USD)",
     currencySymbol: "$",
     presets: [20, 50, 100, 250],
-    submitButton: "Оплатити карткою Visa / Mastercard / Apple Pay",
-    noticeMinTitle: "Мінімальний депозит:",
-    noticeMinBody: "10 USDT. Конвертація відбувається автоматично без комісій мережі.",
-    successAlert: (amount: number) => `Успішно ініційовано поповнення на $${amount} USD через платіжний шлюз.`
+    submitButton: "Pay with Visa / Mastercard / Apple Pay",
+    noticeMinTitle: "Minimum deposit:",
+    noticeMinBody: "10 USDT. Conversion happens automatically with no network fees."
   },
   crypto: {
-    addressLabel: "USDT адреса депозиту (Arbitrum One):",
+    addressLabel: "USDT deposit address (Arbitrum One):",
     addressValue: "0x71C83e440B4800845a7F1296B032f6D3e8a4319e",
-    copySuccess: "Скопійовано ✓",
-    copyDefault: "Копіювати",
-    amlNoticeTitle: "AML та Кастодіальний захист балансу",
-    amlNoticeBody: "Кошти зараховуються на ваш захищений внутрішній баланс платформи після 12 підтверджень мережі. Усі вхідні транзакції проходять автоматичний AML-скринінг."
+    copySuccess: "Copied ✓",
+    copyDefault: "Copy",
+    amlNoticeTitle: "AML & custodial balance protection",
+    amlNoticeBody: "Funds are credited to your protected internal platform balance after 12 network confirmations. All incoming transactions undergo automatic AML screening."
   }
 } as const;

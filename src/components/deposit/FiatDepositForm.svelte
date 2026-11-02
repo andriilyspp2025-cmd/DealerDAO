@@ -1,6 +1,7 @@
 <script lang="ts">
   import { modalStore } from '../../stores/modalStore';
   import { DEPOSIT_TEXT } from '../../constants/deposit';
+  import { t } from '../../stores/langStore';
   import FiatPresets from './FiatPresets.svelte';
 
   let fiatAmount = $state(50);
@@ -10,7 +11,7 @@
     if (fiatAmount === 100) {
       modalStore.open('declined');
     } else {
-      alert(DEPOSIT_TEXT.fiat.successAlert(fiatAmount));
+      alert($t('depositSuccessAlert', { amount: fiatAmount }));
       modalStore.close();
     }
   }

@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import UsStatesList from '../components/UsStatesList.svelte';
+---
+
+<Layout title="US states availability | DealerDAO" description="Real-money online casino availability by US state, as of 2026.">
+  <section class="py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <PageHeader
+        badge="Legal"
+        title="Online casino availability by US state"
+        subtitle="Real-money online casino availability by US state, as of 2026."
+      />
+
+      <div class="mt-12">
+        <UsStatesList client:load />
+      </div>
+    </div>
+  </section>
+</Layout>

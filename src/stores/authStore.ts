@@ -19,7 +19,7 @@ export interface PlayerSession {
 const STORAGE_KEY = 'dealerdao_player_session';
 
 function createAuthStore() {
-  const initial: PlayerSession | null = typeof window !== 'undefined' 
+  const initial: PlayerSession | null = typeof window !== 'undefined'
     ? (() => {
         try {
           return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -44,103 +44,42 @@ function createAuthStore() {
 
   return {
     subscribe,
-    loginFast: (nickname: string, country: string, email: string | null = null, usState?: string) => {
-      const randomId = 'PLR-' + Math.floor(10000 + Math.random() * 90000);
-      const generatedWallet = '0x' + Array.from({ length: 40 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
-      const newSession: PlayerSession = {
-        id: randomId,
-        nickname,
-        country: country === 'US' && usState ? `US-${usState}` : country,
-        usState,
-        email: email || null,
-        wallet: generatedWallet,
-        tier: 'tier_0',
-        tierLabel: 'Tier 0: Unverified',
-        dailyLimit: 100,
-        dailyUsed: 0,
-        is2fa: false,
-        kyc: 'none',
-        feeWaiverEligible: Boolean(email)
-      };
-      persist(newSession);
+    // The session is set only by the data layer (Supabase Auth) — no mock logins.
+    setSession: (session: PlayerSession | null) => {
+      persist(session);
     },
-    loginWeb3: (address = '0x71C83e448bDE44aA0aFE21689b91950e9DAE319e') => {
-      const newSession: PlayerSession = {
-        id: 'PLR-' + Math.floor(10000 + Math.random() * 90000),
-        nickname: 'Web3_Player',
-        country: 'UA',
-        email: null,
-        wallet: address,
-        tier: 'tier_0',
-        tierLabel: 'Tier 0: Unverified',
-        dailyLimit: 100,
-        dailyUsed: 0,
-        is2fa: false,
-        kyc: 'none',
-        feeWaiverEligible: false
-      };
-      persist(newSession);
+    logout: () => {
+      persist(null);
     },
-    loginGoogle: () => {
-      const newSession: PlayerSession = {
-        id: 'PLR-' + Math.floor(10000 + Math.random() * 90000),
-        nickname: 'Google_Player',
-        country: 'UA',
-        email: 'user@gmail.com',
-        wallet: '0x98Fc4E255d491fEb9fD5b0A2E2A6e87De430F931',
-        tier: 'tier_0',
-        tierLabel: 'Tier 0: Unverified',
-        dailyLimit: 100,
-        dailyUsed: 0,
-        is2fa: false,
-        kyc: 'none',
-        feeWaiverEligible: true
-      };
-      persist(newSession);
-    },
+
+    // ── Below: local "Security center" methods. They do NOT write to the DB
+    //    and do NOT auto-approve KYC. Server-side implementation is TODO. ──
     addEmail: (email: string) => {
       update((current) => {
         if (!current) return null;
-        const updated = {
-          ...current,
-          email,
-          feeWaiverEligible: true
-        };
+        const updated = { ...current, email, feeWaiverEligible: true };
         persist(updated);
         return updated;
       });
     },
     activate2FA: () => {
+      // TODO(server): enabling 2FA is a server-side operation.
       update((current) => {
         if (!current) return null;
-        const updated: PlayerSession = {
-          ...current,
-          is2fa: true,
-          tier: current.tier === 'tier_2' ? 'tier_2' : 'tier_1',
-          tierLabel: current.tier === 'tier_2' ? 'Tier 2: Full Verified (VIP)' : 'Tier 1: 2FA & Whitelist',
-          dailyLimit: current.tier === 'tier_2' ? 50000 : 2000
-        };
+        const updated: PlayerSession = { ...current, is2fa: true };
         persist(updated);
         return updated;
       });
     },
     completeKyc: () => {
-      // ЗБІЛЬШЕННЯ ЛІМІТУ ВІДБУВАЄТЬСЯ САМЕ ПІСЛЯ KYC ДО $50,000+
+      // TODO(server): KYC runs through Sumsub/provider on the server.
+      // Here we only mark it "pending" — no auto-approval, no VIP.
       update((current) => {
         if (!current) return null;
-        const updated: PlayerSession = {
-          ...current,
-          kyc: 'verified_tier_2',
-          tier: 'tier_2',
-          tierLabel: 'Tier 2: Full Verified (VIP)',
-          dailyLimit: 50000
-        };
+        const updated: PlayerSession = { ...current, kyc: 'pending' };
         persist(updated);
         return updated;
       });
-    },
-    logout: () => {
-      persist(null);
     }
   };
 }

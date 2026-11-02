@@ -1,0 +1,23 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHeader from '../components/ui/PageHeader.astro';
+import LiveRoomsExplorer from '../components/LiveRoomsExplorer.svelte';
+import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
+import { LIVE_ROOMS_PAGE_TEXT, HOME_PAGE_TEXT } from '../constants';
+---
+
+<Layout title="Live rooms — DealerDAO" description={LIVE_ROOMS_PAGE_TEXT.subtitle}>
+  <section class="pt-16 pb-20 border-b border-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <PageHeader badge={LIVE_ROOMS_PAGE_TEXT.badge} title={LIVE_ROOMS_PAGE_TEXT.title} subtitle={LIVE_ROOMS_PAGE_TEXT.subtitle} />
+    </div>
+  </section>
+
+  <section class="py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <LiveRoomsExplorer client:load />
+    </div>
+  </section>
+
+  <CtaDualPanel dealing={HOME_PAGE_TEXT.ctaDual.dealing} playing={HOME_PAGE_TEXT.ctaDual.playing} />
+</Layout>

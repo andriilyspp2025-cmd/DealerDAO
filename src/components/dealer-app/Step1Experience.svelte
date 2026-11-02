@@ -1,5 +1,6 @@
 <script lang="ts">
   import { DEALER_APP_TEXT } from '../../constants/dealerApp';
+  import Select from '../ui/Select.svelte';
 
   let {
     dealerName = $bindable(''),
@@ -64,10 +65,6 @@
 
   <div>
     <label for="app-english-select" class="form-label">{t.englishLabel}</label>
-    <select id="app-english-select" bind:value={englishLevel} class="input-base cursor-pointer">
-      {#each t.englishOptions as opt}
-        <option value={opt.value}>{opt.label}</option>
-      {/each}
-    </select>
+    <Select bind:value={englishLevel} options={t.englishOptions as any} label={t.englishLabel} id="app-english-select" />
   </div>
 </div>

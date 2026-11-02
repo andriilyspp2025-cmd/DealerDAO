@@ -1,0 +1,38 @@
+# Netlify configuration for DealerDAO
+# Static Astro build (no server-side code — no adapter needed).
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Захист і кешування — безпечні, консервативні заголовки.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=()"
+
+# Статичні ассети (логотипи, шрифти, іконки) — довгий кеш.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Хешовані збірки Astro (_astro/*) — довгий immutable-кеш.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Шрифти.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# 404: Astro генерує dist/404.html — Netlify віддає його автоматично.

@@ -1,5 +1,8 @@
 <script lang="ts">
   import { DEALER_APP_TEXT } from '../constants/dealerApp';
+  import { authStore, type PlayerSession } from '../stores/authStore';
+  import { modalStore } from '../stores/modalStore';
+  import { t } from '../stores/langStore';
   import StepProgress from './dealer-app/StepProgress.svelte';
   import Step1Experience from './dealer-app/Step1Experience.svelte';
   import Step2Tech from './dealer-app/Step2Tech.svelte';
@@ -7,6 +10,9 @@
   import Step4LegalChecklist from './dealer-app/Step4LegalChecklist.svelte';
   import StepNavigationButtons from './dealer-app/StepNavigationButtons.svelte';
   import ApplicationSuccess from './dealer-app/ApplicationSuccess.svelte';
+
+  let session = $state<PlayerSession | null>(null);
+  authStore.subscribe((v) => (session = v));
 
   let step = $state(1);
 
@@ -62,7 +68,16 @@
 </script>
 
 <div class="card-glass border-border-gold max-w-3xl mx-auto p-6 sm:p-10">
-  {#if isSubmitted}
+  {#if !session}
+    <div class="text-center py-10 space-y-4">
+      <div class="text-4xl">🔐</div>
+      <h3 class="text-lg font-bold text-white">{$t('authSignInTitle')}</h3>
+      <p class="text-sm text-gray-400 max-w-sm mx-auto">{$t('dealerSignInRequired')}</p>
+      <button type="button" class="btn-gold px-6 py-2.5" onclick={() => modalStore.open('auth')}>
+        {$t('authSignInButton')}
+      </button>
+    </div>
+  {:else if isSubmitted}
     <ApplicationSuccess {dealerName} {dealerEmail} />
   {:else}
     <StepProgress {step} />

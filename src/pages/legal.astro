@@ -1,19 +1,67 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import LegalTabs from '../components/LegalTabs.svelte';
 import PageHeader from '../components/ui/PageHeader.astro';
+import IconShield from '../components/icons/IconShield.svelte';
+
+const docs = [
+  {
+    href: '/terms',
+    icon: '📜',
+    title: 'Terms of Service',
+    description: 'Platform rules and payment guarantees.'
+  },
+  {
+    href: '/privacy',
+    icon: '🔒',
+    title: 'Privacy Policy',
+    description: 'How your data is collected and protected.'
+  },
+  {
+    href: '/aml',
+    icon: 'shield',
+    title: 'AML / KYC Policy',
+    description: 'Anti-money-laundering and KYC rules.'
+  },
+  {
+    href: '/responsible-gambling',
+    icon: '🎯',
+    title: 'Responsible Gaming',
+    description: 'Tools and limits for safe play.'
+  },
+  {
+    href: '/dealer-agreement',
+    icon: '🎲',
+    title: 'Dealer Agreement',
+    description: 'The terms of independent dealers.'
+  },
+  {
+    href: '/cookies',
+    icon: '🍪',
+    title: 'Cookie Policy',
+    description: 'How cookies and local storage are used.'
+  }
+];
 ---
 
-<Layout title="Юридичний центр & Compliance | DealerDAO" description="Умови використання, Політика конфіденційності, AML/KYC, Відповідальна гра та Угода Ділера.">
+<Layout title="Legal center & Compliance | DealerDAO" description="Terms of Service, Privacy Policy, AML/KYC, Responsible Gaming and the Dealer Agreement.">
   <section class="py-16 sm:py-20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <PageHeader 
-        badge="Юридичний центр & Compliance" 
-        title="Юридичні регламенти DealerDAO" 
-        subtitle="Прозорість, відповідальність та захист прав гравців і дилерів у децентралізованому live-геймінгу." 
+      <PageHeader
+        badge="Legal center"
+        title="Legal documents"
+        subtitle="Transparency, accountability and the protection of player and dealer rights in decentralized live gaming."
       />
 
-      <LegalTabs client:load />
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
+        {docs.map((doc) => (
+          <a href={doc.href} class="card-glass-interactive flex flex-col gap-3">
+            {doc.icon === 'shield' ? <div class="text-gold"><IconShield size={28} /></div> : <div class="text-3xl">{doc.icon}</div>}
+            <h2 class="text-base font-bold text-white">{doc.title}</h2>
+            <p class="text-xs text-gray-400 leading-relaxed">{doc.description}</p>
+            <span class="link-btn mt-auto text-xs">Read the document →</span>
+          </a>
+        ))}
+      </div>
     </div>
   </section>
 </Layout>

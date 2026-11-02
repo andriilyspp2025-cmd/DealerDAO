@@ -1,4 +1,5 @@
 <script lang="ts">
+  import IconShield from '../icons/IconShield.svelte';
   import { DEPOSIT_TEXT } from '../../constants/deposit';
   import IconQrCode from '../icons/IconQrCode.svelte';
 
@@ -40,7 +41,7 @@
 
   <div class="panel-dark text-xs text-gray-400 space-y-1.5">
     <div class="flex items-center gap-2 text-gold font-semibold">
-      <span>🛡️</span>
+      <IconShield size={16} />
       <span>{DEPOSIT_TEXT.crypto.amlNoticeTitle}</span>
     </div>
     <p>

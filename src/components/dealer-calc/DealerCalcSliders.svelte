@@ -24,7 +24,7 @@
   <div class="space-y-2">
     <div class="flex justify-between items-center text-xs">
       <span class="text-gray-300 font-semibold">{s.hoursLabel}</span>
-      <span class="text-gold font-bold font-mono text-sm">{streamHours} {s.hoursUnit}</span>
+      <span class="text-gold font-bold font-mono text-sm">{streamHours}<span> {s.hoursUnit}</span></span>
     </div>
     <input 
       type="range" 
@@ -45,7 +45,7 @@
   <div class="space-y-2">
     <div class="flex justify-between items-center text-xs">
       <span class="text-gray-300 font-semibold">{s.playersLabel}</span>
-      <span class="text-gold font-bold font-mono text-sm">{playersCount} {s.playersUnit}</span>
+      <span class="text-gold font-bold font-mono text-sm">{playersCount}<span> {s.playersUnit}</span></span>
     </div>
     <input 
       type="range" 

@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { AUTH_TEXT, US_STATE_OPTIONS } from '../../constants/auth';
+  import { AUTH_TEXT } from '../../constants/auth';
+  import { US_STATES } from '../../data/us-states';
+  import { t } from '../../stores/langStore';
 
   let { 
     usState = $bindable(''),
@@ -9,8 +11,12 @@
     isRestricted: boolean;
   } = $props();
 
+  const allowed = US_STATES.filter((s) => s.status === 'allowed');
+  const notAllowed = US_STATES.filter((s) => s.status === 'not_allowed');
+
   $effect(() => {
-    isRestricted = (US_STATE_OPTIONS.restrictedCodes as readonly string[]).includes(usState);
+    const state = US_STATES.find((s) => s.code === usState);
+    isRestricted = state ? state.status !== 'allowed' : false;
   });
 </script>
 
@@ -21,14 +27,14 @@
   </div>
   <select id="player-us-state-select" bind:value={usState} required class="input-base cursor-pointer">
     <option value="" disabled selected>{AUTH_TEXT.guest.usStateDefaultOption}</option>
-    <optgroup label={AUTH_TEXT.guest.usStateAllowedGroup}>
-      {#each US_STATE_OPTIONS.allowed as opt}
-        <option value={opt.value}>{opt.label}</option>
+    <optgroup label={$t('usStatesAllowed')}>
+      {#each allowed as s}
+        <option value={s.code}>{s.name_en}</option>
       {/each}
     </optgroup>
-    <optgroup label={AUTH_TEXT.guest.usStateRestrictedGroup}>
-      {#each US_STATE_OPTIONS.restricted as opt}
-        <option value={opt.value}>{opt.label}</option>
+    <optgroup label={$t('usStatesNotAllowed')}>
+      {#each notAllowed as s}
+        <option value={s.code}>{s.name_en}</option>
       {/each}
     </optgroup>
   </select>

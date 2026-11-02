@@ -4,22 +4,22 @@ export type { FaqQuestion };
 
 export const FAQ_PAGE_TEXT = {
   meta: {
-    title: "Часті питання (FAQ) | DealerDAO",
-    description: "Відповіді на запитання щодо live-ігор, MPC-ваултів, Provably Fair та виведення коштів."
+    title: "FAQ | DealerDAO",
+    description: "Answers about live games, MPC vaults, Provably Fair and withdrawals."
   },
   header: {
-    badge: "Довідковий центр",
-    title: "Часті питання (FAQ)",
-    subtitle: "Дізнайтеся все про децентралізований live-геймінг, роботу ізольованих MPC-ваултів та правила гри без криптобар’єрів."
+    badge: "Help center",
+    title: "Frequently asked questions (FAQ)",
+    subtitle: "Learn everything about decentralized live gaming, isolated MPC vaults and the rules of playing without crypto barriers."
   },
-  searchPlaceholder: "Пошук за питаннями або ключовими словами...",
-  noResultsText: "Нічого не знайдено за вашим запитом. Спробуйте змінити ключові слова.",
+  searchPlaceholder: "Search questions or keywords...",
+  noResultsText: "Nothing found for your query. Try changing the keywords.",
   categories: [
-    { id: 'all', label: 'Всі питання' },
-    { id: 'players', label: 'Гравцям' },
-    { id: 'dealers', label: 'Дилерам' },
-    { id: 'security', label: 'Безпека та CV' },
-    { id: 'payments', label: 'Платежі та AML' }
+    { id: 'all', label: 'All questions' },
+    { id: 'players', label: 'For players' },
+    { id: 'dealers', label: 'For dealers' },
+    { id: 'security', label: 'Security & CV' },
+    { id: 'payments', label: 'Payments & AML' }
   ] as const,
   items: faqData
 } as const;
