@@ -87,7 +87,7 @@
   }
 
   .card-gold-glow {
-    @apply bg-surface/90 border border-border-gold rounded-xl p-6 shadow-gold;
+    @apply bg-surface/90 border border-border-gold rounded-xl p-6 shadow-gold backdrop-blur-md;
   }
 
   .panel-dark {
