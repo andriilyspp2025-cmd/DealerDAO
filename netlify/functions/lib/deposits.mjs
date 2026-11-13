@@ -1,10 +1,10 @@
-import { createClient } from '@supabase/supabase-js';
+import { createServerSupabaseClient } from './supabase-server.mjs';
 export const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
 export const TOKENS = { '0xc2132d05d31c914a87c6611c10748aeb04b58e8f': 'USDT', '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359': 'USDC' };
 export const response = (statusCode, body) => ({ statusCode, headers: { 'Content-Type':'application/json','Cache-Control':'no-store' }, body:JSON.stringify(body) });
 export function adminClient(env) {
  if (!env.SUPABASE_SERVICE_ROLE_KEY || !(env.SUPABASE_URL || env.PUBLIC_SUPABASE_URL)) throw new Error('Deposit service unavailable');
- return createClient(env.SUPABASE_URL || env.PUBLIC_SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+ return createServerSupabaseClient(env.SUPABASE_URL || env.PUBLIC_SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
 }
 export async function rpcRequest(method,params,env) {
  const result = await fetch(env.POLYGON_RPC_URL || 'https://polygon-rpc.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(10000)});
