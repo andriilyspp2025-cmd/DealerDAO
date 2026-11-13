@@ -6,6 +6,9 @@ export interface Wallet {
   wallet_address: string;
   network: string;
   derivation_index: number;
+  is_hd_derived: boolean;
+  hd_derivation_path: string;
+  loss_derivation_path: string;
   loss_wallet_address: string;
   loss_pool_usdt: number;
   onchain_settled_usdt: number;

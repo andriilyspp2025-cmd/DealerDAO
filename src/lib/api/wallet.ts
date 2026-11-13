@@ -19,7 +19,25 @@ export async function ensureUserWallet(userId: string): Promise<Wallet | null> {
     if (rpcError) throw rpcError;
     const { data, error } = await getSupabase().from('wallets').select('*').eq('user_id', userId).maybeSingle();
     if (error) throw error;
-    return data as Wallet | null;
+    const wallet = data as Wallet | null;
+    if (wallet?.is_hd_derived === false && typeof window !== 'undefined') {
+      try {
+        const { data: auth } = await getSupabase().auth.getSession();
+        if (!auth.session?.access_token || auth.session.user.id !== userId) return wallet;
+        const response = await fetch('/.netlify/functions/provision-wallet', {
+          method: 'POST', headers: { Authorization: `Bearer ${auth.session.access_token}` },
+          signal: AbortSignal.timeout(8000),
+        });
+        if (response.ok) {
+          const body = await response.json();
+          if (body.status === 'ready' && body.wallet?.user_id === userId && body.wallet.is_hd_derived === true &&
+              body.wallet.derivation_index === wallet.derivation_index &&
+              /^0x[0-9a-fA-F]{40}$/.test(body.wallet.wallet_address) &&
+              /^0x[0-9a-fA-F]{40}$/.test(body.wallet.loss_wallet_address)) return body.wallet as Wallet;
+        }
+      } catch { /* Static hosting or missing custody configuration keeps the existing row usable. */ }
+    }
+    return wallet;
   } catch (err) {
     console.error('[wallet] ensureUserWallet failed:', err);
     throw err;

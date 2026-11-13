@@ -1,9 +1,13 @@
 # Netlify configuration for DealerDAO
-# Static Astro build (no server-side code — no adapter needed).
+# Static Astro frontend plus isolated custody provisioning function.
 
 [build]
   command = "npm run build"
   publish = "dist"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [build.environment]
   NODE_VERSION = "20"

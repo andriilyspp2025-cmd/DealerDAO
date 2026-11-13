@@ -36,7 +36,7 @@ async function mockSupabase(page, { restore = false, failDeposit = false, missin
     else if (path.endsWith('/nickname_available')) data = body.p_nickname !== 'taken_name';
     else if (path.endsWith('/resolve_nickname')) data = user.email;
     else if (path.endsWith('/ensure_user_wallet')) { state.ensureCount++; data = 'wallet-id'; }
-    else if (path.endsWith('/wallets')) data = missingWallet && state.ensureCount === 1 ? null : { id: 'wallet-id', user_id: user.id, wallet_address: walletAddress, balance_usdt: state.balance.toFixed(2), loss_wallet_address: lossWalletAddress, loss_pool_usdt: state.lossPool, derivation_index: 7, onchain_settled_usdt: state.settled, unsettled_delta_usdt: state.balance - state.settled, network: 'polygon' };
+    else if (path.endsWith('/wallets')) data = missingWallet && state.ensureCount === 1 ? null : { id: 'wallet-id', user_id: user.id, wallet_address: walletAddress, balance_usdt: state.balance.toFixed(2), loss_wallet_address: lossWalletAddress, loss_pool_usdt: state.lossPool, derivation_index: 7, is_hd_derived: true, onchain_settled_usdt: state.settled, unsettled_delta_usdt: state.balance - state.settled, network: 'polygon' };
     else if (path.endsWith('/get_coin_flip_commitment')) data = hash(state.seed);
     else if (path.endsWith('/play_coin_flip')) {
       expect(body.p_user_id).toBe(user.id);
@@ -357,4 +357,34 @@ test('invalid coin bets never reach the RPC', async ({ page }) => {
     await expect(flip).toBeDisabled();
   }
   expect(state.calls.filter(call => call.path.endsWith('/play_coin_flip'))).toHaveLength(0);
+});
+
+
+test('placeholder wallet upgrades through authenticated server provisioning', async ({ page }) => {
+  const state = await mockSupabase(page, { restore: true });
+  const hdAddress = '0x70997970C51812dc3A010C7d01b50e0d17dc79C8';
+  const base = { id: 'wallet-id', user_id: user.id, derivation_index: 7, wallet_address: walletAddress, loss_wallet_address: lossWalletAddress, balance_usdt: 25 };
+  await page.route('**/rest/v1/wallets*', route => route.fulfill({ json: { ...base, is_hd_derived: false } }));
+  let provisions = 0;
+  await page.route('**/.netlify/functions/provision-wallet', route => {
+    expect(route.request().headers().authorization).toBe('Bearer test-token');
+    provisions++;
+    return route.fulfill({ json: { status: 'ready', wallet: { ...base, wallet_address: hdAddress, is_hd_derived: true } } });
+  });
+  await page.goto('/');
+  await page.locator('header').getByRole('button', { name: '$25.00 USDT', exact: true }).click();
+  await page.getByRole('button', { name: 'Crypto (USDT)' }).click();
+  await expect(page.locator('#crypto-deposit-address')).toHaveValue(hdAddress);
+  expect(provisions).toBe(1);
+  expect(state.balance).toBe(25);
+});
+
+test('missing custody configuration preserves the existing wallet and balance', async ({ page }) => {
+  await mockSupabase(page, { restore: true });
+  await page.route('**/rest/v1/wallets*', route => route.fulfill({ json: { id: 'wallet-id', user_id: user.id, derivation_index: 7, wallet_address: walletAddress, is_hd_derived: false, balance_usdt: 25 } }));
+  await page.route('**/.netlify/functions/provision-wallet', route => route.fulfill({ json: { status: 'unavailable', wallet: null } }));
+  await page.goto('/');
+  await page.locator('header').getByRole('button', { name: '$25.00 USDT', exact: true }).click();
+  await page.getByRole('button', { name: 'Crypto (USDT)' }).click();
+  await expect(page.locator('#crypto-deposit-address')).toHaveValue(walletAddress);
 });
