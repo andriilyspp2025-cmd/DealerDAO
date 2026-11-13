@@ -34,7 +34,7 @@
   </div>
 
   <div>
-    <label class="form-label">{t.experienceQuestion}</label>
+    <span class="form-label block">{t.experienceQuestion}</span>
     <div class="flex gap-4">
       <label class="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
         <input type="radio" name="exp" value="yes" bind:group={hasExperience} class="text-gold" /> {t.expOptionYes}
@@ -46,7 +46,7 @@
   </div>
 
   <div>
-    <label class="form-label">{t.gamesQuestion}</label>
+    <span class="form-label block">{t.gamesQuestion}</span>
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
       <label class="checkbox-tile">
         <input type="checkbox" bind:checked={games.blackjack} class="rounded text-gold" /> {t.games.blackjack}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { session, type PlayerSession } from '../stores/authStore';
+  import { session, balance } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
   import { initSupabaseAuthListener } from '../lib/api/auth';
   import IconMenu from './icons/IconMenu.svelte';
@@ -14,7 +14,7 @@
     initSupabaseAuthListener();
   });
 
-  const currentSession = $session;
+  let currentSession = $derived($session);
 
   function openAuthModal() {
     modalStore.open('auth');
@@ -43,7 +43,7 @@
 
     <div class="flex items-center gap-2 lg:hidden">
       <button type="button" class="btn-gold text-xs px-3 py-1.5" onclick={openDepositModal}>
-        <span>+ Deposit</span>
+        <span>{currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit'}</span>
       </button>
 
       <button
