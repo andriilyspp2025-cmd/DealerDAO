@@ -7,8 +7,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
  * islands running in the browser. The service_role key NEVER lives here.
  */
 
-const url = (import.meta.env as Record<string, string>).PUBLIC_SUPABASE_URL;
-const anonKey = (import.meta.env as Record<string, string>).PUBLIC_SUPABASE_ANON_KEY;
+const url = import.meta.env.PUBLIC_SUPABASE_URL;
+const anonKey = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 
 /** Whether Supabase is configured (no env = local mock mode). */
 export function isSupabaseConfigured(): boolean {
