@@ -10,6 +10,7 @@ export interface OnRampConfig {
   crypto?: string;
   network?: string;
   paymentMethod?: string;
+  transactionId?: string;
 }
 
 export async function ensureUserWallet(userId: string): Promise<Wallet | null> {
@@ -113,12 +114,11 @@ export function buildOnramperUrl(config: OnRampConfig): string {
   const apiKey = import.meta.env.PUBLIC_ONRAMP_API_KEY || '';
   if (!apiKey) return buildSandboxOnRampUrl(config);
   const params = new URLSearchParams({
-    apiKey,
-    walletAddress: config.walletAddress,
-    defaultCryptoCurrency: config.crypto || 'USDT',
-    network: config.network || 'polygon',
-    fiatAmount: config.amount?.toString() || '',
-    fiatCurrency: config.currency || 'USD'
+    apiKey, mode: 'buy', defaultCrypto: 'usdt_polygon', defaultFiat: 'USD',
+    defaultAmount: String(config.amount ?? 50),
+    wallets: `usdt_polygon:${config.walletAddress},USDT:${config.walletAddress}`,
+    partnerContext: config.transactionId || '', externalCustomerId: config.transactionId || '',
+    colorBackground: '0b0f0e', colorPrimary: 'c5a059', themeName: 'dark',
   });
   return `https://buy.onramper.com?${params.toString()}`;
 }
@@ -162,4 +162,17 @@ export async function verifyCoinFlip(result: CoinFlipResult, commitment: string)
   const seedHash = Array.from(await hash(result.server_seed), byte => byte.toString(16).padStart(2, '0')).join('');
   const outcome = (await hash(result.server_seed + ':outcome'))[0] % 2 === 0 ? 'heads' : 'tails';
   return seedHash === commitment && seedHash === result.server_seed_hash && outcome === result.outcome;
+}
+
+
+export async function verifyOnchainDeposit(txHash: string) {
+  const { data } = await getSupabase().auth.getSession();
+  if (!data.session) throw new Error('Sign in to verify a deposit.');
+  const result = await fetch('/.netlify/functions/verify-onchain-deposit', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${data.session.access_token}` },
+    body: JSON.stringify({ txHash }), signal: AbortSignal.timeout(25000),
+  });
+  const body = await result.json();
+  if (!result.ok) throw new Error(body.error || 'Deposit verification failed.');
+  return body;
 }
