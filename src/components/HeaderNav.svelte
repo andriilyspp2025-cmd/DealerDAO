@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
-  import { authStore, type PlayerSession } from '../stores/authStore';
+  import { onMount, onDestroy } from 'svelte';
+  import { session, balance, type PlayerSession } from '../stores/authStore';
+  import { authStore } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
   import { initSupabaseAuthListener } from '../lib/api/auth';
   import IconMenu from './icons/IconMenu.svelte';
@@ -8,27 +9,26 @@
   import UserNavActions from './header/UserNavActions.svelte';
   import MobileDrawer from './header/MobileDrawer.svelte';
 
-  let session = $state<PlayerSession | null>(null);
-  let balance = $state(0);
-  let walletAddress = $state('');
-
-  authStore.subscribe((value) => {
-    session = value;
-  });
-
-  authStore.balance.subscribe((value) => {
-    balance = value;
-  });
-
-  authStore.wallet.subscribe((value) => {
-    if (value) {
-      walletAddress = value.wallet_address;
-    } else {
-      walletAddress = '';
-    }
-  });
-
+  let currentSession = $state<PlayerSession | null>(null);
+  let currentBalance = $state(0);
   let isMobileMenuOpen = $state(false);
+
+  let sessionUnsubscribe: () => void;
+  let balanceUnsubscribe: () => void;
+
+  sessionUnsubscribe = session.subscribe((value) => {
+    currentSession = value;
+    authStore.setSession(value);
+  });
+
+  balanceUnsubscribe = balance.subscribe((value) => {
+    currentBalance = value || 0;
+  });
+
+  onDestroy(() => {
+    sessionUnsubscribe?.();
+    balanceUnsubscribe?.();
+  });
 
   onMount(() => {
     initSupabaseAuthListener();
@@ -40,7 +40,7 @@
   }
 
   function openDepositModal() {
-    if (!session) {
+    if (!currentSession) {
       modalStore.open('auth');
       isMobileMenuOpen = false;
       return;
@@ -50,12 +50,13 @@
   }
 
   function formatBalance(): string {
-    return `$${balance.toFixed(2)} USDT`;
+    return '$' + currentBalance.toFixed(2) + ' USDT';
   }
 </script>
 
 <header class="site-header">
   <div class="header-container">
+    <!-- Logo -->
     <a href="/" class="flex items-center gap-3">
       <img src="/assets/Logo/logo-main.svg" alt="" class="w-8 h-8" />
       <img src="/assets/Logo/logo-text.svg" alt="DealerDAO" class="h-5" />
@@ -63,7 +64,8 @@
 
     <DesktopNavLinks />
     
-    {#if session && balance >= 0}
+    <!-- Balance Display (Desktop) -->
+    {#if currentSession}
       <button
         type="button"
         class="hidden lg:block py-2 px-4 rounded-lg bg-surface-elevated border border-border hover:bg-white/5 transition-colors"
@@ -73,10 +75,11 @@
       </button>
     {/if}
     
-    <UserNavActions {session} onOpenAuth={openAuthModal} onOpenDeposit={openDepositModal} />
+    <UserNavActions session={currentSession} onOpenAuth={openAuthModal} onOpenDeposit={openDepositModal} />
 
+    <!-- Mobile Header Trigger & Quick Deposit -->
     <div class="flex items-center gap-2 lg:hidden">
-      {#if session && balance >= 0}
+      {#if currentSession}
         <button
           type="button"
           class="py-2 px-3 rounded-lg bg-surface-elevated border border-border hover:bg-white/5 transition-colors"
@@ -105,5 +108,5 @@
     </div>
   </div>
 
-  <MobileDrawer bind:isOpen={isMobileMenuOpen} {session} onOpenAuth={openAuthModal} />
+  <MobileDrawer bind:isOpen={isMobileMenuOpen} session={currentSession} onOpenAuth={openAuthModal} />
 </header>

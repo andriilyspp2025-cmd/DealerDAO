@@ -19,70 +19,92 @@ export interface PlayerSession {
 
 const STORAGE_KEY = 'dealerdao_player_session';
 
-function createAuthStore() {
-  const initial: PlayerSession | null = typeof window !== 'undefined'
-    ? (() => {
-        try {
-          return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-        } catch {
-          return null;
-        }
-      })()
-    : null;
-
-  const sessionStore = writable<PlayerSession | null>(initial);
-  const walletStore = writable<Wallet | null>(null);
-  const transactionsStore = writable<Transaction[]>([]);
-  const balanceStore = writable<number>(0);
-
-  // Update balance whenever wallet changes
-  walletStore.subscribe((w) => {
-    balanceStore.set(w?.balance_usdt || 0);
-  });
-
-  function persist(session: PlayerSession | null) {
-    if (typeof window !== 'undefined') {
-      if (session) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-      } else {
-        localStorage.removeItem(STORAGE_KEY);
+// Session store - a proper Svelte writable store
+const sessionInitial: PlayerSession | null = typeof window !== 'undefined'
+  ? (() => {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      } catch {
+        return null;
       }
-    }
-    sessionStore.set(session);
-  }
+    })()
+  : null;
 
-  return {
-    subscribe: sessionStore.subscribe,
-    setSession: (session: PlayerSession | null) => persist(session),
-    wallet: walletStore,
-    transactions: transactionsStore,
-    balance: balanceStore,
-    setWalletData: (wallet: Wallet | null) => walletStore.set(wallet),
-    setTransactions: (transactions: Transaction[]) => transactionsStore.set(transactions),
-    logout: () => {
-      persist(null);
-      walletStore.set(null);
-      transactionsStore.set([]);
-    },
-    addEmail: (email: string) => {
-      sessionStore.update((current) => {
-        if (!current) return null;
-        return { ...current, email, feeWaiverEligible: true };
-      });
-    },
-    activate2FA: () => {
-      sessionStore.update((current) => {
-        if (!current) return null;
-        return { ...current, is2fa: true };
-      });
-    },
-    completeKyc: () => {
-      sessionStore.update((current) => {
-        if (!current) return null;
-        return { ...current, kyc: 'pending' };
-      });
+const sessionStore = writable<PlayerSession | null>(sessionInitial);
+
+function persist(session: PlayerSession | null) {
+  if (typeof window !== 'undefined') {
+    if (session) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
     }
-  };
+  }
+  sessionStore.set(session);
 }
 
-export const authStore = createAuthStore();
+// Wallet data stores - all proper Svelte writable stores
+const walletStore = writable<Wallet | null>(null);
+const transactionsStore = writable<Transaction[]>([]);
+const balanceStore = writable<number>(0);
+
+// Update balance when wallet changes
+let walletUnsubscribe: () => void;
+if (typeof window !== 'undefined') {
+  walletUnsubscribe = walletStore.subscribe((wallet) => {
+    balanceStore.set(wallet?.balance_usdt || 0);
+  });
+} else {
+  walletUnsubscribe = () => {};
+}
+
+// Export individual stores as named exports
+export const session = sessionStore;
+export const wallet = walletStore;
+export const transactions = transactionsStore;
+export const balance = balanceStore;
+
+// Export authStore object with methods (not a store itself)
+export const authStore = {
+  setSession: (session: PlayerSession | null) => {
+    persist(session);
+  },
+  setWalletData: (wallet: Wallet | null) => {
+    walletStore.set(wallet);
+  },
+  setTransactions: (transactions: Transaction[]) => {
+    transactionsStore.set(transactions);
+  },
+  logout: () => {
+    persist(null);
+    walletStore.set(null);
+    transactionsStore.set([]);
+  },
+  addEmail: (email: string) => {
+    sessionStore.update((current) => {
+      if (!current) return null;
+      const updated = { ...current, email, feeWaiverEligible: true };
+      persist(updated);
+      return updated;
+    });
+  },
+  activate2FA: () => {
+    sessionStore.update((current) => {
+      if (!current) return null;
+      const updated: PlayerSession = { ...current, is2fa: true };
+      persist(updated);
+      return updated;
+    });
+  },
+  completeKyc: () => {
+    sessionStore.update((current) => {
+      if (!current) return null;
+      const updated: PlayerSession = { ...current, kyc: 'pending' };
+      persist(updated);
+      return updated;
+    });
+  }
+};
+
+// Re-export type
+export type { PlayerSession };

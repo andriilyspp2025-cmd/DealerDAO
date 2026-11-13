@@ -1,36 +1,36 @@
 <script lang="ts">
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
+  import { wallet, balance } from '../../stores/authStore';
+  import { authStore } from '../../stores/authStore';
   import { signOut } from '../../lib/api/auth';
   import { currentLang, t } from '../../stores/langStore';
   import { modalStore } from '../../stores/modalStore';
   import IconDeposit from '../icons/IconDeposit.svelte';
-  import { authStore } from '../../stores/authStore';
 
-  let {
-    session,
-    onOpenAuth,
-    onOpenDeposit
-  }: {
+  let { session, onOpenAuth, onOpenDeposit } = $props<{
     session: PlayerSession | null;
     onOpenAuth: () => void;
     onOpenDeposit: () => void;
-  } = $props();
+  }>();
 
   let lang = $state<'uk' | 'en'>('uk');
-  currentLang.subscribe(val => lang = val);
-
   let isProfileOpen = $state(false);
-  let balance = $state(0);
-  let walletAddress = $state('');
+  let currentBalance = $state(0);
+  let currentWallet = $state<any>(null);
 
-  authStore.balance.subscribe((b) => balance = b);
-  authStore.wallet.subscribe((w) => {
-    if (w) {
-      walletAddress = w.wallet_address;
-    } else {
-      walletAddress = '';
-    }
+  let langUnsubscribe: () => void;
+  let balanceUnsubscribe: () => void;
+  let walletUnsubscribe: () => void;
+
+  currentLang.subscribe(val => lang = val);
+  
+  balanceUnsubscribe = balance.subscribe((b) => {
+    currentBalance = b || 0;
+  });
+
+  walletUnsubscribe = wallet.subscribe((w) => {
+    currentWallet = w;
   });
 
   function toggleProfile() {
@@ -57,16 +57,14 @@
   }
 
   function formatBalance(): string {
-    return `$${balance.toFixed(2)} USDT`;
+    return '$' + currentBalance.toFixed(2) + ' USDT';
   }
 
   async function copyWalletAddress() {
-    if (!walletAddress && session) {
-      walletAddress = session.wallet;
-    }
-    if (!walletAddress) return;
+    const addr = currentWallet?.wallet_address || session?.wallet || '';
+    if (!addr) return;
     try {
-      await navigator.clipboard.writeText(walletAddress);
+      await navigator.clipboard.writeText(addr);
     } catch (err) {
       console.error('Failed to copy:', err);
     }
@@ -75,6 +73,7 @@
 
 <div class="hidden lg:flex items-center gap-3">
   {#if session}
+    <!-- Balance Display -->
     <button
       type="button"
       class="py-2 px-4 rounded-lg bg-surface-elevated border border-gold/30 hover:bg-gold/10 transition-colors cursor-pointer"
@@ -117,7 +116,7 @@
           </div>
 
           <div class="text-[11px] font-mono text-gray-400 bg-black/40 border border-border rounded-lg px-2.5 py-1.5 truncate cursor-pointer hover:bg-white/5" onclick={copyWalletAddress}>
-            {formatWalletAddress(walletAddress)}
+            {currentWallet ? formatWalletAddress(currentWallet.wallet_address) : formatWalletAddress('')}
           </div>
 
           <div class="text-sm font-bold text-gold">

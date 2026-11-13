@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { modalStore } from '../stores/modalStore';
-  import { authStore } from '../stores/authStore';
+  import { session, wallet as walletStore, transactions as transactionsStore, balance as balanceStore, authStore } from '../stores/authStore';
   import { ensureUserWallet, createDepositTransaction, createSandboxDeposit, buildOnramperUrl, isSandboxMode } from '../lib/api/wallet';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
   import IconQrCode from './icons/IconQrCode.svelte';
@@ -21,13 +21,13 @@
   let transactions: Transaction[] = $state([]);
   let balance = $state(0);
 
-  let authUnsubscribe: () => void;
+  let sessionUnsubscribe: () => void;
   let walletUnsubscribe: () => void;
   let transactionsUnsubscribe: () => void;
   let balanceUnsubscribe: () => void;
   let modalUnsubscribe: () => void;
 
-  authUnsubscribe = authStore.subscribe((s) => {
+  sessionUnsubscribe = session.subscribe((s) => {
     if (s) {
       loadWalletData(s.id);
     } else {
@@ -37,16 +37,16 @@
     }
   });
 
-  walletUnsubscribe = authStore.wallet.subscribe((w) => {
+  walletUnsubscribe = walletStore.subscribe((w) => {
     wallet = w;
     isLoading = false;
   });
 
-  transactionsUnsubscribe = authStore.transactions.subscribe((t) => {
+  transactionsUnsubscribe = transactionsStore.subscribe((t) => {
     transactions = t;
   });
 
-  balanceUnsubscribe = authStore.balance.subscribe((b) => {
+  balanceUnsubscribe = balanceStore.subscribe((b) => {
     balance = b;
   });
 
@@ -59,7 +59,7 @@
   });
 
   onDestroy(() => {
-    authUnsubscribe?.();
+    sessionUnsubscribe?.();
     walletUnsubscribe?.();
     transactionsUnsubscribe?.();
     balanceUnsubscribe?.();

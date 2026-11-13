@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { authStore, type PlayerSession } from '../stores/authStore';
+  import { session, type PlayerSession, authStore } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
   import SignInView from './auth/SignInView.svelte';
@@ -7,12 +7,18 @@
   import CheckEmailView from './auth/CheckEmailView.svelte';
   import DashboardView from './auth/DashboardView.svelte';
 
-  let session = $state<PlayerSession | null>(null);
+  let currentSession = $state<PlayerSession | null>(null);
   let isOpen = $state(false);
   let view = $state<'signin' | 'signup' | 'check-email'>('signin');
   let confirmEmail = $state('');
 
-  authStore.subscribe((value) => (session = value));
+  let sessionUnsubscribe: () => void;
+  
+  sessionUnsubscribe = session.subscribe((value) => {
+    currentSession = value;
+    authStore.setSession(value);
+  });
+
   modalStore.subscribe((val) => {
     isOpen = val === 'auth';
     if (!val) {
@@ -28,33 +34,37 @@
   function handleBackdropClick(e: MouseEvent) {
     if (e.target === e.currentTarget) closeModal();
   }
+
+  function setView(newView: typeof view) {
+    view = newView;
+  }
 </script>
 
 {#if isOpen}
-  <div
-    class="modal-overlay"
-    role="dialog"
-    aria-modal="true"
-    tabindex="-1"
-    onclick={handleBackdropClick}
-    onkeydown={(e) => { if (e.key === 'Escape') closeModal(); }}
-  >
-    <div class="modal-box">
+  <div class="modal-overlay" onclick={handleBackdropClick}>
+    <div class="modal-panel">
       <ModalCloseButton onClose={closeModal} />
 
       <div class="modal-scroll">
-      {#if session}
-        <DashboardView {session} />
+      {#if currentSession}
+        <DashboardView {currentSession} />
       {:else if view === 'signup'}
         <SignUpView
           onBack={() => (view = 'signin')}
-          onConfirmEmail={(email) => { confirmEmail = email; view = 'check-email'; }}
-          onAuthenticated={() => closeModal()}
+          onSuccess={() => {
+            view = 'check-email';
+          }}
         />
       {:else if view === 'check-email'}
         <CheckEmailView email={confirmEmail} onBack={() => (view = 'signin')} />
       {:else}
-        <SignInView onSignUp={() => (view = 'signup')} />
+        <SignInView
+          onForgotPassword={() => (view = 'check-email')}
+          onSuccess={(email) => {
+            confirmEmail = email;
+            view = 'check-email';
+          }}
+        />
       {/if}
       </div>
     </div>
