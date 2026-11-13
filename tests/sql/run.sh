@@ -76,3 +76,7 @@ DO $$ BEGIN
   ASSERT (SELECT count(*) = 3 FROM public.legal_acceptance_log WHERE user_id = '33333333-3333-4333-8333-333333333333'), 'legal log not duplicated';
 END $$;
 SQL
+
+sql < "$repo_dir/supabase/migrations/0007_real_gateway_and_onchain_deposits.sql"
+sql < "$repo_dir/supabase/migrations/0007_real_gateway_and_onchain_deposits.sql"
+sql < "$repo_dir/tests/sql/deposits.sql"

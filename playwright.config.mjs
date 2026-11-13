@@ -17,7 +17,7 @@ export default defineConfig({
       ASTRO_TELEMETRY_DISABLED: '1',
       PUBLIC_SUPABASE_URL: 'https://dealerdao-test.supabase.co',
       PUBLIC_SUPABASE_ANON_KEY: 'test-anon-key',
-      PUBLIC_ONRAMP_API_KEY: '',
+      PUBLIC_ONRAMP_API_KEY: process.env.TEST_ONRAMP_API_KEY || '',
     },
   },
 });

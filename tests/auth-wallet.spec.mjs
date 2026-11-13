@@ -407,3 +407,44 @@ for (const metadata of [{ nickname: 'TEast', display_name: 'Other' }, { display_
     await expect(page.locator('header').getByRole('button', { name: /TEast/ })).toBeVisible();
   });
 }
+
+
+test('embedded gateway reconciles pending UUID from server status only', async ({ page }) => {
+  test.skip(!process.env.TEST_ONRAMP_API_KEY, 'Runs with TEST_ONRAMP_API_KEY');
+  const state = await mockSupabase(page, { restore: true });
+  const id='44444444-4444-4444-8444-444444444444';
+  await page.route('https://buy.onramper.com/**', route => route.fulfill({body:'<html>Secure checkout</html>',contentType:'text/html'}));
+  await page.route('**/rest/v1/transactions*', route => route.request().method()==='POST' ? route.fulfill({json:{id,status:'pending'}}) : route.fallback());
+  await page.goto('/');
+  await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+  await page.getByRole('button',{name:'Deposit $50',exact:true}).click();
+  const iframe=page.getByTitle('Secure Onramper checkout');
+  await expect(iframe).toBeVisible();
+  const url=new URL(await iframe.getAttribute('src'));
+  expect(url.searchParams.get('partnerContext')).toBe(id);
+  expect(url.searchParams.get('wallets')).toContain(walletAddress);
+  await page.evaluate(()=>window.postMessage({status:'completed',amount:1000000},'*'));
+  expect(state.balance).toBe(25);
+  state.balance=75;state.transactions=[{id,status:'completed',fiat_amount:50,created_at:new Date().toISOString()}];
+  await expect(page.getByText('Deposit completed! Your balance has been updated.')).toBeVisible({timeout:12000});
+  await expect(page.locator('header').getByRole('button',{name:'$75.00 USDT',exact:true})).toBeVisible();
+});
+
+test('direct crypto renders a real QR and verifies using the session bearer token',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});
+ const hash='0x'+'a'.repeat(64);
+ await page.route('**/.netlify/functions/verify-onchain-deposit',route=>{
+  expect(route.request().headers().authorization).toBe('Bearer test-token');
+  expect(route.request().postDataJSON()).toEqual({txHash:hash});
+  state.balance=35;
+  return route.fulfill({json:{credited:true,amount:10,status:'completed'}});
+ });
+ await page.goto('/');
+ await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+ await page.getByRole('button',{name:'Crypto (USDT)'}).click();
+ await expect(page.locator('[aria-label="Deposit address QR code"] svg')).toBeVisible();
+ await page.locator('#polygon-tx').fill(hash);
+ await page.getByRole('button',{name:'Verify On-Chain Deposit',exact:true}).click();
+ await expect(page.getByText('Deposit verified! $10.00 credited.')).toBeVisible();
+ await expect(page.locator('header').getByRole('button',{name:'$35.00 USDT',exact:true})).toBeVisible();
+});

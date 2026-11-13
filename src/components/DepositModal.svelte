@@ -2,13 +2,73 @@
   import { untrack } from 'svelte';
   import { modalStore } from '../stores/modalStore';
   import { session, wallet, transactions, balance } from '../stores/authStore';
-  import { createSandboxDeposit, isSandboxMode, buildOnramperUrl } from '../lib/api/wallet';
+  import { createSandboxDeposit, isSandboxMode, buildOnramperUrl, verifyOnchainDeposit } from '../lib/api/wallet';
   import { refreshWalletData } from '../lib/api/auth';
   import { get } from 'svelte/store';
   import { getSupabase } from '../lib/supabase';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
-  import IconQrCode from './icons/IconQrCode.svelte';
+  import QRCode from 'qrcode';
   import IconShield from './icons/IconShield.svelte';
+
+  let checkoutUrl = $state('');
+  let checkoutId = $state('');
+  let checkoutOwner = $state('');
+  $effect(() => {
+    if (modalType !== 'deposit' || (checkoutOwner && currentSession?.id !== checkoutOwner)) {
+      checkoutUrl = ''; checkoutId = ''; checkoutOwner = '';
+    }
+  });
+  let checkoutFrame = $state<HTMLIFrameElement>();
+  let txHash = $state('');
+  let qrSvg = $state('');
+  $effect(() => {
+    const address = currentWallet?.wallet_address;
+    let cancelled = false;
+    if (address) void QRCode.toString(address, { type: 'svg', margin: 2 }).then(svg => { if (!cancelled) qrSvg = svg; });
+    else qrSvg = '';
+    return () => { cancelled = true; };
+  });
+  $effect(() => {
+    if (modalType !== 'deposit' || !checkoutId || !currentSession) return;
+    const id = currentSession.id;
+    const poll = setInterval(() => { void refreshCheckout(); }, 5000);
+    return () => clearInterval(poll);
+  });
+  $effect(() => {
+    const tx = currentTransactions.find(tx => tx.id === checkoutId);
+    if (tx?.status === 'completed') { successMessage = 'Deposit completed! Your balance has been updated.'; checkoutUrl = ''; checkoutId = ''; }
+    if (tx?.status === 'failed') { errorMessage = 'Payment failed. Please try again.'; checkoutUrl = ''; checkoutId = ''; }
+  });
+  async function refreshCheckout() {
+    const id = currentSession?.id;
+    const pendingId = checkoutId;
+    if (!id || !pendingId) return;
+    try {
+      const { data } = await getSupabase().from('transactions').select('*').eq('id', pendingId).eq('user_id', id).maybeSingle();
+      if (currentSession?.id !== id || checkoutId !== pendingId) return;
+      if (data?.status === 'completed') {
+        await refreshWalletData(id, true);
+        successMessage = 'Deposit completed! Your balance has been updated.';
+        checkoutUrl = ''; checkoutId = '';
+      } else if (data?.status === 'failed') { errorMessage = 'Payment failed. Please try again.'; checkoutUrl = ''; checkoutId = ''; }
+    } catch { /* Retry polling; a network error is not a payment failure. */ }
+  }
+  function handleGatewayMessage(event: MessageEvent) {
+    if (!checkoutUrl || event.origin !== 'https://buy.onramper.com' || event.source !== checkoutFrame?.contentWindow) return;
+    // UI messages are hints only: never credit based on iframe status/amounts.
+    void refreshCheckout();
+  }
+  async function verifyCrypto() {
+    if (isProcessing || !/^0x[0-9a-fA-F]{64}$/.test(txHash)) return;
+    isProcessing = true; errorMessage = ''; successMessage = '';
+    try {
+      const id = currentSession?.id;
+      const result = await verifyOnchainDeposit(txHash);
+      await refreshWalletData(id, true);
+      if (currentSession?.id === id) successMessage = result.credited ? `Deposit verified! $${Number(result.amount).toFixed(2)} credited.` : 'This transfer has already been credited.';
+    } catch (error) { errorMessage = error instanceof Error ? error.message : 'Unable to verify deposit.'; }
+    finally { isProcessing = false; }
+  }
 
   let activeTab = $state<'fiat' | 'crypto'>('fiat');
   let fiatAmount = $state(50);
@@ -65,6 +125,7 @@
   function closeModal() {
     modalStore.close();
     showSandboxConfirm = false;
+    checkoutUrl = ''; checkoutId = '';
     copied = false;
     successMessage = '';
     errorMessage = '';
@@ -108,12 +169,12 @@
         showSandboxConfirm = true;
       } else {
         const w = get(wallet);
-        if (!w) {
+        if (!w?.is_hd_derived) {
           errorMessage = 'Wallet not found. Please try again.';
           isProcessing = false;
           return;
         }
-        const { error } = await getSupabase().from('transactions').insert({
+        const { data: pending, error } = await getSupabase().from('transactions').insert({
           wallet_id: w.id,
           user_id: userId,
           type: 'deposit',
@@ -125,11 +186,12 @@
           crypto_currency: 'USDT',
           network: 'polygon',
           status: 'pending'
-        });
-        if (error) throw error;
-        const url = buildOnramperUrl({ walletAddress: w.wallet_address, amount: fiatAmount, currency: 'USD', crypto: 'USDT', network: 'polygon', paymentMethod });
-        window.open(url, '_blank', 'noopener,noreferrer');
-        successMessage = 'Deposit initiated! Complete payment in the new window.';
+        }).select('*').single();
+        if (error || !pending) throw error || new Error('Checkout initialization failed');
+        if (get(session)?.id !== userId || get(modalStore) !== 'deposit') return;
+        checkoutOwner = userId;
+        checkoutId = pending.id;
+        checkoutUrl = buildOnramperUrl({ walletAddress: w.wallet_address, amount: fiatAmount, transactionId: pending.id, paymentMethod });
       }
     } catch (err) {
       errorMessage = 'Failed to initiate deposit. Please try again.';
@@ -168,7 +230,7 @@
   function setView(tab: typeof activeTab) { activeTab = tab; showSandboxConfirm = false; errorMessage = ''; successMessage = ''; }
 
 </script>
-<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && modalType === 'deposit') closeModal(); }} />
+<svelte:window onmessage={handleGatewayMessage} onkeydown={(e) => { if (e.key === 'Escape' && modalType === 'deposit') closeModal(); }} />
 
 {#if modalType === 'deposit'}
 <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={handleBackdropClick} onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeModal(); } }}>
@@ -192,6 +254,11 @@
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'crypto' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('crypto')}>Crypto (USDT)</button>
       </div>
       {#if activeTab === 'fiat'}
+        {#if checkoutUrl}
+          <iframe bind:this={checkoutFrame} title="Secure Onramper checkout" src={checkoutUrl} class="w-full h-[620px] rounded-lg border border-border" allow="payment; camera; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <a class="btn-secondary text-xs" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Open in secure popup</a>
+          <p class="text-xs text-gray-400">Waiting for your payment and Polygon confirmation.</p>
+        {/if}
         <form onsubmit={(e) => { e.preventDefault(); handleDeposit(); }} class="space-y-4">
           <div>
             <label for="fiat-amount" class="block text-sm font-medium text-gray-300 mb-1">Amount (USD)</label>
@@ -213,7 +280,7 @@
               <p class="text-sm text-yellow-400"><strong>Sandbox Mode</strong> - No real payment. Click Deposit to test.</p>
             </div>
           {/if}
-          <button type="submit" disabled={isProcessing || !validAmount} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="submit" disabled={isProcessing || !validAmount || !!checkoutUrl} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
             {isProcessing ? 'Processing...' : 'Deposit $' + fiatAmount}
           </button>
           <div class="p-3 bg-surface-elevated rounded-lg border border-border">
@@ -250,8 +317,9 @@
               <p class="text-sm text-gray-400 mt-4">Loading your Polygon USDT wallet...</p>
             </div>
           {:else}
+            {#if !currentWallet.is_hd_derived}<p class="text-xs text-yellow-400">Wallet setup is incomplete. Do not send funds until your deposit wallet is ready.</p>{/if}
             <div class="text-center space-y-3">
-              <div class="w-48 h-48 mx-auto bg-white/5 rounded-lg flex items-center justify-center"><IconQrCode size={64} /></div>
+              <div class="w-48 h-48 mx-auto bg-white rounded-lg p-2" aria-label="Deposit address QR code">{@html qrSvg}</div>
               <div>
                 <label for="crypto-deposit-address" class="text-xs text-gray-400 block mb-1">USDT Deposit Address ({currentWallet.network || 'Polygon'})</label>
                 <div class="flex gap-2">
@@ -264,8 +332,11 @@
               <div class="flex items-center gap-2 text-gold font-semibold justify-center">
                 <IconShield size={16} /><span>Network: {currentWallet.network || 'Polygon'}</span>
               </div>
-              <p class="mt-1">Send USDT tokens to this address. Funds credited after 12 confirmations.</p>
+              <p class="mt-1">Send Polygon USDT or native USDC to this address. Funds credited after 12 confirmations.</p>
             </div>
+            <label for="polygon-tx" class="block text-xs text-gray-400">Paste Polygon TX Hash to credit instantly</label>
+            <input id="polygon-tx" class="input-base text-xs font-mono" bind:value={txHash} placeholder="0x…" />
+            <button type="button" class="btn-gold w-full" disabled={isProcessing || !currentWallet.is_hd_derived || !/^0x[0-9a-fA-F]{64}$/.test(txHash)} onclick={verifyCrypto}>{isProcessing ? 'Verifying…' : 'Verify On-Chain Deposit'}</button>
           {/if}
         </div>
       {/if}
