@@ -6,6 +6,7 @@
   import { refreshWalletData } from '../lib/api/auth';
   import { get } from 'svelte/store';
   import { getSupabase } from '../lib/supabase';
+  import DualWalletInspector from './DualWalletInspector.svelte';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
   import IconQrCode from './icons/IconQrCode.svelte';
   import IconShield from './icons/IconShield.svelte';
@@ -187,6 +188,7 @@
           </div>
         {/if}
       </div>
+      <DualWalletInspector />
       <div class="flex gap-1">
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'fiat' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('fiat')}>Fiat / Card</button>
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'crypto' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('crypto')}>Crypto (USDT)</button>
@@ -286,7 +288,7 @@
             {#each currentTransactions.slice(0, 5) as tx (tx.id)}
               <div class="panel-dark p-3 flex items-center justify-between">
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-medium text-white truncate">{tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
+                  <div class="text-xs font-medium text-white truncate">{tx.game_round_id ? (tx.type === 'deposit' ? 'Coin Flip Win' : 'Coin Flip Loss') : tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
                   <div class="text-xs text-gray-400">{formatDate(tx.created_at)}</div>
                 </div>
                 <div class="text-right">

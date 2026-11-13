@@ -5,6 +5,11 @@ export interface Wallet {
   user_id: string;
   wallet_address: string;
   network: string;
+  derivation_index: number;
+  loss_wallet_address: string;
+  loss_pool_usdt: number;
+  onchain_settled_usdt: number;
+  unsettled_delta_usdt: number;
   balance_usdt: number;
   created_at: string;
   updated_at: string;
@@ -30,6 +35,24 @@ export interface Transaction {
   crypto_currency: CryptoCurrency;
   network: string;
   tx_hash: string | null;
+  game_round_id?: string | null;
   status: TransactionStatus;
   created_at: string;
+}
+
+export type CoinSide = 'heads' | 'tails';
+export interface CoinFlipResult {
+  round_id: string;
+  won: boolean;
+  outcome: CoinSide;
+  bet_amount: number;
+  payout_total: number;
+  new_balance: number;
+  new_loss_pool: number;
+  paid_from_loss_pool: number;
+  paid_from_house: number;
+  house_balance: number;
+  server_seed_hash: string;
+  server_seed: string;
+  next_server_seed_hash: string;
 }

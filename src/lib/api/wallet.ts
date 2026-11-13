@@ -1,5 +1,7 @@
 import { getSupabase, isSupabaseConfigured } from '../supabase';
-import type { Wallet, Transaction } from '../../types/wallet';
+import { get } from 'svelte/store';
+import { session } from '../../stores/authStore';
+import type { CoinSide, CoinFlipResult, Wallet, Transaction } from '../../types/wallet';
 
 export interface OnRampConfig {
   walletAddress: string;
@@ -109,4 +111,37 @@ export function isSandboxMode(): boolean {
 
 export function buildSandboxOnRampUrl(config: OnRampConfig): string {
   return `/onramp/sandbox?wallet=${config.walletAddress}&amount=${config.amount || 100}&currency=${config.currency || 'USD'}`;
+}
+
+
+export async function getCoinFlipCommitment(): Promise<string> {
+  const userId = get(session)?.id;
+  if (!userId) throw new Error('Sign in to play.');
+  const { data, error } = await getSupabase().rpc('get_coin_flip_commitment', { p_user_id: userId });
+  if (error) throw new Error(error.message);
+  if (typeof data !== 'string' || !/^[a-f0-9]{64}$/.test(data)) throw new Error('Invalid server commitment.');
+  return data;
+}
+
+export async function playCoinFlip(betAmount: number, choice: CoinSide, commitment?: string): Promise<CoinFlipResult> {
+  const userId = get(session)?.id;
+  if (!userId) throw new Error('Sign in to play.');
+  if (!Number.isFinite(betAmount) || betAmount < 1 || Math.abs(betAmount * 100 - Math.round(betAmount * 100)) > 1e-7) {
+    throw new Error('Enter a bet of at least 1 USDT with at most two decimal places.');
+  }
+  const { data, error } = await getSupabase().rpc('play_coin_flip', {
+    p_user_id: userId, p_bet_amount: betAmount, p_choice: choice,
+    p_expected_seed_hash: commitment ?? null,
+  });
+  if (error) throw new Error(error.message);
+  if (!data || typeof data.won !== 'boolean' || !data.round_id) throw new Error('Invalid game result.');
+  return data as CoinFlipResult;
+}
+
+/** Independently verify the committed seed and outcome in the browser. */
+export async function verifyCoinFlip(result: CoinFlipResult, commitment: string): Promise<boolean> {
+  const hash = async (text: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  const seedHash = Array.from(await hash(result.server_seed), byte => byte.toString(16).padStart(2, '0')).join('');
+  const outcome = (await hash(result.server_seed + ':outcome'))[0] % 2 === 0 ? 'heads' : 'tails';
+  return seedHash === commitment && seedHash === result.server_seed_hash && outcome === result.outcome;
 }

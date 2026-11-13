@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Disposable PostgreSQL integration test; never connects to Supabase.
+set -euo pipefail
+repo_dir="$(cd "$(dirname "$0")/../.." && pwd)"
+container="dealerdao-sql-$$"
+trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
+docker run -d --name "$container" -e POSTGRES_PASSWORD=local-test-only postgres:16-alpine >/dev/null
+for attempt in {1..30}; do
+  if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+  sleep 1
+done
+sql() { docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
+sql < "$repo_dir/tests/sql/bootstrap.sql"
+sql < "$repo_dir/supabase/migrations/0003_wallets_and_transactions.sql"
+# A real pre-upgrade row exercises backfill and preserves existing active funds.
+sql <<'SQL'
+INSERT INTO auth.users(id) VALUES ('11111111-1111-4111-8111-111111111111');
+UPDATE public.wallets SET balance_usdt = 42;
+SQL
+sql < "$repo_dir/supabase/migrations/0004_dual_wallets_and_coinflip.sql"
+sql <<'SQL'
+DO $$ BEGIN
+  ASSERT (SELECT balance_usdt = 42 AND unsettled_delta_usdt = 42 AND loss_wallet_address IS NOT NULL FROM public.wallets), 'legacy wallet backfill';
+END $$;
+UPDATE public.house_treasury SET balance_usdt = 99999;
+SQL
+sql < "$repo_dir/supabase/migrations/0004_dual_wallets_and_coinflip.sql"
+sql <<'SQL'
+DO $$ BEGIN ASSERT (SELECT balance_usdt = 99999 FROM public.house_treasury), 'rerun must not reset treasury'; END $$;
+UPDATE public.house_treasury SET balance_usdt = 100000;
+SQL
+sql < "$repo_dir/tests/sql/dual-wallets.sql"
+# Two independent connections reuse one commitment; only one may spend it.
+sql <<'SQL'
+UPDATE public.house_treasury SET balance_usdt = 100000;
+UPDATE public.wallets SET balance_usdt = 100, loss_pool_usdt = 0
+WHERE user_id = '11111111-1111-4111-8111-111111111111';
+SQL
+commitment="$(sql -Atc "SELECT server_seed_hash FROM public.coin_flip_seeds WHERE user_id = '11111111-1111-4111-8111-111111111111'")"
+round_count="$(sql -Atc 'SELECT count(*) FROM public.game_rounds')"
+flip() {
+  sql -v commitment="$commitment" <<'SQL'
+SELECT set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
+SELECT public.play_coin_flip('11111111-1111-4111-8111-111111111111', 10, 'heads', :'commitment');
+SQL
+}
+flip > /tmp/"$container"-first.log 2>&1 & first=$!
+flip > /tmp/"$container"-second.log 2>&1 & second=$!
+first_status=0; second_status=0
+wait "$first" || first_status=$?
+wait "$second" || second_status=$?
+if [[ "$first_status" == "$second_status" ]]; then
+  cat /tmp/"$container"-first.log /tmp/"$container"-second.log
+  exit 1
+fi
+sql -v expected="$((round_count + 1))" <<'SQL'
+SELECT count(*) = :expected AS one_new_round FROM public.game_rounds \gset
+\if :one_new_round
+  SELECT 'concurrent commitment replay rejected' AS result;
+\else
+  \quit 1
+\endif
+SQL
+rm /tmp/"$container"-first.log /tmp/"$container"-second.log

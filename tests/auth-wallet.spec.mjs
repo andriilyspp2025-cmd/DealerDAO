@@ -1,11 +1,20 @@
+import { createHash } from 'node:crypto';
 import { test, expect } from '@playwright/test';
 
 const user = { id: '11111111-1111-4111-8111-111111111111', email: 'player@example.com', aud: 'authenticated', role: 'authenticated', user_metadata: {}, app_metadata: {} };
 const walletAddress = '0x123456789012345678901234567890123456abcd';
+const lossWalletAddress = '0xabcdef7890123456789012345678901234561234';
+const hash = text => createHash('sha256').update(text).digest('hex');
+const seedFor = side => {
+  for (let i = 0; ; i++) {
+    const seed = 'coin-test-' + i;
+    if ((parseInt(hash(seed + ':outcome').slice(0, 2), 16) % 2 === 0 ? 'heads' : 'tails') === side) return seed;
+  }
+};
 const session = { access_token: 'test-token', refresh_token: 'test-refresh', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
 
-async function mockSupabase(page, { restore = false, failDeposit = false, missingWallet = false, immediateSignup = false } = {}) {
-  const state = { balance: 25, transactions: [], calls: [], ensureCount: 0 };
+async function mockSupabase(page, { restore = false, failDeposit = false, missingWallet = false, immediateSignup = false, coinOutcomes = ['tails', 'heads', 'heads'] } = {}) {
+  const state = { balance: 25, lossPool: 0, settled: 25, house: 100000, transactions: [], calls: [], ensureCount: 0, rounds: [], seed: seedFor(coinOutcomes[0]) };
   if (restore) await page.addInitScript(value => {
     if (!sessionStorage.getItem('seeded-test-session')) {
       localStorage.setItem('sb-dealerdao-test-auth-token', JSON.stringify(value));
@@ -27,7 +36,30 @@ async function mockSupabase(page, { restore = false, failDeposit = false, missin
     else if (path.endsWith('/nickname_available')) data = body.p_nickname !== 'taken_name';
     else if (path.endsWith('/resolve_nickname')) data = user.email;
     else if (path.endsWith('/ensure_user_wallet')) { state.ensureCount++; data = 'wallet-id'; }
-    else if (path.endsWith('/wallets')) data = missingWallet && state.ensureCount === 1 ? null : { id: 'wallet-id', user_id: user.id, wallet_address: walletAddress, balance_usdt: state.balance.toFixed(2), network: 'polygon' };
+    else if (path.endsWith('/wallets')) data = missingWallet && state.ensureCount === 1 ? null : { id: 'wallet-id', user_id: user.id, wallet_address: walletAddress, balance_usdt: state.balance.toFixed(2), loss_wallet_address: lossWalletAddress, loss_pool_usdt: state.lossPool, derivation_index: 7, onchain_settled_usdt: state.settled, unsettled_delta_usdt: state.balance - state.settled, network: 'polygon' };
+    else if (path.endsWith('/get_coin_flip_commitment')) data = hash(state.seed);
+    else if (path.endsWith('/play_coin_flip')) {
+      expect(body.p_user_id).toBe(user.id);
+      expect(body.p_expected_seed_hash).toBe(hash(state.seed));
+      if (state.balance < body.p_bet_amount || state.lossPool + state.house < body.p_bet_amount) {
+        return route.fulfill({ status: 400, json: { message: 'Insufficient payout liquidity' } });
+      }
+      const seed = state.seed;
+      const outcome = coinOutcomes[state.rounds.length] || 'heads';
+      const won = outcome === body.p_choice;
+      const amount = body.p_bet_amount;
+      const fromLoss = won ? Math.min(state.lossPool, amount) : 0;
+      const fromHouse = won ? amount - fromLoss : 0;
+      state.balance += won ? amount : -amount;
+      state.lossPool += won ? -fromLoss : amount;
+      state.house -= fromHouse;
+      state.seed = seedFor(coinOutcomes[state.rounds.length + 1] || 'heads');
+      data = { round_id: 'round-' + state.rounds.length, won, outcome, bet_amount: amount,
+        payout_total: won ? amount * 2 : 0, new_balance: state.balance, new_loss_pool: state.lossPool,
+        paid_from_loss_pool: fromLoss, paid_from_house: fromHouse, house_balance: state.house,
+        server_seed: seed, server_seed_hash: hash(seed), next_server_seed_hash: hash(state.seed) };
+      state.rounds.push(data);
+    }
     else if (path.endsWith('/transactions')) data = state.transactions;
     else if (path.endsWith('/create_sandbox_deposit')) {
       if (failDeposit) return route.fulfill({ status: 400, json: { message: 'Sandbox rejected', code: 'P0001' } });
@@ -238,4 +270,80 @@ test('authenticated dealer application uses the existing step contracts', async 
   await page.getByRole('button', { name: /Next/i, exact: true }).click();
   await expect(page.locator('main input[type="checkbox"]')).toHaveCount(5);
   await expect(page.locator('main input[type="checkbox"]:checked')).toHaveCount(0);
+});
+
+
+test('coin flip isolates losses, recovers own vault first, then uses house liquidity', async ({ page }) => {
+  const state = await mockSupabase(page, { restore: true });
+  await page.goto('/');
+  const game = page.locator('#coin-flip');
+  await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
+  for (let round = 0; round < 3; round++) {
+    await game.getByRole('button', { name: 'Flip Coin', exact: true }).click();
+    await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
+    await expect(game.getByText('Seed commitment and outcome verified in your browser.')).toBeVisible();
+    if (round === 0) {
+      await expect(game.getByText('-$10.00 moved from Wallet #1 (Active) → Wallet #2 (Your Isolated Loss Vault)', { exact: true })).toBeVisible();
+      expect(state.lossPool).toBe(10);
+      expect(state.house).toBe(100000);
+    } else if (round === 1) {
+      await expect(game.getByText(/\$10.00 recovered from your Wallet #2 Loss Vault \+ \$0.00 from House Treasury/)).toBeVisible();
+      expect(state.lossPool).toBe(0);
+      expect(state.house).toBe(100000);
+    } else {
+      await expect(game.getByText(/\$0.00 recovered from your Wallet #2 Loss Vault \+ \$10.00 from House Treasury/)).toBeVisible();
+      expect(state.house).toBe(99990);
+    }
+    expect(state.balance + state.lossPool + state.house).toBe(100025);
+    await expect(page.locator('header').getByRole('button', { name: '$' + state.balance.toFixed(2) + ' USDT', exact: true })).toBeVisible();
+  }
+  await expect(game.getByRole('region', { name: 'Dual-wallet vault status' })).toContainText(lossWalletAddress);
+  await expect(game.getByRole('region', { name: 'Dual-wallet vault status' })).toContainText('$10.00 USDT');
+});
+
+test('partial loss vault pays first and duplicate submissions do not place a second bet', async ({ page }) => {
+  const state = await mockSupabase(page, { restore: true, coinOutcomes: ['heads'] });
+  state.lossPool = 3;
+  await page.goto('/');
+  const game = page.locator('#coin-flip');
+  await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
+  await game.locator('form').evaluate(form => { form.requestSubmit(); form.requestSubmit(); });
+  await expect(game.getByText(/\$3.00 recovered from your Wallet #2 Loss Vault \+ \$7.00 from House Treasury/)).toBeVisible();
+  await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
+  expect(state.rounds).toHaveLength(1);
+  expect(state.house).toBe(99993);
+  await expect(page.locator('header').getByRole('button', { name: '$35.00 USDT', exact: true })).toBeVisible();
+});
+
+test('coin flip liquidity rejection leaves balances untouched', async ({ page }) => {
+  const state = await mockSupabase(page, { restore: true });
+  state.house = 0;
+  await page.goto('/');
+  const game = page.locator('#coin-flip');
+  await game.getByRole('button', { name: 'Flip Coin', exact: true }).click();
+  await expect(game.getByRole('alert')).toContainText('Insufficient payout liquidity');
+  expect(state.rounds).toHaveLength(0);
+  expect(state.balance).toBe(25);
+  expect(state.lossPool).toBe(0);
+});
+
+test('coin flip requires authentication', async ({ page }) => {
+  await mockSupabase(page);
+  await page.goto('/');
+  await page.locator('#coin-flip').getByRole('button', { name: 'Sign in to play' }).click();
+  await expect(page.getByRole('dialog', { name: 'Account' })).toBeVisible();
+});
+
+
+test('invalid coin bets never reach the RPC', async ({ page }) => {
+  const state = await mockSupabase(page, { restore: true });
+  await page.goto('/');
+  const game = page.locator('#coin-flip');
+  const flip = game.getByRole('button', { name: 'Flip Coin', exact: true });
+  await expect(flip).toBeEnabled();
+  for (const value of ['0', '-1', '1.001', '100']) {
+    await game.locator('#coin-bet').fill(value);
+    await expect(flip).toBeDisabled();
+  }
+  expect(state.calls.filter(call => call.path.endsWith('/play_coin_flip'))).toHaveLength(0);
 });

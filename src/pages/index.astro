@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CoinFlipGame from '../components/CoinFlipGame.svelte';
 import Calculator from '../components/Calculator.svelte';
 import LiveRoomCard from '../components/ui/LiveRoomCard.astro';
 import PillarCard from '../components/ui/PillarCard.astro';
@@ -75,6 +76,8 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
       </div>
     </div>
   </section>
+
+  <CoinFlipGame client:load />
 
   <!-- §3 CALCULATOR -->
   <section id="calculator" class="py-24 border-t border-border relative bg-surface/80 backdrop-blur-sm">
