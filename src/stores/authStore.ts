@@ -17,33 +17,10 @@ export interface PlayerSession {
   feeWaiverEligible: boolean;
 }
 
-const STORAGE_KEY = 'dealerdao_player_session';
-
-const sessionInitial: PlayerSession | null = typeof window !== 'undefined'
-  ? (() => {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      } catch {
-        return null;
-      }
-    })()
-  : null;
-
-const sessionStore = writable<PlayerSession | null>(sessionInitial);
+const sessionStore = writable<PlayerSession | null>(null);
 const walletStore = writable<Wallet | null>(null);
 const transactionsStore = writable<Transaction[]>([]);
 const balanceStore = derived(walletStore, ($w) => Number($w?.balance_usdt ?? 0));
-
-function persist(session: PlayerSession | null) {
-  if (typeof window !== 'undefined') {
-    if (session) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  }
-  sessionStore.set(session);
-}
 
 // Export individual stores
 export const session = sessionStore;
@@ -55,7 +32,13 @@ export const balance = balanceStore;
 export const authStore = {
   subscribe: sessionStore.subscribe,
   setSession: (session: PlayerSession | null) => {
-    persist(session);
+    sessionStore.update((current) => {
+      if (current?.id !== session?.id) {
+        walletStore.set(null);
+        transactionsStore.set([]);
+      }
+      return session;
+    });
   },
   setWalletData: (wallet: Wallet | null) => {
     walletStore.set(wallet);
@@ -64,7 +47,7 @@ export const authStore = {
     transactionsStore.set(transactions);
   },
   logout: () => {
-    persist(null);
+    sessionStore.set(null);
     walletStore.set(null);
     transactionsStore.set([]);
   },
@@ -72,7 +55,6 @@ export const authStore = {
     sessionStore.update((current) => {
       if (!current) return null;
       const updated = { ...current, email, feeWaiverEligible: true };
-      persist(updated);
       return updated;
     });
   },
@@ -80,7 +62,6 @@ export const authStore = {
     sessionStore.update((current) => {
       if (!current) return null;
       const updated: PlayerSession = { ...current, is2fa: true };
-      persist(updated);
       return updated;
     });
   },
@@ -88,10 +69,7 @@ export const authStore = {
     sessionStore.update((current) => {
       if (!current) return null;
       const updated: PlayerSession = { ...current, kyc: 'pending' };
-      persist(updated);
       return updated;
     });
   }
 };
-
-export type { PlayerSession };

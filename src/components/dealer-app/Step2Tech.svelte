@@ -31,7 +31,7 @@
   </div>
 
   <div class="space-y-3 pt-2">
-    <label class="form-label mb-0">{t.peripheralsLabel}</label>
+    <span class="form-label mb-0 block">{t.peripheralsLabel}</span>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
       <label class="checkbox-tile p-3">
         <input type="checkbox" bind:checked={hasCamera} class="rounded text-gold" />

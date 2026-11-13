@@ -13,41 +13,45 @@ export interface OnRampConfig {
 export async function ensureUserWallet(userId: string): Promise<Wallet | null> {
   if (!isSupabaseConfigured() || !userId) return null;
   try {
-    await getSupabase().rpc('ensure_user_wallet', { p_user_id: userId });
-    const { data } = await getSupabase().from('wallets').select('*').eq('user_id', userId).maybeSingle();
+    const { error: rpcError } = await getSupabase().rpc('ensure_user_wallet', { p_user_id: userId });
+    if (rpcError) throw rpcError;
+    const { data, error } = await getSupabase().from('wallets').select('*').eq('user_id', userId).maybeSingle();
+    if (error) throw error;
     return data as Wallet | null;
   } catch (err) {
     console.error('[wallet] ensureUserWallet failed:', err);
-    return null;
+    throw err;
   }
 }
 
 export async function getUserWallet(userId: string): Promise<Wallet | null> {
   if (!isSupabaseConfigured() || !userId) return null;
   try {
-    const { data } = await getSupabase().from('wallets').select('*').eq('user_id', userId).maybeSingle();
+    const { data, error } = await getSupabase().from('wallets').select('*').eq('user_id', userId).maybeSingle();
+    if (error) throw error;
     return data as Wallet | null;
   } catch (err) {
     console.error('[wallet] getUserWallet failed:', err);
-    return null;
+    throw err;
   }
 }
 
 export async function getUserTransactions(userId: string, limit = 5): Promise<Transaction[]> {
   if (!isSupabaseConfigured() || !userId) return [];
   try {
-    const { data } = await getSupabase().from('transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(limit);
+    const { data, error } = await getSupabase().from('transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(limit);
+    if (error) throw error;
     return data as Transaction[] || [];
   } catch (err) {
     console.error('[wallet] getUserTransactions failed:', err);
-    return [];
+    throw err;
   }
 }
 
 export async function createDepositTransaction(opts: { walletId: string; fiatAmount: number; paymentMethod: string; provider: string }): Promise<Transaction | null> {
   if (!isSupabaseConfigured()) return null;
   try {
-    const { data } = await getSupabase().from('transactions').insert({
+    const { data, error } = await getSupabase().from('transactions').insert({
       wallet_id: opts.walletId,
       user_id: (await getSupabase().from('wallets').select('user_id').eq('id', opts.walletId).maybeSingle()).data?.user_id,
       type: 'deposit',
@@ -60,30 +64,29 @@ export async function createDepositTransaction(opts: { walletId: string; fiatAmo
       network: 'polygon',
       status: 'pending'
     }).select().maybeSingle();
-    return data as Transaction | null;
-  } catch (err) {
-    console.error('[wallet] createDepositTransaction failed:', err);
-    return null;
-  }
-}
-
-export async function createSandboxDeposit(opts: { walletId: string; fiatAmount: number; cryptoAmount: number }): Promise<Transaction | null> {
-  if (!isSupabaseConfigured()) return null;
-  try {
-    const wallet = await getUserWallet((await getSupabase().from('wallets').select('user_id').eq('id', opts.walletId).maybeSingle()).data?.user_id || '');
-    if (!wallet) return null;
-    const { data, error } = await getSupabase().rpc('create_sandbox_deposit', {
-      p_user_id: wallet.user_id,
-      p_wallet_id: opts.walletId,
-      p_fiat_amount: opts.fiatAmount,
-      p_crypto_amount: opts.cryptoAmount
-    });
     if (error) throw error;
     return data as Transaction | null;
   } catch (err) {
-    console.error('[wallet] createSandboxDeposit failed:', err);
-    return null;
+    console.error('[wallet] createDepositTransaction failed:', err);
+    throw err;
   }
+}
+
+/** The production RPC returns a transaction UUID, not a transaction row. */
+export async function createSandboxDeposit(opts: { userId: string; walletId: string; fiatAmount: number; cryptoAmount: number }): Promise<string> {
+  if (!Number.isFinite(opts.fiatAmount) || opts.fiatAmount < 10 || opts.fiatAmount > 10000 ||
+      !Number.isFinite(opts.cryptoAmount) || opts.cryptoAmount <= 0) {
+    throw new Error('Invalid deposit amount');
+  }
+  const { data, error } = await getSupabase().rpc('create_sandbox_deposit', {
+    p_user_id: opts.userId,
+    p_wallet_id: opts.walletId,
+    p_fiat_amount: opts.fiatAmount,
+    p_crypto_amount: opts.cryptoAmount
+  });
+  if (error) throw error;
+  if (typeof data !== 'string' || !data) throw new Error('Deposit returned no transaction ID');
+  return data;
 }
 
 export function buildOnramperUrl(config: OnRampConfig): string {

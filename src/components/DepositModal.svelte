@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
+  import { untrack } from 'svelte';
   import { modalStore } from '../stores/modalStore';
   import { session, wallet, transactions, balance } from '../stores/authStore';
-  import { getUserWallet, getUserTransactions, createSandboxDeposit, isSandboxMode, buildOnramperUrl } from '../lib/api/wallet';
-  import { authStore } from '../stores/authStore';
+  import { createSandboxDeposit, isSandboxMode, buildOnramperUrl } from '../lib/api/wallet';
+  import { refreshWalletData } from '../lib/api/auth';
+  import { get } from 'svelte/store';
   import { getSupabase } from '../lib/supabase';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
   import IconQrCode from './icons/IconQrCode.svelte';
@@ -17,15 +18,19 @@
   let successMessage = $state('');
   let errorMessage = $state('');
 
-  const currentSession = $session;
-  const currentWallet = $wallet;
-  const currentTransactions = $transactions;
-  const currentBalance = $balance;
-  const modalType = $modalStore;
+  let currentSession = $derived($session);
+  let currentWallet = $derived($wallet);
+  let currentTransactions = $derived($transactions);
+  let currentBalance = $derived($balance);
+  let modalType = $derived($modalStore);
+
+  let isWalletLoading = $state(false);
+  let copied = $state(false);
+  let validAmount = $derived(Number.isFinite(fiatAmount) && fiatAmount >= 10 && fiatAmount <= 10000);
 
   $effect(() => {
-    if (modalType === 'deposit' && currentSession && !currentWallet) {
-      ensureWalletLoaded();
+    if (modalType === 'deposit' && currentSession) {
+      untrack(() => { void ensureWalletLoaded(); });
     }
   });
 
@@ -48,19 +53,19 @@
   }
 
   function formatCurrency(amount: number): string {
-    return '$' + amount.toFixed(2);
+    return '$' + Number(amount).toFixed(2);
   }
 
   async function copyWalletAddress(): Promise<void> {
     if (!currentWallet?.wallet_address) return;
-    try { await navigator.clipboard.writeText(currentWallet.wallet_address); }
+    try { await navigator.clipboard.writeText(currentWallet.wallet_address); copied = true; }
     catch (err) { console.error('Failed to copy:', err); }
   }
 
   function closeModal() {
     modalStore.close();
     showSandboxConfirm = false;
-    isProcessing = false;
+    copied = false;
     successMessage = '';
     errorMessage = '';
   }
@@ -72,19 +77,19 @@
   async function ensureWalletLoaded(): Promise<string | null> {
     const userId = currentSession?.id;
     if (!userId) return null;
-    if (currentWallet?.id) return currentWallet.id;
+    if (currentWallet?.id && currentWallet.user_id === userId) return currentWallet.id;
+    isWalletLoading = true;
     try {
-      const w = await ensureUserWallet(userId);
-      if (w) { authStore.setWalletData(w); }
-      return w?.id || null;
+      await refreshWalletData(userId);
+      return get(session)?.id === userId ? get(wallet)?.id ?? null : null;
     } catch (err) {
-      console.error('Failed to ensure wallet:', err);
+      errorMessage = 'Failed to load your wallet. Please try again.';
       return null;
-    }
+    } finally { isWalletLoading = false; }
   }
 
   async function handleDeposit(): Promise<void> {
-    if (fiatAmount < 10) return;
+    if (isProcessing || !validAmount) return;
     isProcessing = true; errorMessage = ''; successMessage = '';
     try {
       const userId = currentSession?.id;
@@ -102,13 +107,13 @@
       if (isSandboxMode()) {
         showSandboxConfirm = true;
       } else {
-        const w = await getUserWallet(userId);
+        const w = get(wallet);
         if (!w) {
           errorMessage = 'Wallet not found. Please try again.';
           isProcessing = false;
           return;
         }
-        await getSupabase().from('transactions').insert({
+        const { error } = await getSupabase().from('transactions').insert({
           wallet_id: w.id,
           user_id: userId,
           type: 'deposit',
@@ -121,8 +126,9 @@
           network: 'polygon',
           status: 'pending'
         });
+        if (error) throw error;
         const url = buildOnramperUrl({ walletAddress: w.wallet_address, amount: fiatAmount, currency: 'USD', crypto: 'USDT', network: 'polygon', paymentMethod });
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
         successMessage = 'Deposit initiated! Complete payment in the new window.';
       }
     } catch (err) {
@@ -132,7 +138,8 @@
   }
 
   async function confirmSandboxDeposit(): Promise<void> {
-    if (!currentSession || !fiatAmount) return;
+    if (isProcessing || !currentSession || !validAmount) return;
+    const amount = fiatAmount;
     isProcessing = true; showSandboxConfirm = false;
     try {
       const userId = currentSession.id;
@@ -142,24 +149,29 @@
         isProcessing = false;
         return;
       }
-      await createSandboxDeposit({ walletId, fiatAmount, cryptoAmount: fiatAmount });
-      const w = await getUserWallet(userId);
-      const txs = await getUserTransactions(userId);
-      authStore.setWalletData(w);
-      authStore.setTransactions(txs);
-      successMessage = 'Sandbox deposit completed! $' + fiatAmount.toFixed(2) + ' USDT credited. New balance: $' + (w?.balance_usdt || 0).toFixed(2);
+      await createSandboxDeposit({ userId, walletId, fiatAmount: amount, cryptoAmount: amount });
+      try {
+        await refreshWalletData(userId, true);
+      } catch {
+        successMessage = 'Sandbox deposit completed. Balance refresh is delayed; reopen this window to refresh.';
+        return;
+      }
+      if (get(session)?.id !== userId) return;
+      successMessage = 'Sandbox deposit completed! $' + amount.toFixed(2) + ' USDT credited. New balance: $' + Number(get(wallet)?.balance_usdt ?? 0).toFixed(2);
     } catch (err) {
       errorMessage = 'Sandbox deposit failed. Please try again.';
       console.error('Sandbox deposit error:', err);
     } finally { isProcessing = false; }
   }
 
-  function cancelSandbox() { showSandboxConfirm = false; isProcessing = false; }
+  function cancelSandbox() { showSandboxConfirm = false; }
   function setView(tab: typeof activeTab) { activeTab = tab; showSandboxConfirm = false; errorMessage = ''; successMessage = ''; }
 
 </script>
+<svelte:window onkeydown={(e) => { if (e.key === 'Escape' && modalType === 'deposit') closeModal(); }} />
+
 {#if modalType === 'deposit'}
-<div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={handleBackdropClick} onkeydown={(e) => { if (e.key === 'Escape') closeModal(); }}>
+<div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={handleBackdropClick} onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); closeModal(); } }}>
   <div class="modal-box max-w-md">
     <ModalCloseButton onClose={closeModal} />
     <div class="modal-scroll space-y-4">
@@ -190,7 +202,7 @@
             <p class="text-xs text-gray-400 mt-1">Minimum: $10</p>
           </div>
           <div>
-            <label class="block text-sm font-medium text-gray-300 mb-1">Payment Method</label>
+            <span class="block text-sm font-medium text-gray-300 mb-1">Payment Method</span>
             <div class="flex gap-2">
               <button type="button" class="flex-1 py-2 px-3 rounded-lg text-sm transition-all {paymentMethod === 'google_pay' ? 'bg-gold/20 text-gold border border-gold' : 'bg-surface-elevated text-gray-400 border border-border'}" onclick={() => (paymentMethod = 'google_pay')}>Google Pay</button>
               <button type="button" class="flex-1 py-2 px-3 rounded-lg text-sm transition-all {paymentMethod === 'card' ? 'bg-gold/20 text-gold border border-gold' : 'bg-surface-elevated text-gray-400 border border-border'}" onclick={() => (paymentMethod = 'card')}>Card</button>
@@ -201,19 +213,9 @@
               <p class="text-sm text-yellow-400"><strong>Sandbox Mode</strong> - No real payment. Click Deposit to test.</p>
             </div>
           {/if}
-          <button type="submit" disabled={isProcessing || fiatAmount < 10} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="submit" disabled={isProcessing || !validAmount} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
             {isProcessing ? 'Processing...' : 'Deposit $' + fiatAmount}
           </button>
-          {#if errorMessage}
-            <div class="p-3 bg-red-500/10 rounded-lg border border-red-500/30">
-              <p class="text-sm text-red-400">{errorMessage}</p>
-            </div>
-          {/if}
-          {#if successMessage}
-            <div class="p-3 bg-green-500/10 rounded-lg border border-green-500/30">
-              <p class="text-sm text-green-400">{successMessage}</p>
-            </div>
-          {/if}
           <div class="p-3 bg-surface-elevated rounded-lg border border-border">
             <div class="flex items-start gap-2">
               <IconShield size={16} class="text-gold flex-shrink-0 mt-0.5" />
@@ -225,7 +227,7 @@
           <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div class="bg-surface-elevated rounded-xl border border-border p-6 max-w-sm w-full">
               <h3 class="text-lg font-bold text-white mb-3">Confirm Sandbox Payment</h3>
-              <p class="text-sm text-gray-400 mb-4">This will create a test deposit of <strong class="text-gold">${formatCurrency(fiatAmount)}</strong> USDT.<br />No real payment will be processed.</p>
+              <p class="text-sm text-gray-400 mb-4">This will create a test deposit of <strong class="text-gold">{formatCurrency(fiatAmount)}</strong> USDT.<br />No real payment will be processed.</p>
               <div class="flex gap-3">
                 <button type="button" onclick={cancelSandbox} class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-gray-600 text-white hover:bg-gray-500 transition-colors">Cancel</button>
                 <button type="button" onclick={confirmSandboxDeposit} disabled={isProcessing} class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold bg-gold text-black hover:bg-gold/90 disabled:opacity-50 transition-colors">{isProcessing ? 'Processing...' : 'Confirm Payment'}</button>
@@ -242,8 +244,8 @@
             </div>
           {:else if !currentWallet}
             <div class="text-center p-8">
-              <button type="button" class="btn-gold" onclick={async () => { if (!isProcessing) { isProcessing = true; await ensureWalletLoaded(); isProcessing = false; } }} disabled={isProcessing}>
-                {isProcessing ? 'Loading...' : 'Load Wallet'}
+              <button type="button" class="btn-gold" onclick={async () => { if (!isWalletLoading) await ensureWalletLoaded(); }} disabled={isWalletLoading}>
+                {isWalletLoading ? 'Loading...' : 'Load Wallet'}
               </button>
               <p class="text-sm text-gray-400 mt-4">Loading your Polygon USDT wallet...</p>
             </div>
@@ -251,10 +253,10 @@
             <div class="text-center space-y-3">
               <div class="w-48 h-48 mx-auto bg-white/5 rounded-lg flex items-center justify-center"><IconQrCode size={64} /></div>
               <div>
-                <label class="text-xs text-gray-400 block mb-1">USDT Deposit Address ({currentWallet.network || 'Polygon'})</label>
+                <label for="crypto-deposit-address" class="text-xs text-gray-400 block mb-1">USDT Deposit Address ({currentWallet.network || 'Polygon'})</label>
                 <div class="flex gap-2">
-                  <input type="text" value={currentWallet.wallet_address} readonly class="input-base text-xs font-mono select-all text-center flex-1" />
-                  <button type="button" class="btn-secondary text-xs px-3" onclick={copyWalletAddress}>Copy</button>
+                  <input id="crypto-deposit-address" type="text" value={currentWallet.wallet_address} readonly class="input-base text-xs font-mono select-all text-center flex-1" />
+                  <button type="button" class="btn-secondary text-xs px-3" onclick={copyWalletAddress}>{copied ? 'Copied!' : 'Copy'}</button>
                 </div>
               </div>
             </div>
@@ -267,6 +269,16 @@
           {/if}
         </div>
       {/if}
+          {#if errorMessage}
+            <div class="p-3 bg-red-500/10 rounded-lg border border-red-500/30">
+              <p class="text-sm text-red-400">{errorMessage}</p>
+            </div>
+          {/if}
+          {#if successMessage}
+            <div class="p-3 bg-green-500/10 rounded-lg border border-green-500/30">
+              <p class="text-sm text-green-400">{successMessage}</p>
+            </div>
+          {/if}
       {#if currentTransactions.length > 0}
         <div class="space-y-2">
           <h3 class="text-sm font-semibold text-gray-300">Recent Transactions</h3>

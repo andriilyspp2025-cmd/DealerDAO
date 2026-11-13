@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { t } from '../../stores/langStore';
   import { currentLang } from '../../stores/langStore';
   import { signUp, checkNicknameAvailable } from '../../lib/api/auth';
@@ -31,8 +32,7 @@
   let nicknameTimer: ReturnType<typeof setTimeout> | undefined;
   let nicknameSeq = 0;
 
-  let lang = $state<'uk' | 'en'>('en');
-  currentLang.subscribe((v) => (lang = v));
+  let lang = $derived($currentLang);
 
   const name = (n_en: string, n_ua: string) => (lang === 'uk' ? n_ua : n_en);
 
@@ -65,7 +65,10 @@
     strength <= 1 ? 'bg-error' : strength <= 2 ? 'bg-warning' : 'bg-success'
   );
 
+  onDestroy(() => { clearTimeout(nicknameTimer); nicknameSeq += 1; });
+
   function onNicknameChange() {
+    ++nicknameSeq;
     nicknameStatus = 'idle';
     if (nicknameTimer) clearTimeout(nicknameTimer);
     const value = nickname.trim();
@@ -90,6 +93,7 @@
 
     if (!nicknameValid) { error = $t('authNicknameInvalid'); return; }
     if (nicknameStatus === 'taken') { error = $t('authNicknameTaken'); return; }
+    if (!country || (country === 'US' && !usState)) { error = $t('authErrorGeneric'); return; }
     if (countryBlocked) { error = $t('authCountryBlocked'); return; }
     if (stateBlocked) { error = $t('authErrorInvalidCredentials'); return; }
     if (password.length < 10) { error = $t('authErrorPasswordWeak'); return; }

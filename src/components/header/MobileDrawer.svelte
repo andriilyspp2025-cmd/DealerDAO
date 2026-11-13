@@ -15,15 +15,14 @@
     onOpenAuth: () => void;
   } = $props();
 
-  let lang = $state<'uk' | 'en'>('uk');
-  currentLang.subscribe(val => lang = val);
+  let lang = $derived($currentLang);
 
   function close() {
     isOpen = false;
   }
 
   function handleLogout() {
-    signOut();
+    void signOut().catch(console.error);
     close();
   }
 </script>
