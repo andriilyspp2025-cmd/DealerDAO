@@ -1,4 +1,4 @@
-import { writable } from 'svelte/store';
+import { writable, derived } from 'svelte/store';
 import type { Wallet, Transaction } from '../types/wallet';
 
 export interface PlayerSession {
@@ -32,7 +32,7 @@ const sessionInitial: PlayerSession | null = typeof window !== 'undefined'
 const sessionStore = writable<PlayerSession | null>(sessionInitial);
 const walletStore = writable<Wallet | null>(null);
 const transactionsStore = writable<Transaction[]>([]);
-const balanceStore = writable<number>(0);
+const balanceStore = derived(walletStore, ($w) => Number($w?.balance_usdt ?? 0));
 
 function persist(session: PlayerSession | null) {
   if (typeof window !== 'undefined') {
@@ -59,7 +59,6 @@ export const authStore = {
   },
   setWalletData: (wallet: Wallet | null) => {
     walletStore.set(wallet);
-    balanceStore.set(wallet?.balance_usdt || 0);
   },
   setTransactions: (transactions: Transaction[]) => {
     transactionsStore.set(transactions);
@@ -68,7 +67,6 @@ export const authStore = {
     persist(null);
     walletStore.set(null);
     transactionsStore.set([]);
-    balanceStore.set(0);
   },
   addEmail: (email: string) => {
     sessionStore.update((current) => {
