@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable } from 'svelte/store';
 import type { Wallet, Transaction } from '../types/wallet';
 
 export interface PlayerSession {
@@ -30,14 +30,15 @@ function createAuthStore() {
       })()
     : null;
 
-  const { subscribe, set, update } = writable<PlayerSession | null>(initial);
-  const { subscribe: subscribeWallet, set: setWallet } = writable<Wallet | null>(null);
-  const { subscribe: subscribeTransactions, set: setTransactions } = writable<Transaction[]>([]);
+  const sessionStore = writable<PlayerSession | null>(initial);
+  const walletStore = writable<Wallet | null>(null);
+  const transactionsStore = writable<Transaction[]>([]);
+  const balanceStore = writable<number>(0);
 
-  const { subscribe: subscribeBalance } = derived(
-    subscribeWallet,
-    ($wallet) => $wallet?.balance_usdt || 0
-  );
+  // Update balance whenever wallet changes
+  walletStore.subscribe((w) => {
+    balanceStore.set(w?.balance_usdt || 0);
+  });
 
   function persist(session: PlayerSession | null) {
     if (typeof window !== 'undefined') {
@@ -47,44 +48,38 @@ function createAuthStore() {
         localStorage.removeItem(STORAGE_KEY);
       }
     }
-    set(session);
+    sessionStore.set(session);
   }
 
   return {
-    subscribe,
-    wallet: { subscribe: subscribeWallet },
-    transactions: { subscribe: subscribeTransactions },
-    balance: { subscribe: subscribeBalance },
-    setSession: (session: PlayerSession | null) => { persist(session); },
-    setWalletData: (wallet: Wallet | null) => { setWallet(wallet); },
-    setTransactions: (transactions: Transaction[]) => { setTransactions(transactions); },
+    subscribe: sessionStore.subscribe,
+    setSession: (session: PlayerSession | null) => persist(session),
+    wallet: walletStore,
+    transactions: transactionsStore,
+    balance: balanceStore,
+    setWalletData: (wallet: Wallet | null) => walletStore.set(wallet),
+    setTransactions: (transactions: Transaction[]) => transactionsStore.set(transactions),
     logout: () => {
       persist(null);
-      setWallet(null);
-      setTransactions([]);
+      walletStore.set(null);
+      transactionsStore.set([]);
     },
     addEmail: (email: string) => {
-      update((current) => {
+      sessionStore.update((current) => {
         if (!current) return null;
-        const updated = { ...current, email, feeWaiverEligible: true };
-        persist(updated);
-        return updated;
+        return { ...current, email, feeWaiverEligible: true };
       });
     },
     activate2FA: () => {
-      update((current) => {
+      sessionStore.update((current) => {
         if (!current) return null;
-        const updated: PlayerSession = { ...current, is2fa: true };
-        persist(updated);
-        return updated;
+        return { ...current, is2fa: true };
       });
     },
     completeKyc: () => {
-      update((current) => {
+      sessionStore.update((current) => {
         if (!current) return null;
-        const updated: PlayerSession = { ...current, kyc: 'pending' };
-        persist(updated);
-        return updated;
+        return { ...current, kyc: 'pending' };
       });
     }
   };
