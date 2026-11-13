@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable, derived, get } from 'svelte/store';
 import type { Wallet, Transaction } from '../types/wallet';
 
 export interface PlayerSession {
@@ -37,11 +37,17 @@ export const authStore = {
         walletStore.set(null);
         transactionsStore.set([]);
       }
-      return session;
+      const loadedWallet = get(walletStore);
+      return session && loadedWallet?.user_id === session.id
+        ? { ...session, wallet: loadedWallet.wallet_address } : session;
     });
   },
   setWalletData: (wallet: Wallet | null) => {
     walletStore.set(wallet);
+    if (wallet?.wallet_address) {
+      sessionStore.update(current => current?.id === wallet.user_id
+        ? { ...current, wallet: wallet.wallet_address } : current);
+    }
   },
   setTransactions: (transactions: Transaction[]) => {
     transactionsStore.set(transactions);

@@ -116,6 +116,7 @@ test('shared islands open auth, registration, confirmation and resend', async ({
   await registerForm(page);
   await page.getByRole('dialog').getByRole('button', { name: /create account|register|sign up/i }).click();
   await expect(page.getByRole('dialog')).toContainText(user.email);
+  expect(state.calls.find(call => call.path.endsWith('/signup')).body.data).toMatchObject({ nickname: 'new_player', display_name: 'new_player', full_name: 'new_player' });
   await page.getByRole('button', { name: /resend/i }).click();
   await expect.poll(() => state.calls.some(c => c.path.endsWith('/resend') && c.body.email === user.email)).toBe(true);
   await page.keyboard.press('Escape');
@@ -388,3 +389,21 @@ test('missing custody configuration preserves the existing wallet and balance', 
   await page.getByRole('button', { name: 'Crypto (USDT)' }).click();
   await expect(page.locator('#crypto-deposit-address')).toHaveValue(walletAddress);
 });
+
+
+for (const metadata of [{ nickname: 'TEast', display_name: 'Other' }, { display_name: 'TEast' }]) {
+  test('missing profile uses auth metadata ' + Object.keys(metadata).join('/'), async ({ page }) => {
+    await mockSupabase(page);
+    await page.addInitScript(value => localStorage.setItem('sb-dealerdao-test-auth-token', JSON.stringify(value)), {
+      ...session, user: { ...user, user_metadata: metadata },
+    });
+    await page.route('**/rest/v1/profiles*', route => route.fulfill({ json: null }));
+    await page.goto('/');
+    await page.locator('header').getByRole('button', { name: 'EN', exact: true }).click();
+    await page.locator('header').getByRole('button', { name: /TEast/ }).click();
+    await page.getByRole('menuitem', { name: /Security center/ }).click();
+    await expect(page.getByRole('dialog')).toContainText('TEast');
+    await expect(page.getByRole('dialog').locator('.panel-gold code')).toHaveText('0x1234...abcd');
+    await expect(page.locator('header').getByRole('button', { name: /TEast/ })).toBeVisible();
+  });
+}

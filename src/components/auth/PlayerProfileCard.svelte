@@ -27,7 +27,7 @@
     </div>
     <div class="text-xs text-gray-400 font-mono flex items-center gap-1.5 truncate">
       <span>{AUTH_TEXT.dashboard.profileMpcLabel}</span>
-      <code class="text-gray-300">{session.wallet.slice(0, 10)}...{session.wallet.slice(-6)}</code>
+      <code class="text-gray-300">{session.wallet ? `${session.wallet.slice(0, 6)}...${session.wallet.slice(-4)}` : 'Loading wallet…'}</code>
     </div>
     <div class="text-xs text-gray-300">
       {AUTH_TEXT.dashboard.profileUsedTodayLabel} <strong>${session.dailyUsed}.00</strong> / <strong>${session.dailyLimit.toLocaleString('en-US')}.00 USDT</strong>
