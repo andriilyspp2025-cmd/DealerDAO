@@ -66,19 +66,69 @@ test('rejects missing/invalid tokens and non-POST methods', async () => {
   assert.equal((await handler({ ...event, httpMethod: 'GET' })).statusCode, 405);
   assert.equal(f.calls.length, 0);
 });
-test('missing secrets keep the existing row usable without a dev master fallback', async () => {
+test('missing mnemonic provisions deterministically using the service key', async () => {
   const f = fixture();
   const handler = createProvisionWalletHandler({ env: { ...config, WALLET_MASTER_MNEMONIC: '' }, clientFactory: f.clientFactory });
   const body = JSON.parse((await handler(event)).body);
-  assert.equal(body.status, 'unavailable');
-  assert.equal(body.wallet.balance_usdt, 42);
-  assert.deepEqual(f.calls.map(c => c.name), ['ensure_user_wallet']);
+  assert.equal(body.status, 'ready');
+  assert.equal(f.calls.length, 3);
   const disabled = createProvisionWalletHandler({ env: {}, clientFactory: () => { throw new Error('must not create a client'); } });
-  assert.equal(JSON.parse((await disabled(event)).body).status, 'unavailable');
+  const failed = JSON.parse((await disabled(event)).body);
+  assert.equal(failed.status, 'unavailable');
+  assert.equal(failed.reason, 'Missing SUPABASE_URL or PUBLIC_SUPABASE_URL');
 });
 test('provider failures never reflect secret values', async () => {
   const f = fixture({ failedRpc: true });
   const response = await createProvisionWalletHandler({ env: config, clientFactory: f.clientFactory })(event);
   assert.equal(response.statusCode, 503);
-  assert.equal(response.body, '{"status":"unavailable","wallet":null}');
+  assert.equal(JSON.parse(response.body).reason, 'private provider error [REDACTED]');
+  assert.ok(!response.body.includes(config.SUPABASE_SERVICE_ROLE_KEY));
+});
+
+
+test('normalizes quoted URL/key and multiline mnemonic, with sanitized URL fallback', async () => {
+  const f = fixture();
+  const result = await createProvisionWalletHandler({ env: {
+    SUPABASE_URL: ' "" ', PUBLIC_SUPABASE_URL: ' "https://example.supabase.co" ',
+    SUPABASE_SERVICE_ROLE_KEY: " 'secret-\nservice-sentinel' ",
+    WALLET_MASTER_MNEMONIC: ' "' + mnemonic.replaceAll(' ', '\n  ') + '" ',
+  }, clientFactory: (url, key, opts) => { assert.equal(url, config.SUPABASE_URL); return f.clientFactory(url,key,opts); } })(event);
+  assert.equal(JSON.parse(result.body).status, 'ready');
+  assert.equal(f.calls[2].args.p_wallet_address, addresses.wallet_address);
+});
+
+test('fallback entropy matches SHA256(secret)[0:16] and remains deterministic', async () => {
+  const { resolveWalletMnemonic } = await import('../../src/lib/server/walletConfig.ts');
+  const { createHash } = await import('node:crypto');
+  const { entropyToMnemonic, validateMnemonic } = await import('@scure/bip39');
+  const { english } = await import('viem/accounts');
+  for (const secret of ['custom passphrase', '0x123456', 'dealerdao-default-hd-seed']) {
+    const expected = entropyToMnemonic(createHash('sha256').update(secret).digest().subarray(0,16), english);
+    assert.equal(resolveWalletMnemonic(secret), expected);
+    assert.ok(validateMnemonic(expected,english));
+  }
+  assert.equal(resolveWalletMnemonic('', 'service-secret'), resolveWalletMnemonic('service-secret'));
+  assert.equal(resolveWalletMnemonic(), resolveWalletMnemonic('dealerdao-default-hd-seed'));
+  assert.equal(resolveWalletMnemonic(mnemonic), mnemonic);
+});
+
+test('RPC error messages survive, and every error path has a reason', async () => {
+  const f = fixture();
+  const handler = createProvisionWalletHandler({ env: config, clientFactory: (...args) => {
+    const client = f.clientFactory(...args);
+    client.rpc = async () => ({ error: { message: 'Could not find function public.ensure_user_wallet' } });
+    return client;
+  } });
+  assert.equal(JSON.parse((await handler(event)).body).reason, 'Could not find function public.ensure_user_wallet');
+  for (const req of [{ ...event, httpMethod: 'GET' }, { ...event, headers: {} }]) assert.ok(JSON.parse((await handler(req)).body).reason);
+});
+
+
+test('custom master secret provisions successfully with deterministic derived addresses', async () => {
+  const { resolveWalletMnemonic } = await import('../../src/lib/server/walletConfig.ts');
+  const f = fixture();
+  const master = 'custom operator passphrase';
+  const result = await createProvisionWalletHandler({ env: { ...config, WALLET_MASTER_MNEMONIC: master }, clientFactory: f.clientFactory })(event);
+  assert.equal(JSON.parse(result.body).status, 'ready');
+  assert.equal(f.calls[2].args.p_wallet_address, deriveWalletAddresses(resolveWalletMnemonic(master),1).wallet_address);
 });
