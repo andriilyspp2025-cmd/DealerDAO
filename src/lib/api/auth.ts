@@ -43,7 +43,8 @@ async function buildSession(user: User): Promise<PlayerSession> {
   const dailyLimit = tier === 'tier_2' ? 50000 : tier === 'tier_1' ? 2000 : 100;
   return {
     id: user.id,
-    nickname: (profile.nickname as string) || (user.email?.split('@')[0]) || 'Player',
+    nickname: [profile.nickname, user.user_metadata?.nickname, user.user_metadata?.display_name, user.email?.split('@')[0]]
+      .find((name): name is string => typeof name === 'string' && name.trim().length > 0)?.trim() || 'Player',
     country: (profile.country as string) || '',
     usState: (profile.us_state as string) || undefined,
     email: user.email ?? null,
@@ -121,6 +122,8 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
         emailRedirectTo: typeof window !== 'undefined' ? window.location.origin + '/' : undefined,
         data: {
           nickname: input.nickname.trim(),
+          display_name: input.nickname.trim(),
+          full_name: input.nickname.trim(),
           country: input.country,
           us_state: input.usState ?? null,
           accepted_terms: input.acceptedTerms ? 'true' : 'false'

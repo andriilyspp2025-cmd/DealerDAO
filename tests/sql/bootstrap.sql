@@ -3,7 +3,12 @@ CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
 CREATE ROLE service_role NOLOGIN;
 CREATE SCHEMA auth;
-CREATE TABLE auth.users(id UUID PRIMARY KEY DEFAULT gen_random_uuid());
+CREATE TABLE auth.users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(), raw_user_meta_data JSONB DEFAULT '{}'::JSONB);
+CREATE TABLE public.profiles(id UUID PRIMARY KEY REFERENCES auth.users(id), nickname TEXT NOT NULL,
+  country TEXT, us_state TEXT, balance_usdt NUMERIC DEFAULT 0, tier TEXT, kyc TEXT);
+CREATE UNIQUE INDEX profiles_nickname_unique_idx ON public.profiles(lower(nickname));
+CREATE TABLE public.legal_acceptance_log(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES public.profiles(id), document TEXT, version TEXT, accepted_at TIMESTAMPTZ);
 CREATE FUNCTION auth.uid() RETURNS UUID LANGUAGE sql STABLE AS $$
   SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::UUID
 $$;

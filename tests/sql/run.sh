@@ -31,6 +31,8 @@ UPDATE public.house_treasury SET balance_usdt = 100000;
 SQL
 sql < "$repo_dir/supabase/migrations/0005_hd_wallet_custody.sql"
 sql < "$repo_dir/supabase/migrations/0005_hd_wallet_custody.sql"
+sql < "$repo_dir/supabase/migrations/0006_restore_signup_profile.sql"
+sql < "$repo_dir/supabase/migrations/0006_restore_signup_profile.sql"
 sql < "$repo_dir/tests/sql/dual-wallets.sql"
 # Two independent connections reuse one commitment; only one may spend it.
 sql <<'SQL'
@@ -64,3 +66,13 @@ SELECT count(*) = :expected AS one_new_round FROM public.game_rounds \gset
 \endif
 SQL
 rm /tmp/"$container"-first.log /tmp/"$container"-second.log
+
+sql <<'SQL'
+INSERT INTO auth.users(id, raw_user_meta_data) VALUES
+('33333333-3333-4333-8333-333333333333', '{"nickname":"TEast","country":"US","us_state":"CT","accepted_terms":"true"}');
+DO $$ BEGIN
+  ASSERT (SELECT nickname = 'TEast' AND country = 'US' AND us_state = 'CT' FROM public.profiles WHERE id = '33333333-3333-4333-8333-333333333333'), 'signup profile metadata';
+  ASSERT (SELECT count(*) = 1 FROM public.wallets WHERE user_id = '33333333-3333-4333-8333-333333333333'), 'signup creates one wallet';
+  ASSERT (SELECT count(*) = 3 FROM public.legal_acceptance_log WHERE user_id = '33333333-3333-4333-8333-333333333333'), 'legal log not duplicated';
+END $$;
+SQL
