@@ -174,6 +174,9 @@ export function initSupabaseAuthListener(): void {
     }, 0);
   });
   supabase.auth.getSession().then(async ({ data }) => {
-    if (data.session?.user) await signInInternal(data.session.user);
+    if (data.session?.user) {
+      await signInInternal(data.session.user);
+      await loadWalletData(data.session.user.id);
+    }
   });
 }

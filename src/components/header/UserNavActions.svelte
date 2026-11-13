@@ -60,14 +60,6 @@
 
 <div class="hidden lg:flex items-center gap-3">
   {#if session}
-    <button
-      type="button"
-      class="py-2 px-4 rounded-lg bg-surface-elevated border border-gold/30 hover:bg-gold/10 transition-colors cursor-pointer"
-      onclick={onOpenDeposit}
-    >
-      <span class="font-bold text-gold">{formatBalance()}</span>
-    </button>
-
     <div class="relative">
       <button
         type="button"

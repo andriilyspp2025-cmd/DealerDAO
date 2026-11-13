@@ -9,7 +9,6 @@
   import IconQrCode from './icons/IconQrCode.svelte';
   import IconShield from './icons/IconShield.svelte';
 
-  let isOpen = $state(false);
   let activeTab = $state<'fiat' | 'crypto'>('fiat');
   let fiatAmount = $state(50);
   let paymentMethod = $state<'google_pay' | 'card'>('google_pay');
@@ -22,8 +21,13 @@
   const currentWallet = $wallet;
   const currentTransactions = $transactions;
   const currentBalance = $balance;
+  const modalType = $modalStore;
 
-  $effect(() => { isOpen = $modalStore === 'deposit'; });
+  $effect(() => {
+    if (modalType === 'deposit' && currentSession && !currentWallet) {
+      ensureWalletLoaded();
+    }
+  });
 
   function formatWalletAddress(addr: string): string {
     if (!addr || addr.length < 10) return '';
@@ -65,16 +69,48 @@
     if (e.target === e.currentTarget) closeModal();
   }
 
+  async function ensureWalletLoaded(): Promise<string | null> {
+    const userId = currentSession?.id;
+    if (!userId) return null;
+    if (currentWallet?.id) return currentWallet.id;
+    try {
+      const w = await ensureUserWallet(userId);
+      if (w) { authStore.setWalletData(w); }
+      return w?.id || null;
+    } catch (err) {
+      console.error('Failed to ensure wallet:', err);
+      return null;
+    }
+  }
+
   async function handleDeposit(): Promise<void> {
-    if (!currentWallet || fiatAmount < 10) return;
+    if (fiatAmount < 10) return;
     isProcessing = true; errorMessage = ''; successMessage = '';
     try {
+      const userId = currentSession?.id;
+      if (!userId) {
+        modalStore.close();
+        modalStore.open('auth');
+        return;
+      }
+      const walletId = await ensureWalletLoaded();
+      if (!walletId) {
+        errorMessage = 'Failed to initialize your wallet. Please try again.';
+        isProcessing = false;
+        return;
+      }
       if (isSandboxMode()) {
         showSandboxConfirm = true;
       } else {
+        const w = await getUserWallet(userId);
+        if (!w) {
+          errorMessage = 'Wallet not found. Please try again.';
+          isProcessing = false;
+          return;
+        }
         await getSupabase().from('transactions').insert({
-          wallet_id: currentWallet.id,
-          user_id: currentSession?.id,
+          wallet_id: w.id,
+          user_id: userId,
           type: 'deposit',
           provider: 'onramper',
           payment_method: paymentMethod,
@@ -85,7 +121,7 @@
           network: 'polygon',
           status: 'pending'
         });
-        const url = buildOnramperUrl({ walletAddress: currentWallet.wallet_address, amount: fiatAmount, currency: 'USD', crypto: 'USDT', network: 'polygon', paymentMethod });
+        const url = buildOnramperUrl({ walletAddress: w.wallet_address, amount: fiatAmount, currency: 'USD', crypto: 'USDT', network: 'polygon', paymentMethod });
         window.open(url, '_blank');
         successMessage = 'Deposit initiated! Complete payment in the new window.';
       }
@@ -96,15 +132,22 @@
   }
 
   async function confirmSandboxDeposit(): Promise<void> {
-    if (!currentWallet || !currentSession || !fiatAmount) return;
+    if (!currentSession || !fiatAmount) return;
     isProcessing = true; showSandboxConfirm = false;
     try {
-      await createSandboxDeposit({ walletId: currentWallet.id, fiatAmount, cryptoAmount: fiatAmount });
-      const w = await getUserWallet(currentSession.id);
-      const txs = await getUserTransactions(currentSession.id);
+      const userId = currentSession.id;
+      const walletId = await ensureWalletLoaded();
+      if (!walletId) {
+        errorMessage = 'Failed to initialize your wallet. Please try again.';
+        isProcessing = false;
+        return;
+      }
+      await createSandboxDeposit({ walletId, fiatAmount, cryptoAmount: fiatAmount });
+      const w = await getUserWallet(userId);
+      const txs = await getUserTransactions(userId);
       authStore.setWalletData(w);
       authStore.setTransactions(txs);
-      successMessage = 'Sandbox deposit completed! $' + fiatAmount + ' USDT credited.';
+      successMessage = 'Sandbox deposit completed! $' + fiatAmount.toFixed(2) + ' USDT credited. New balance: $' + (w?.balance_usdt || 0).toFixed(2);
     } catch (err) {
       errorMessage = 'Sandbox deposit failed. Please try again.';
       console.error('Sandbox deposit error:', err);
@@ -115,7 +158,7 @@
   function setView(tab: typeof activeTab) { activeTab = tab; showSandboxConfirm = false; errorMessage = ''; successMessage = ''; }
 
 </script>
-{#if isOpen}
+{#if modalType === 'deposit'}
 <div class="modal-overlay" role="dialog" aria-modal="true" tabindex="-1" onclick={handleBackdropClick} onkeydown={(e) => { if (e.key === 'Escape') closeModal(); }}>
   <div class="modal-box max-w-md">
     <ModalCloseButton onClose={closeModal} />
@@ -158,7 +201,7 @@
               <p class="text-sm text-yellow-400"><strong>Sandbox Mode</strong> - No real payment. Click Deposit to test.</p>
             </div>
           {/if}
-          <button type="submit" disabled={isProcessing || !currentWallet} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
+          <button type="submit" disabled={isProcessing || fiatAmount < 10} class="w-full py-3 bg-gold text-black font-bold rounded-lg transition-all hover:bg-gold/90 disabled:opacity-50 disabled:cursor-not-allowed">
             {isProcessing ? 'Processing...' : 'Deposit $' + fiatAmount}
           </button>
           {#if errorMessage}
@@ -192,8 +235,18 @@
         {/if}
       {:else}
         <div class="space-y-4">
-          {#if !currentWallet}
-            <div class="text-center p-8 text-gray-400">Please log in to view your deposit address</div>
+          {#if !currentSession}
+            <div class="text-center p-8">
+              <button type="button" class="btn-gold" onclick={() => { modalStore.close(); modalStore.open('auth'); }}>Sign In / Register</button>
+              <p class="text-sm text-gray-400 mt-4">Please sign in to view your deposit address</p>
+            </div>
+          {:else if !currentWallet}
+            <div class="text-center p-8">
+              <button type="button" class="btn-gold" onclick={async () => { if (!isProcessing) { isProcessing = true; await ensureWalletLoaded(); isProcessing = false; } }} disabled={isProcessing}>
+                {isProcessing ? 'Loading...' : 'Load Wallet'}
+              </button>
+              <p class="text-sm text-gray-400 mt-4">Loading your Polygon USDT wallet...</p>
+            </div>
           {:else}
             <div class="text-center space-y-3">
               <div class="w-48 h-48 mx-auto bg-white/5 rounded-lg flex items-center justify-center"><IconQrCode size={64} /></div>

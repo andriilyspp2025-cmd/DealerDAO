@@ -7,14 +7,13 @@
   import CheckEmailView from './auth/CheckEmailView.svelte';
   import DashboardView from './auth/DashboardView.svelte';
 
-  let isOpen = $state(false);
   let view = $state<'signin' | 'signup' | 'check-email'>('signin');
   let confirmEmail = $state('');
 
   const currentSession = $session;
   const modalType = $modalStore;
 
-  $effect(() => { isOpen = modalType === 'auth'; if (!isOpen) { view = 'signin'; confirmEmail = ''; } });
+  $effect(() => { if (modalType !== 'auth') { view = 'signin'; confirmEmail = ''; } });
 
   function closeModal() {
     modalStore.close();
@@ -29,7 +28,7 @@
   }
 </script>
 
-{#if isOpen}
+{#if modalType === 'auth'}
   <div class="modal-overlay" onclick={handleBackdropClick}>
     <div class="modal-panel">
       <ModalCloseButton onClose={closeModal} />
