@@ -9,12 +9,28 @@
   import MobileDrawer from './header/MobileDrawer.svelte';
 
   let session = $state<PlayerSession | null>(null);
-  authStore.subscribe(value => session = value);
+  let balance = $state(0);
+  let walletAddress = $state('');
+
+  authStore.subscribe((value) => {
+    session = value;
+  });
+
+  authStore.balance.subscribe((value) => {
+    balance = value;
+  });
+
+  authStore.wallet.subscribe((value) => {
+    if (value) {
+      walletAddress = value.wallet_address;
+    } else {
+      walletAddress = '';
+    }
+  });
 
   let isMobileMenuOpen = $state(false);
 
   onMount(() => {
-    // Sync Supabase Auth → player badge (when env is configured).
     initSupabaseAuthListener();
   });
 
@@ -24,7 +40,6 @@
   }
 
   function openDepositModal() {
-    // Deposit requires a confirmed session.
     if (!session) {
       modalStore.open('auth');
       isMobileMenuOpen = false;
@@ -33,31 +48,54 @@
     modalStore.open('deposit');
     isMobileMenuOpen = false;
   }
+
+  function formatBalance(): string {
+    return `$${balance.toFixed(2)} USDT`;
+  }
 </script>
 
 <header class="site-header">
   <div class="header-container">
-    <!-- Logo -->
     <a href="/" class="flex items-center gap-3">
       <img src="/assets/Logo/logo-main.svg" alt="" class="w-8 h-8" />
       <img src="/assets/Logo/logo-text.svg" alt="DealerDAO" class="h-5" />
     </a>
 
     <DesktopNavLinks />
+    
+    {#if session && balance >= 0}
+      <button
+        type="button"
+        class="hidden lg:block py-2 px-4 rounded-lg bg-surface-elevated border border-border hover:bg-white/5 transition-colors"
+        onclick={openDepositModal}
+      >
+        <span class="font-bold text-gold">{formatBalance()}</span>
+      </button>
+    {/if}
+    
     <UserNavActions {session} onOpenAuth={openAuthModal} onOpenDeposit={openDepositModal} />
 
-    <!-- Mobile Header Trigger & Quick Deposit -->
     <div class="flex items-center gap-2 lg:hidden">
-      <button 
-        type="button" 
+      {#if session && balance >= 0}
+        <button
+          type="button"
+          class="py-2 px-3 rounded-lg bg-surface-elevated border border-border hover:bg-white/5 transition-colors"
+          onclick={openDepositModal}
+        >
+          <span class="font-bold text-gold text-sm">{formatBalance()}</span>
+        </button>
+      {/if}
+      
+      <button
+        type="button"
         class="btn-gold text-xs px-3 py-1.5"
         onclick={openDepositModal}
       >
         <span>+ Deposit</span>
       </button>
 
-      <button 
-        type="button" 
+      <button
+        type="button"
         class="p-2 text-gray-300 hover:text-white focus:outline-none"
         onclick={() => isMobileMenuOpen = !isMobileMenuOpen}
         aria-label="Menu"
