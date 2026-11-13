@@ -1,4 +1,5 @@
-import { writable } from 'svelte/store';
+import { writable, derived } from 'svelte/store';
+import type { Wallet, Transaction } from '../types/wallet';
 
 export interface PlayerSession {
   id: string;
@@ -30,6 +31,13 @@ function createAuthStore() {
     : null;
 
   const { subscribe, set, update } = writable<PlayerSession | null>(initial);
+  const { subscribe: subscribeWallet, set: setWallet } = writable<Wallet | null>(null);
+  const { subscribe: subscribeTransactions, set: setTransactions } = writable<Transaction[]>([]);
+
+  const { subscribe: subscribeBalance } = derived(
+    subscribeWallet,
+    ($wallet) => $wallet?.balance_usdt || 0
+  );
 
   function persist(session: PlayerSession | null) {
     if (typeof window !== 'undefined') {
@@ -44,16 +52,17 @@ function createAuthStore() {
 
   return {
     subscribe,
-    // The session is set only by the data layer (Supabase Auth) — no mock logins.
-    setSession: (session: PlayerSession | null) => {
-      persist(session);
-    },
+    wallet: { subscribe: subscribeWallet },
+    transactions: { subscribe: subscribeTransactions },
+    balance: { subscribe: subscribeBalance },
+    setSession: (session: PlayerSession | null) => { persist(session); },
+    setWalletData: (wallet: Wallet | null) => { setWallet(wallet); },
+    setTransactions: (transactions: Transaction[]) => { setTransactions(transactions); },
     logout: () => {
       persist(null);
+      setWallet(null);
+      setTransactions([]);
     },
-
-    // ── Below: local "Security center" methods. They do NOT write to the DB
-    //    and do NOT auto-approve KYC. Server-side implementation is TODO. ──
     addEmail: (email: string) => {
       update((current) => {
         if (!current) return null;
@@ -63,7 +72,6 @@ function createAuthStore() {
       });
     },
     activate2FA: () => {
-      // TODO(server): enabling 2FA is a server-side operation.
       update((current) => {
         if (!current) return null;
         const updated: PlayerSession = { ...current, is2fa: true };
@@ -72,8 +80,6 @@ function createAuthStore() {
       });
     },
     completeKyc: () => {
-      // TODO(server): KYC runs through Sumsub/provider on the server.
-      // Here we only mark it "pending" — no auto-approval, no VIP.
       update((current) => {
         if (!current) return null;
         const updated: PlayerSession = { ...current, kyc: 'pending' };

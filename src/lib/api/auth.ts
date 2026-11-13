@@ -67,6 +67,7 @@ export async function signUp(input: SignUpInput): Promise<AuthResult> {
     email: input.email.trim(),
     password: input.password,
     options: {
+      emailRedirectTo: typeof window !== "undefined" ? window.location.origin + "/" : undefined,
       data: {
         nickname: input.nickname.trim(),
         country: input.country,
@@ -122,7 +123,8 @@ export async function resendConfirmationEmail(email: string): Promise<AuthResult
 export async function signInWithOAuth(provider: 'google' | 'apple'): Promise<AuthResult> {
   const { error } = await getSupabase().auth.signInWithOAuth({
     provider,
-    options: { redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined }
+    options: {
+      emailRedirectTo: typeof window !== "undefined" ? window.location.origin + "/" : undefined, redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined }
   });
   if (error) return { ok: false, error: error.message, code: error.code };
   return { ok: true };
