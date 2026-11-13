@@ -5,6 +5,7 @@
   import { currentLang, t } from '../../stores/langStore';
   import { modalStore } from '../../stores/modalStore';
   import IconDeposit from '../icons/IconDeposit.svelte';
+  import { authStore } from '../../stores/authStore';
 
   let {
     session,
@@ -20,6 +21,17 @@
   currentLang.subscribe(val => lang = val);
 
   let isProfileOpen = $state(false);
+  let balance = $state(0);
+  let walletAddress = $state('');
+
+  authStore.balance.subscribe((b) => balance = b);
+  authStore.wallet.subscribe((w) => {
+    if (w) {
+      walletAddress = w.wallet_address;
+    } else {
+      walletAddress = '';
+    }
+  });
 
   function toggleProfile() {
     isProfileOpen = !isProfileOpen;
@@ -35,10 +47,42 @@
     signOut();
     modalStore.close();
   }
+
+  function formatWalletAddress(addr: string): string {
+    if (!addr || addr.length < 10) {
+      if (session) return session.wallet.slice(0, 8) + '...' + session.wallet.slice(-6);
+      return '';
+    }
+    return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+  }
+
+  function formatBalance(): string {
+    return `$${balance.toFixed(2)} USDT`;
+  }
+
+  async function copyWalletAddress() {
+    if (!walletAddress && session) {
+      walletAddress = session.wallet;
+    }
+    if (!walletAddress) return;
+    try {
+      await navigator.clipboard.writeText(walletAddress);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  }
 </script>
 
 <div class="hidden lg:flex items-center gap-3">
   {#if session}
+    <button
+      type="button"
+      class="py-2 px-4 rounded-lg bg-surface-elevated border border-gold/30 hover:bg-gold/10 transition-colors cursor-pointer"
+      onclick={onOpenDeposit}
+    >
+      <span class="font-bold text-gold">{formatBalance()}</span>
+    </button>
+
     <div class="relative">
       <button
         type="button"
@@ -53,7 +97,6 @@
       </button>
 
       {#if isProfileOpen}
-        <!-- Backdrop to close dropdown -->
         <button
           type="button"
           class="fixed inset-0 z-40 cursor-default"
@@ -73,8 +116,12 @@
             </div>
           </div>
 
-          <div class="text-[11px] font-mono text-gray-400 bg-black/40 border border-border rounded-lg px-2.5 py-1.5 truncate">
-            {session.wallet.slice(0, 8)}…{session.wallet.slice(-6)}
+          <div class="text-[11px] font-mono text-gray-400 bg-black/40 border border-border rounded-lg px-2.5 py-1.5 truncate cursor-pointer hover:bg-white/5" onclick={copyWalletAddress}>
+            {formatWalletAddress(walletAddress)}
+          </div>
+
+          <div class="text-sm font-bold text-gold">
+            Balance: {formatBalance()}
           </div>
 
           <div class="pt-2 border-t border-border space-y-1.5">
