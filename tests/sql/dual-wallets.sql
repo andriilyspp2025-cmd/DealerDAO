@@ -9,6 +9,7 @@ DO $$
 DECLARE w public.wallets%ROWTYPE; r JSONB; s TEXT; side TEXT; total NUMERIC; n INTEGER;
 BEGIN
   SELECT * INTO w FROM public.wallets WHERE user_id = auth.uid();
+  ASSERT NOT w.is_hd_derived AND w.hd_derivation_path = 'm/44''/60''/0''/0/' || w.derivation_index::TEXT, 'HD audit paths on legacy/new rows';
   ASSERT w.derivation_index > 0 AND length(w.loss_wallet_address) = 42 AND w.loss_wallet_address <> w.wallet_address, 'dual vault provisioning';
   ASSERT w.loss_wallet_address = '0x' || substring(md5(w.user_id::TEXT || 'dealerdao_loss_vault_1') || md5(w.user_id::TEXT || 'dealerdao_loss_vault_2') FROM 1 FOR 40), 'deterministic loss address';
   ASSERT public.ensure_user_wallet(w.user_id) = w.id, 'idempotent provisioning';
@@ -107,3 +108,40 @@ SET ROLE authenticated;
 DO $$ BEGIN ASSERT (SELECT count(*) FROM public.game_rounds) = 0, 'cannot read others rounds'; END $$;
 RESET ROLE;
 SELECT 'dual-wallet SQL assertions passed' AS result;
+
+DO $$
+DECLARE w public.wallets%ROWTYPE; updated public.wallets%ROWTYPE;
+BEGIN
+  SELECT * INTO w FROM public.wallets WHERE user_id = '11111111-1111-4111-8111-111111111111';
+  updated := public.upgrade_wallet_to_hd(w.user_id, '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', '0x40FBBE484b8Ee6139Af08446950B088e10b2306A');
+  ASSERT updated.is_hd_derived AND updated.balance_usdt = w.balance_usdt AND updated.loss_pool_usdt = w.loss_pool_usdt, 'upgrade preserves funds';
+  ASSERT updated.hd_derivation_path = w.hd_derivation_path AND updated.derivation_index = w.derivation_index, 'upgrade preserves paths';
+  PERFORM public.upgrade_wallet_to_hd(w.user_id, updated.wallet_address, updated.loss_wallet_address);
+  BEGIN
+    PERFORM public.upgrade_wallet_to_hd(w.user_id, w.wallet_address, w.loss_wallet_address);
+    RAISE EXCEPTION 're-key accepted' USING ERRCODE = 'XX000';
+  EXCEPTION WHEN raise_exception THEN NULL; END;
+  PERFORM public.upgrade_house_to_hd('0x98e503f35D0a019cB0a251aD243a4cCFCF371F46');
+END $$;
+SET ROLE authenticated;
+DO $$ BEGIN
+  BEGIN
+    PERFORM public.upgrade_wallet_to_hd(auth.uid(), '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', '0x40FBBE484b8Ee6139Af08446950B088e10b2306A');
+    RAISE EXCEPTION 'client upgrade permitted' USING ERRCODE = 'XX000';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+  BEGIN
+    PERFORM public.upgrade_house_to_hd('0x98e503f35D0a019cB0a251aD243a4cCFCF371F46');
+    RAISE EXCEPTION 'client house upgrade permitted' USING ERRCODE = 'XX000';
+  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+RESET ROLE;
+SELECT 'HD custody SQL assertions passed' AS result;
+
+SET ROLE service_role;
+SELECT public.upgrade_wallet_to_hd('11111111-1111-4111-8111-111111111111', '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', '0x40FBBE484b8Ee6139Af08446950B088e10b2306A');
+SELECT public.upgrade_house_to_hd('0x98e503f35D0a019cB0a251aD243a4cCFCF371F46');
+RESET ROLE;
+DO $$ BEGIN
+  ASSERT NOT has_function_privilege('anon', 'public.upgrade_wallet_to_hd(uuid,text,text)', 'EXECUTE'), 'anon cannot upgrade wallets';
+  ASSERT NOT has_function_privilege('anon', 'public.upgrade_house_to_hd(text)', 'EXECUTE'), 'anon cannot upgrade house';
+END $$;

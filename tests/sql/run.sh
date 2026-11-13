@@ -29,6 +29,8 @@ sql <<'SQL'
 DO $$ BEGIN ASSERT (SELECT balance_usdt = 99999 FROM public.house_treasury), 'rerun must not reset treasury'; END $$;
 UPDATE public.house_treasury SET balance_usdt = 100000;
 SQL
+sql < "$repo_dir/supabase/migrations/0005_hd_wallet_custody.sql"
+sql < "$repo_dir/supabase/migrations/0005_hd_wallet_custody.sql"
 sql < "$repo_dir/tests/sql/dual-wallets.sql"
 # Two independent connections reuse one commitment; only one may spend it.
 sql <<'SQL'

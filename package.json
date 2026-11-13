@@ -9,19 +9,23 @@
     "preview": "astro preview",
     "check": "svelte-check",
     "test:e2e": "playwright test",
-    "test:sql": "bash tests/sql/run.sh"
+    "test:sql": "bash tests/sql/run.sh",
+    "test:unit": "tsx --test tests/unit/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/svelte": "^7.1.0",
     "@astrojs/tailwind": "^6.0.2",
+    "@scure/bip39": "^1.6.0",
     "@supabase/supabase-js": "^2.118.0",
     "astro": "^5.4.2",
     "svelte": "^5.25.0",
-    "tailwindcss": "^3.4.17"
+    "tailwindcss": "^3.4.17",
+    "viem": "^2.57.19"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
     "svelte-check": "^4.7.8",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }
