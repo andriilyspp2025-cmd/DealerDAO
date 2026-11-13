@@ -6,7 +6,6 @@
   import { refreshWalletData } from '../lib/api/auth';
   import { get } from 'svelte/store';
   import { getSupabase } from '../lib/supabase';
-  import DualWalletInspector from './DualWalletInspector.svelte';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
   import IconQrCode from './icons/IconQrCode.svelte';
   import IconShield from './icons/IconShield.svelte';
@@ -188,7 +187,6 @@
           </div>
         {/if}
       </div>
-      <DualWalletInspector />
       <div class="flex gap-1">
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'fiat' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('fiat')}>Fiat / Card</button>
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'crypto' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('crypto')}>Crypto (USDT)</button>

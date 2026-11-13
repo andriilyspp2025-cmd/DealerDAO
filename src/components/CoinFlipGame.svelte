@@ -1,12 +1,11 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { get } from 'svelte/store';
-  import { session, wallet, balance } from '../stores/authStore';
+  import { session, balance } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
   import { getCoinFlipCommitment, playCoinFlip, verifyCoinFlip } from '../lib/api/wallet';
   import { refreshWalletData } from '../lib/api/auth';
   import type { CoinSide, CoinFlipResult } from '../types/wallet';
-  import DualWalletInspector from './DualWalletInspector.svelte';
 
   let choice = $state<CoinSide>('heads');
   let betAmount = $state(10);
@@ -69,9 +68,9 @@
 <section id="coin-flip" aria-labelledby="coin-flip-title" class="py-20 border-t border-border bg-surface/30">
   <div class="max-w-5xl mx-auto px-4 sm:px-6">
     <div class="mb-8 text-center space-y-3">
-      <span class="badge-gold">Isolated treasury demo</span>
+      <span class="badge-gold">Provably Fair · Instant</span>
       <h2 id="coin-flip-title" class="text-3xl font-extrabold text-white">Provably Fair Coin Flip</h2>
-      <p class="text-sm text-gray-400">One flip. Two vaults. Follow every USDT through the payout waterfall.</p>
+      <p class="text-sm text-gray-400">Cryptographic SHA-256 commit-reveal fairness with instant USDT settlement.</p>
     </div>
     <div class="grid lg:grid-cols-2 gap-6 items-start">
       <div class="card-glass border-border-gold p-6 sm:p-8 space-y-6">
@@ -97,7 +96,7 @@
                 {#each [5, 10, 25] as amount}<button type="button" class="btn-secondary text-xs flex-1 justify-center" onclick={() => betAmount = amount}>${amount}</button>{/each}
               </div>
             </fieldset>
-            <p class="text-xs text-gray-400">Win: +{money(betAmount || 0)} profit (2× gross payout including your stake). Loss: {money(betAmount || 0)} moves to your loss vault.</p>
+            <p class="text-xs text-gray-400">Win: +{money(betAmount || 0)} USDT profit (2× payout including your stake). Loss: -{money(betAmount || 0)} USDT.</p>
             <button type="submit" class="btn-gold w-full justify-center py-3" disabled={proof === 'failed' || busy || loadingCommitment || !commitment || !validBet || betAmount > $balance}>{busy ? 'Flipping…' : loadingCommitment ? 'Loading commitment…' : 'Flip Coin'}</button>
           </form>
           {#if !commitment && !loadingCommitment}<button type="button" class="text-xs text-gold underline" onclick={() => loadCommitment()}>Retry commitment</button>{/if}
@@ -105,28 +104,31 @@
         {#if error}<p role="alert" class="alert-error text-sm">{error}</p>{/if}
         {#if result}
           <div role="status" class="rounded-xl border p-4 space-y-2 {result.won ? 'border-green-500/40 bg-green-500/10' : 'border-gold/30 bg-gold/5'}">
-            <h3 class="font-bold text-white">{result.outcome === 'heads' ? 'Heads' : 'Tails'} · {result.won ? 'You won!' : 'Your loss stays isolated'}</h3>
-            <p class="text-sm text-gray-200">
-              {#if result.won}+{money(result.bet_amount)} credited! ({money(result.paid_from_loss_pool)} recovered from your Wallet #2 Loss Vault + {money(result.paid_from_house)} from House Treasury)
-              {:else}-{money(result.bet_amount)} moved from Wallet #1 (Active) → Wallet #2 (Your Isolated Loss Vault){/if}
-            </p>
-            <p class="text-xs text-gray-400">Active: {money(result.new_balance)} · Loss vault: {money(result.new_loss_pool)} · House: {money(result.house_balance)} USDT</p>
-            <p class="text-xs {proof === 'verified' ? 'text-green-400' : 'text-red-400'}">{proof === 'verified' ? 'Seed commitment and outcome verified in your browser.' : proof === 'failed' ? 'Verification failed. Inspect the round proof before playing again.' : 'Verification unavailable in this browser.'}</p>
+            <h3 class="font-bold text-white">
+              {#if result.won}You won +{money(result.bet_amount)} USDT!
+              {:else}Outcome: {result.outcome === 'heads' ? 'Heads' : 'Tails'} — -{money(result.bet_amount)} USDT{/if}
+            </h3>
+            <p class="text-sm text-gray-200">Updated balance: {money(result.new_balance)} USDT</p>
           </div>
         {/if}
         {#if notice}<p role="status" class="text-xs text-yellow-400">{notice}</p>{/if}
-        {#if commitment || result}
-          <details class="text-xs text-gray-400 space-y-2">
-            <summary class="cursor-pointer text-gold">Verify fairness</summary>
-            <p>The server commits a SHA-256 hash before your bet. After the flip, hash the revealed seed as UTF-8 to match the prior commitment. Hash seed + ":outcome": an even first byte means heads; odd means tails.</p>
-            {#if result}<p>Round: <code class="break-all">{result.round_id}</code></p><p>Revealed seed: <code class="break-all">{result.server_seed}</code></p><p>Played commitment: <code class="break-all">{result.server_seed_hash}</code></p>{/if}
-            <p>Next commitment: <code data-testid="coin-commitment" class="break-all">{commitment}</code></p>
-          </details>
-        {/if}
       </div>
-      <div class="space-y-4">
-        {#if $wallet}<DualWalletInspector />{:else}<div class="card-glass p-6 text-sm text-gray-400">Your active and loss vaults appear here after sign-in and wallet loading.</div>{/if}
-        <div class="rounded-xl border border-border p-5 text-xs text-gray-400 leading-relaxed">Both outcomes update book balances atomically. The server checks your active funds and available payout liquidity before revealing a flip. On-chain settlement and dealer-to-player clearing are future integrations.</div>
+      <div class="card-glass p-6 sm:p-8 space-y-4">
+        <h3 class="text-lg font-bold text-white">How Provably Fair Works</h3>
+        <p class="text-sm text-gray-400 leading-relaxed">A SHA-256 commitment locks in the coin flip before you bet. After each round, the revealed seed lets your browser verify the commitment and outcome independently.</p>
+        {#if result}
+          <p role="status" class="text-xs {proof === 'verified' ? 'text-green-400' : 'text-red-400'}">{proof === 'verified' ? 'Seed commitment and outcome verified in your browser.' : proof === 'failed' ? 'Verification failed. Inspect the round proof before playing again.' : 'Verification unavailable in this browser.'}</p>
+        {/if}
+        <details class="text-xs text-gray-400 space-y-3">
+          <summary class="cursor-pointer text-gold">Verify fairness</summary>
+          <p>Hash the revealed seed as UTF-8 with SHA-256 to match the played commitment. Hash seed + ":outcome": an even first byte means heads; odd means tails.</p>
+          {#if result}
+            <p>Round ID: <code class="break-all">{result.round_id}</code></p>
+            <p>Revealed seed: <code class="break-all">{result.server_seed}</code></p>
+            <p>Played commitment: <code class="break-all">{result.server_seed_hash}</code></p>
+          {:else}<p>Your round proof appears here after a flip.</p>{/if}
+          {#if commitment}<p>Next commitment: <code data-testid="coin-commitment" class="break-all">{commitment}</code></p>{/if}
+        </details>
       </div>
     </div>
   </div>

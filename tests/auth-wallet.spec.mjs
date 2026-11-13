@@ -136,6 +136,9 @@ test('nickname login, security center, sandbox credit, copy, restore and logout'
   await expect(page.getByText('Security & limits center')).toBeVisible();
   await page.getByRole('button', { name: 'Close window' }).click();
   await page.locator('header').getByRole('button', { name: '$25.00 USDT', exact: true }).click();
+  const deposit = page.getByRole('dialog');
+  await expect(deposit).not.toContainText(/loss vault|house treasury|on-chain settled|unsettled|wallet #2/i);
+  await expect(deposit).not.toContainText(lossWalletAddress);
   await page.getByRole('button', { name: 'Card', exact: true }).click();
   await page.getByRole('button', { name: 'Deposit $50', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm Payment', exact: true }).click();
@@ -283,22 +286,29 @@ test('coin flip isolates losses, recovers own vault first, then uses house liqui
     await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
     await expect(game.getByText('Seed commitment and outcome verified in your browser.')).toBeVisible();
     if (round === 0) {
-      await expect(game.getByText('-$10.00 moved from Wallet #1 (Active) → Wallet #2 (Your Isolated Loss Vault)', { exact: true })).toBeVisible();
+      await expect(game.getByRole('heading', { name: 'Outcome: Tails — -$10.00 USDT', exact: true })).toBeVisible();
       expect(state.lossPool).toBe(10);
       expect(state.house).toBe(100000);
     } else if (round === 1) {
-      await expect(game.getByText(/\$10.00 recovered from your Wallet #2 Loss Vault \+ \$0.00 from House Treasury/)).toBeVisible();
+      await expect(game.getByRole('heading', { name: 'You won +$10.00 USDT!', exact: true })).toBeVisible();
       expect(state.lossPool).toBe(0);
       expect(state.house).toBe(100000);
     } else {
-      await expect(game.getByText(/\$0.00 recovered from your Wallet #2 Loss Vault \+ \$10.00 from House Treasury/)).toBeVisible();
+      await expect(game.getByRole('heading', { name: 'You won +$10.00 USDT!', exact: true })).toBeVisible();
       expect(state.house).toBe(99990);
     }
+    await expect(game.getByText('Updated balance: $' + state.balance.toFixed(2) + ' USDT', { exact: true })).toBeVisible();
     expect(state.balance + state.lossPool + state.house).toBe(100025);
     await expect(page.locator('header').getByRole('button', { name: '$' + state.balance.toFixed(2) + ' USDT', exact: true })).toBeVisible();
   }
-  await expect(game.getByRole('region', { name: 'Dual-wallet vault status' })).toContainText(lossWalletAddress);
-  await expect(game.getByRole('region', { name: 'Dual-wallet vault status' })).toContainText('$10.00 USDT');
+  await expect(game.getByText('Updated balance: $35.00 USDT', { exact: true })).toBeVisible();
+  await expect(game).not.toContainText(/loss vault|house treasury|house:|on-chain settled|unsettled|wallet #2/i);
+  await expect(game).not.toContainText(lossWalletAddress);
+  await game.getByText('Verify fairness', { exact: true }).click();
+  await expect(game.getByText('Round ID:', { exact: false })).toBeVisible();
+  await expect(game.getByText('Revealed seed:', { exact: false })).toBeVisible();
+  await expect(game.getByText('Played commitment:', { exact: false })).toBeVisible();
+  await expect(game.getByTestId('coin-commitment')).toBeVisible();
 });
 
 test('partial loss vault pays first and duplicate submissions do not place a second bet', async ({ page }) => {
@@ -308,10 +318,11 @@ test('partial loss vault pays first and duplicate submissions do not place a sec
   const game = page.locator('#coin-flip');
   await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
   await game.locator('form').evaluate(form => { form.requestSubmit(); form.requestSubmit(); });
-  await expect(game.getByText(/\$3.00 recovered from your Wallet #2 Loss Vault \+ \$7.00 from House Treasury/)).toBeVisible();
+  await expect(game.getByRole('heading', { name: 'You won +$10.00 USDT!', exact: true })).toBeVisible();
   await expect(game.getByRole('button', { name: 'Flip Coin', exact: true })).toBeEnabled();
   expect(state.rounds).toHaveLength(1);
   expect(state.house).toBe(99993);
+  expect(state.lossPool).toBe(0);
   await expect(page.locator('header').getByRole('button', { name: '$35.00 USDT', exact: true })).toBeVisible();
 });
 
