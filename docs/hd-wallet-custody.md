@@ -22,9 +22,23 @@ node -e "import('viem/accounts').then(({generateMnemonic,english})=>console.log(
 
 Store it securely with a recoverable offline backup. Never paste it into chat,
 commit it, put it in browser code, or store it in a Supabase table. The service-role
-key and mnemonic are not required for the static build. No deterministic fallback
-master is enabled, including production; missing configuration returns an
-`unavailable` JSON status and the browser retains its existing DB wallet row.
+key and mnemonic are not required for the static build. Provisioning strips surrounding quotes/whitespace from the Supabase URL/key,
+falls back from sanitized SUPABASE_URL to PUBLIC_SUPABASE_URL, and collapses
+mnemonic newlines/extra spaces. A valid English BIP-39 phrase is preserved.
+Otherwise the normalized master string, or the service-role key if absent, is
+hashed with SHA-256; its first 16 bytes become BIP-39 entropy. The pure resolver's
+last fallback is `dealerdao-default-hd-seed`, but the endpoint still requires a
+Supabase URL and service-role key before it can provision anything.
+
+This conversion does not add entropy to a weak passphrase. The public default
+must never be used for funded custody. Prefer a dedicated strong master; when
+using the service key as a fallback, preserve it as recovery material. Changing
+the effective seed (including rotating a fallback service key) changes addresses.
+Established HD wallets/house still reject re-keying and return that reason.
+Missing Supabase credentials cannot be bypassed: failures return unavailable
+with an explicit `reason`. Provider/RPC messages are preserved except full known
+credentials, master/derived mnemonics, and bearer tokens are redacted. No signing
+material is logged. The browser retains its existing DB row on provisioning failure.
 Do not fund an address until `is_hd_derived` is true and custody configuration has
 been verified. The widely known test mnemonic in unit tests is unsafe for funds.
 
