@@ -58,6 +58,18 @@ service-only upgrade RPCs. Responses contain public wallet data only, are never
 cached, and do not reflect or log secret-bearing provider errors. Only the Node
 function imports `src/lib/server/hdWallet.ts`; no frontend module imports it.
 Netlify's esbuild bundler compiles the TypeScript dependency for its Node runtime.
+`netlify.toml` selects Node 22. All serverless Supabase clients use the shared
+`netlify/functions/lib/supabase-server.mjs` factory. It preserves a native WebSocket
+implementation or installs an HTTP-only compatibility class before createClient,
+and explicitly supplies that transport to Realtime's constructor. Auth and
+PostgREST use fetch; attempting a Realtime connection through the fallback fails
+explicitly. Browser clients and their Realtime subscriptions are unaffected.
+
+If the Netlify site has an `AWS_LAMBDA_JS_RUNTIME` override, remove it to inherit
+the build version or set it to `nodejs22.x` in Netlify's environment UI/API, then
+redeploy. This reserved runtime override cannot be set through netlify.toml; there
+is no supported `[functions].node_version` setting. The compatibility fallback
+also covers older running function instances until the runtime change deploys.
 
 Paths (all use secp256k1, Keccak-256, and EIP-55 addresses):
 

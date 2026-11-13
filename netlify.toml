@@ -8,9 +8,11 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+  # Functions use the Node 22 build version unless a site-level override exists.
+  # If set in Netlify UI/API, AWS_LAMBDA_JS_RUNTIME must be nodejs22.x.
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 # Захист і кешування — безпечні, консервативні заголовки.
 [[headers]]

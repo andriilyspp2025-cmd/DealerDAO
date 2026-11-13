@@ -1,9 +1,9 @@
-import { createClient } from '@supabase/supabase-js';
+import { createServerSupabaseClient } from './lib/supabase-server.mjs';
 import { cleanEnvValue, resolveWalletMnemonic } from '../../src/lib/server/walletConfig.ts';
 import { deriveWalletAddresses } from '../../src/lib/server/hdWallet.ts';
 
 // Dependency injection keeps authentication and secret handling testable offline.
-export function createProvisionWalletHandler({ env = process.env, clientFactory = createClient } = {}) {
+export function createProvisionWalletHandler({ env = process.env, clientFactory = createServerSupabaseClient } = {}) {
   return async (event) => {
     const key = cleanEnvValue(env.SUPABASE_SERVICE_ROLE_KEY).replace(/\s/g, '');
     const master = cleanEnvValue(env.WALLET_MASTER_MNEMONIC).replace(/\s+/g, ' ');
