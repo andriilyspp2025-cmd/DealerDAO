@@ -440,3 +440,8 @@
     </div>
   </div>
 {/if}
+
+
+<style>
+  .panel-dark { background-color: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 8px; }
+</style>

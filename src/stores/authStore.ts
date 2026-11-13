@@ -19,7 +19,6 @@ export interface PlayerSession {
 
 const STORAGE_KEY = 'dealerdao_player_session';
 
-// Session store - a proper Svelte writable store
 const sessionInitial: PlayerSession | null = typeof window !== 'undefined'
   ? (() => {
       try {
@@ -31,6 +30,9 @@ const sessionInitial: PlayerSession | null = typeof window !== 'undefined'
   : null;
 
 const sessionStore = writable<PlayerSession | null>(sessionInitial);
+const walletStore = writable<Wallet | null>(null);
+const transactionsStore = writable<Transaction[]>([]);
+const balanceStore = writable<number>(0);
 
 function persist(session: PlayerSession | null) {
   if (typeof window !== 'undefined') {
@@ -43,34 +45,21 @@ function persist(session: PlayerSession | null) {
   sessionStore.set(session);
 }
 
-// Wallet data stores - all proper Svelte writable stores
-const walletStore = writable<Wallet | null>(null);
-const transactionsStore = writable<Transaction[]>([]);
-const balanceStore = writable<number>(0);
-
-// Update balance when wallet changes
-let walletUnsubscribe: () => void;
-if (typeof window !== 'undefined') {
-  walletUnsubscribe = walletStore.subscribe((wallet) => {
-    balanceStore.set(wallet?.balance_usdt || 0);
-  });
-} else {
-  walletUnsubscribe = () => {};
-}
-
-// Export individual stores as named exports
+// Export individual stores
 export const session = sessionStore;
 export const wallet = walletStore;
 export const transactions = transactionsStore;
 export const balance = balanceStore;
 
-// Export authStore object with methods (not a store itself)
+// Export authStore object with methods
 export const authStore = {
+  subscribe: sessionStore.subscribe,
   setSession: (session: PlayerSession | null) => {
     persist(session);
   },
   setWalletData: (wallet: Wallet | null) => {
     walletStore.set(wallet);
+    balanceStore.set(wallet?.balance_usdt || 0);
   },
   setTransactions: (transactions: Transaction[]) => {
     transactionsStore.set(transactions);
@@ -79,6 +68,7 @@ export const authStore = {
     persist(null);
     walletStore.set(null);
     transactionsStore.set([]);
+    balanceStore.set(0);
   },
   addEmail: (email: string) => {
     sessionStore.update((current) => {
@@ -106,5 +96,4 @@ export const authStore = {
   }
 };
 
-// Re-export type
 export type { PlayerSession };
