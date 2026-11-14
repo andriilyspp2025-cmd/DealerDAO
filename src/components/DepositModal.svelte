@@ -7,6 +7,8 @@
   import { get } from 'svelte/store';
   import { getSupabase } from '../lib/supabase';
   import ModalCloseButton from './common/ModalCloseButton.svelte';
+  import WithdrawalPanel from './WithdrawalPanel.svelte';
+  let walletMode = $state<'deposit'|'withdraw'>('deposit');
   import QRCode from 'qrcode';
   import IconShield from './icons/IconShield.svelte';
 
@@ -106,6 +108,7 @@
   function getStatusBadge(status: string) {
     switch (status) {
       case 'completed': return { text: 'Completed', class: 'bg-green-500/20 text-green-400' };
+      case 'processing': return { text: 'Processing', class: 'bg-yellow-500/20 text-yellow-400' };
       case 'pending': return { text: 'Pending', class: 'bg-yellow-500/20 text-yellow-400' };
       case 'failed': return { text: 'Failed', class: 'bg-red-500/20 text-red-400' };
       default: return { text: status, class: 'bg-gray-500/20 text-gray-400' };
@@ -238,8 +241,8 @@
     <ModalCloseButton onClose={closeModal} />
     <div class="modal-scroll space-y-4">
       <div class="text-center">
-        <h2 class="text-xl font-bold text-white mb-1">Make a Deposit</h2>
-        <p class="text-sm text-gray-400">Instant top-up with no hidden fees</p>
+        <h2 class="text-xl font-bold text-white mb-1">{walletMode==='withdraw'?'Withdraw funds':'Make a Deposit'}</h2>
+        <p class="text-sm text-gray-400">{walletMode==='withdraw'?'Send USDT securely on Polygon':'Instant top-up with no hidden fees'}</p>
         {#if currentWallet}
           <div class="mt-3 p-3 bg-surface-elevated rounded-lg border border-border">
             <div class="flex items-center justify-between">
@@ -249,6 +252,11 @@
           </div>
         {/if}
       </div>
+      <div class="flex gap-2" aria-label="Wallet mode">
+        <button type="button" class="btn-secondary flex-1" aria-pressed={walletMode==='deposit'} onclick={()=>walletMode='deposit'}>Deposit</button>
+        <button type="button" class="btn-secondary flex-1" aria-pressed={walletMode==='withdraw'} onclick={()=>walletMode='withdraw'}>Withdraw</button>
+      </div>
+      {#if walletMode==='withdraw'}<WithdrawalPanel />{:else}
       <div class="flex gap-1">
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'fiat' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('fiat')}>Fiat / Card</button>
         <button type="button" class="flex-1 py-2 px-4 rounded-lg text-sm font-semibold transition-all {activeTab === 'crypto' ? 'bg-gold text-black' : 'bg-surface-elevated text-gray-400 hover:bg-white/5'}" onclick={() => setView('crypto')}>Crypto (USDT)</button>
@@ -350,6 +358,7 @@
               <p class="text-sm text-green-400">{successMessage}</p>
             </div>
           {/if}
+      {/if}
       {#if currentTransactions.length > 0}
         <div class="space-y-2">
           <h3 class="text-sm font-semibold text-gray-300">Recent Transactions</h3>
@@ -357,7 +366,7 @@
             {#each currentTransactions.slice(0, 5) as tx (tx.id)}
               <div class="panel-dark p-3 flex items-center justify-between">
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-medium text-white truncate">{tx.game_round_id ? (tx.type === 'deposit' ? 'Coin Flip Win' : 'Coin Flip Loss') : tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
+                  <div class="text-xs font-medium text-white truncate">{tx.game_round_id ? (tx.type === 'deposit' ? 'Coin Flip Win' : 'Coin Flip Loss') : tx.type === 'withdrawal' ? 'Crypto Withdrawal' : tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
                   <div class="text-xs text-gray-400">{formatDate(tx.created_at)}</div>
                 </div>
                 <div class="text-right">
