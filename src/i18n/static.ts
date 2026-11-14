@@ -26,6 +26,12 @@ const EN_UK: TextMap = {
   'Platform': 'Платформа',
   'Home': 'Головна',
   'Live rooms': 'Лайв-кімнати',
+  'Tournaments': 'Турніри',
+  'Live Tables': 'Лайв-столи',
+  'Live events': 'Лайв-події',
+  'Position Payout Structure': 'Розподіл призових за місцями',
+  'Register / Buy-In': 'Реєстрація / Бай-ін',
+  'Play Tournament Hand': 'Зіграти турнірну роздачу',
   'For dealers': 'Дилерам',
   'Dealer application': 'Заявка дилера',
   'Company': 'Компанія',
@@ -80,7 +86,6 @@ const EN_UK: TextMap = {
   'From calculator to live room': 'Від калькулятора до лайв-кімнати',
   'Two paths: a dealer launches their own room, a player bets inside verified streams.':
     'Два шляхи: дилер запускає власну кімнату, гравець робить ставки у верифікованих стрімах.',
-  'For players': 'Для гравців',
   'Calculate your bankroll': 'Розрахуйте банкрол',
   'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.':
     'Калькулятор порахує рекомендований депозит, буфер ризику та точку беззбитковості вашої кімнати.',

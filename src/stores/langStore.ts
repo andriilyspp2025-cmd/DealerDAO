@@ -8,6 +8,7 @@ export const translations = {
   en: {
     pageTitle: "DealerDAO — Decentralized Live Streaming Gaming",
     navLiveRooms: "Live rooms",
+    navTournaments: "Tournaments",
     navHowItWorks: "How it works",
     navSecurity: "Security",
     navAbout: "About us",
@@ -136,6 +137,7 @@ export const translations = {
   uk: {
     pageTitle: "DealerDAO — децентралізований live-геймінг",
     navLiveRooms: "Лайв-кімнати",
+    navTournaments: "Турніри",
     navHowItWorks: "Як це працює",
     navSecurity: "Безпека",
     navAbout: "Про нас",

@@ -1,0 +1,6 @@
+DO $$ BEGIN
+ ASSERT public.live_game_result('blackjack','main','server-vector','client',2) = '{"payout_multiplier":1,"outcome_summary":"Player 18 / Dealer 18","cv_telemetry":{"player_cards":["QD","6C","2D"],"dealer_cards":["9S","9C"],"player_total":18,"dealer_total":18,"source":"simulated","confidence":99.4}}'::JSONB, 'blackjack browser/server agreement';
+ ASSERT public.live_game_result('roulette','red','server-vector','client',2) = '{"payout_multiplier":0,"outcome_summary":"Pocket 4 black","cv_telemetry":{"wheel_sector":4,"pocket_color":"black","source":"simulated","confidence":99.4}}'::JSONB, 'roulette browser/server agreement';
+ ASSERT public.live_game_result('baccarat','banker','server-vector','client',2) = '{"payout_multiplier":1.95,"outcome_summary":"Player 6 / Banker 8","cv_telemetry":{"player_cards":["QD","6C"],"banker_cards":["9S","9C"],"player_total":6,"banker_total":8,"source":"simulated","confidence":99.4}}'::JSONB, 'baccarat browser/server agreement';
+ ASSERT public.live_game_result('holdem','player','server-vector','client',2) = '{"payout_multiplier":0,"outcome_summary":"Dealer wins showdown","cv_telemetry":{"player_cards":["QD","6C"],"dealer_cards":["9S","9C"],"board_cards":["2D","TH","3S","4S","6H"],"player_rank":1105935,"dealer_rank":1250160,"source":"simulated","confidence":99.4}}'::JSONB, 'holdem browser/server agreement';
+END $$;

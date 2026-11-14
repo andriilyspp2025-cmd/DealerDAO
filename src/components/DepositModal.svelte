@@ -366,7 +366,7 @@
             {#each currentTransactions.slice(0, 5) as tx (tx.id)}
               <div class="panel-dark p-3 flex items-center justify-between">
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-medium text-white truncate">{tx.game_round_id ? (tx.type === 'deposit' ? 'Coin Flip Win' : 'Coin Flip Loss') : tx.type === 'withdrawal' ? 'Crypto Withdrawal' : tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
+                  <div class="text-xs font-medium text-white truncate">{tx.game_round_id ? (Number(tx.crypto_amount) === 0 ? 'Game Push' : tx.type === 'deposit' ? 'Game Win' : 'Game Loss') : tx.type === 'withdrawal' ? 'Crypto Withdrawal' : tx.payment_method === 'crypto' ? 'Crypto Deposit' : tx.payment_method === 'google_pay' ? 'Google Pay' : 'Card'}</div>
                   <div class="text-xs text-gray-400">{formatDate(tx.created_at)}</div>
                 </div>
                 <div class="text-right">

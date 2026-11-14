@@ -84,3 +84,8 @@ sql < "$repo_dir/tests/sql/deposits.sql"
 sql < "$repo_dir/supabase/migrations/0008_real_polygon_withdrawals.sql"
 sql < "$repo_dir/supabase/migrations/0008_real_polygon_withdrawals.sql"
 sql < "$repo_dir/tests/sql/withdrawals.sql"
+
+sql < "$repo_dir/supabase/migrations/0009_live_rooms_and_tournaments.sql"
+sql < "$repo_dir/supabase/migrations/0009_live_rooms_and_tournaments.sql"
+sql < "$repo_dir/tests/sql/live_room_settlement.sql"
+sql < "$repo_dir/tests/sql/live_math_vectors.sql"

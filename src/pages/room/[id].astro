@@ -1,4 +1,5 @@
 ---
+import LiveRoomTable from '../../components/LiveRoomTable.svelte';
 import Layout from '../../layouts/Layout.astro';
 import PillarCard from '../../components/ui/PillarCard.astro';
 import TestimonialsSection from '../../components/ui/TestimonialsSection.astro';
@@ -123,6 +124,7 @@ function formatUsdt(value: number): string {
 
   <!-- LIVE TABLE: stream + last verified hand -->
   <section id="live-table" class="py-20 bg-surface/20">
+    <div class="max-w-5xl mx-auto px-4 mb-12"><LiveRoomTable roomId={room.id} client:load /></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
         <span class="badge-gold mb-3">{t.liveTable.badge}</span>
