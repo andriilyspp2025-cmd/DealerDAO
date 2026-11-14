@@ -6,6 +6,7 @@ import type { User } from '@supabase/supabase-js';
 
 let authListenerInitialized = false;
 let authRevision = 0;
+let historyRevision = 0;
 let realtimeUserId: string | null = null;
 let realtimeChannel: ReturnType<ReturnType<typeof getSupabase>['channel']> | null = null;
 const walletLoads = new Map<string, Promise<void>>();
@@ -38,8 +39,14 @@ async function buildSession(user: User): Promise<PlayerSession> {
     const { data } = await getSupabase().from('profiles').select('*').eq('id', user.id).maybeSingle();
     if (data) profile = data as Record<string, unknown>;
   } catch {}
-  const tier = (profile.tier as string) || 'tier_0';
-  const kyc = (profile.kyc as string) || 'none';
+  let verifiedKyc = false;
+  try {
+    const {data} = await getSupabase().from('kyc_status').select('level,provider,status').eq('user_id',user.id).maybeSingle();
+    verifiedKyc = data?.provider === 'sumsub' && data.status === 'approved' && Number(data.level) >= 2;
+  } catch { /* Missing verification never elevates an account. */ }
+  const is2fa = user.factors?.some(factor => factor.status === 'verified') ?? false;
+  const tier = verifiedKyc ? 'tier_2' : is2fa ? 'tier_1' : 'tier_0';
+  const kyc = verifiedKyc ? 'verified_tier_2' : 'none';
   const dailyLimit = tier === 'tier_2' ? 50000 : tier === 'tier_1' ? 2000 : 100;
   return {
     id: user.id,
@@ -53,7 +60,7 @@ async function buildSession(user: User): Promise<PlayerSession> {
     tierLabel: tierLabelFor(tier),
     dailyLimit,
     dailyUsed: 0,
-    is2fa: false,
+    is2fa,
     kyc: (kyc as PlayerSession['kyc']) || 'none',
     feeWaiverEligible: Boolean(user.email)
   };
@@ -71,14 +78,15 @@ export async function refreshWalletData(userId = get(session)?.id, fresh = false
     if (fresh) return refreshWalletData(userId);
     return;
   }
-  const request = (async () => {
-    const [wallet, transactions] = await Promise.all([
-      ensureUserWallet(userId), getUserTransactions(userId)
-    ]);
-    if (revision !== authRevision || get(session)?.id !== userId) return;
-    authStore.setWalletData(wallet);
-    authStore.setTransactions(transactions);
-  })();
+  const current = () => revision === authRevision && get(session)?.id === userId;
+  const historyRequest = ++historyRevision;
+  // History has independent retries; it must never block the next balance refresh.
+  void getUserTransactions(userId).then(value => {
+    if (current() && historyRequest === historyRevision) authStore.setTransactions(value);
+  }).catch(() => {});
+  const request = ensureUserWallet(userId).then(value => {
+    if (current()) authStore.setWalletData(value);
+  });
   walletLoads.set(key, request);
   try { await request; } finally { walletLoads.delete(key); }
 }
@@ -144,11 +152,16 @@ export async function signIn(identifier: string, password: string): Promise<Auth
   try {
     let email = identifier.trim();
     if (!email.includes('@')) {
-      try {
-        const { data, error: rpcError } = await getSupabase().rpc('resolve_nickname', { p_nickname: email });
-        if (rpcError || !data) return { ok: false, code: 'invalid_credentials', error: 'INVALID' };
-        email = data as string;
-      } catch { return { ok: false, code: 'invalid_credentials', error: 'INVALID' }; }
+      const result = await fetch('/.netlify/functions/sign-in-with-nickname', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({nickname:email,password}), signal:AbortSignal.timeout(15000),
+      });
+      if (!result.ok) return {ok:false, code:'invalid_credentials', error:result.status===401?'INVALID':'Authentication is temporarily unavailable.'};
+      const payload = await result.json();
+      const {data,error} = await getSupabase().auth.setSession({access_token:payload.session.access_token,refresh_token:payload.session.refresh_token});
+      if (error || !data.user) return {ok:false,code:'invalid_credentials',error:'INVALID'};
+      await signInInternal(data.user);
+      return {ok:true};
     }
     const { data, error } = await getSupabase().auth.signInWithPassword({ email, password });
     if (error) return { ok: false, error: error.message, code: error.code };

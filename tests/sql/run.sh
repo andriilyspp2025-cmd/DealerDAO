@@ -11,7 +11,26 @@ for attempt in {1..90}; do
 done
 sql() { docker exec -e PGPASSWORD=local-test-only -i "$container" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 "$@"; }
 sql < "$repo_dir/tests/sql/bootstrap.sql"
+sql < "$repo_dir/supabase/migrations/0001_init.sql"
+sql < "$repo_dir/supabase/migrations/0002_auth_profiles.sql"
+# Exercise an actual legacy deposit before upgrading the ledger.
+sql <<'SQL'
+INSERT INTO auth.users(id) VALUES ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+UPDATE public.profiles SET balance_usdt=17 WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+INSERT INTO public.transactions(user_id,kind,amount_usdt,method,status)
+VALUES('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','deposit',17,'card','completed');
+SQL
 sql < "$repo_dir/supabase/migrations/0003_wallets_and_transactions.sql"
+sql <<'SQL'
+DO $$ BEGIN
+ ASSERT (SELECT balance_usdt=17 FROM public.wallets WHERE user_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),'legacy funds preserved';
+ ASSERT (SELECT crypto_amount=17 AND payment_method='card' AND status='completed' FROM public.transactions WHERE user_id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),'legacy history preserved';
+END $$;
+-- Keep the existing deterministic backfill fixture isolated.
+DELETE FROM public.transactions;
+DELETE FROM public.legacy_transactions_0001;
+DELETE FROM auth.users WHERE id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+SQL
 # A real pre-upgrade row exercises backfill and preserves existing active funds.
 sql <<'SQL'
 INSERT INTO auth.users(id) VALUES ('11111111-1111-4111-8111-111111111111');
@@ -87,5 +106,39 @@ sql < "$repo_dir/tests/sql/withdrawals.sql"
 
 sql < "$repo_dir/supabase/migrations/0009_live_rooms_and_tournaments.sql"
 sql < "$repo_dir/supabase/migrations/0009_live_rooms_and_tournaments.sql"
+sql < "$repo_dir/supabase/migrations/0010_codebase_audit_hardening.sql"
+sql < "$repo_dir/supabase/migrations/0010_codebase_audit_hardening.sql"
 sql < "$repo_dir/tests/sql/live_room_settlement.sql"
 sql < "$repo_dir/tests/sql/live_math_vectors.sql"
+
+sql < "$repo_dir/tests/sql/withdrawals.sql"
+sql < "$repo_dir/tests/sql/audit_hardening.sql"
+
+# Simultaneous withdrawals must reserve from the same locked wallet only once.
+sql <<'SQL'
+UPDATE public.wallets SET balance_usdt=100 WHERE user_id='11111111-1111-4111-8111-111111111111';
+SQL
+reserve() {
+ sql <<'SQL'
+BEGIN;
+SET LOCAL statement_timeout='5s';
+SELECT public.prepare_withdrawal_transaction('11111111-1111-4111-8111-111111111111','0x8888888888888888888888888888888888888888',60,gen_random_uuid());
+SELECT pg_sleep(0.2);
+COMMIT;
+SQL
+}
+reserve > /tmp/"$container"-first.log 2>&1 & first=$!
+reserve > /tmp/"$container"-second.log 2>&1 & second=$!
+first_status=0; second_status=0
+wait "$first" || first_status=$?
+wait "$second" || second_status=$?
+if [[ "$first_status" == "$second_status" ]]; then
+ cat /tmp/"$container"-first.log /tmp/"$container"-second.log
+ exit 1
+fi
+sql <<'SQL'
+DO $$ BEGIN
+ ASSERT (SELECT balance_usdt=40 AND unsettled_delta_usdt=balance_usdt-onchain_settled_usdt FROM public.wallets WHERE user_id='11111111-1111-4111-8111-111111111111'),'concurrent withdrawals cannot overspend';
+END $$;
+SQL
+rm /tmp/"$container"-first.log /tmp/"$container"-second.log

@@ -14,7 +14,7 @@ create table public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-comment on table public.profiles is 'Профіль гравця, прив\'язаний до Supabase Auth users.';
+comment on table public.profiles is 'Профіль гравця, прив''язаний до Supabase Auth users.';
 
 -- =========================================================================
 -- dealers — розширення профілю для дилерів.
@@ -48,7 +48,7 @@ create table public.rooms (
   is_live boolean not null default false,
   created_at timestamptz not null default now()
 );
-comment on table public.rooms is 'Ігрові кімнати: банкрол, ліміти, здоров\'я банку.';
+comment on table public.rooms is 'Ігрові кімнати: банкрол, ліміти, здоров''я банку.';
 
 -- =========================================================================
 -- transactions — депозити/виведення (пишуться лише сервером).

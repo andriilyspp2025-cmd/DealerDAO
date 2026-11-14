@@ -20,6 +20,8 @@
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+    # Protect our pages from framing; this does not block child Onramper/YouTube embeds.
+    # If adding CSP, frame-src must allow https://buy.onramper.com https://www.youtube.com.
     X-Frame-Options = "DENY"
     Permissions-Policy = 'geolocation=(), microphone=(), camera=(self "https://buy.onramper.com"), payment=(self "https://buy.onramper.com")'
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playerText, playerErrorMessage } from "../i18n/player";
   import { onMount, untrack } from "svelte";
   import { get } from "svelte/store";
   import { session, balance } from "../stores/authStore";
@@ -83,7 +84,7 @@
         .limit(10);
       if (readError || get(session)?.id !== id || revision !== historyRevision)
         return;
-      history = await Promise.all(
+      const rounds = await Promise.all(
         (data || []).map(async (round) => ({
           ...round,
           verified: await verifyLiveRound(
@@ -94,6 +95,8 @@
           ),
         })),
       );
+      if (get(session)?.id === id && revision === historyRevision)
+        history = rounds;
     } catch {
       /* A failed history read must not place another wager. */
     }
@@ -120,6 +123,7 @@
         p_room_slug: roomId,
       });
       commitment = observed.server_seed_hash;
+      if (get(session)?.id !== id) return;
       const result = await liveRpc("play_live_room_round", {
         p_room_slug: roomId,
         p_bet_choice: selectedChoice,
@@ -132,15 +136,15 @@
         result.nonce === observed.nonce &&
         result.client_seed === client &&
         (await verifyLiveRound(game, selectedChoice, result, commitment));
+      if (get(session)?.id !== id) return;
       history = [result, ...history].slice(0, 10);
       await refreshWalletData(id, true);
       await load();
     } catch (err) {
+      if (get(session)?.id !== id) return;
       await storedHistory(id);
-      error =
-        err instanceof Error
-          ? err.message
-          : "Unable to confirm round. Check history before retrying.";
+      if (get(session)?.id !== id) return;
+      error = playerErrorMessage(err);
     } finally {
       busy = false;
     }
@@ -148,53 +152,65 @@
 </script>
 
 <section
-  aria-label="Live table terminal"
+  data-i18n-ignore
+  aria-label={$playerText("Live table terminal")}
   class="card-glass border-border-gold p-5 sm:p-8 space-y-5"
 >
   <div class="flex flex-wrap justify-between gap-3">
-    <h2 class="text-2xl font-bold text-white">Live table terminal</h2>
-    <span class="badge-gold">{game}</span>
+    <h2 class="text-2xl font-bold text-white">
+      {$playerText("Live table terminal")}
+    </h2>
+    <span class="badge-gold">{$playerText(game)}</span>
   </div>
   <div
     class="rounded-xl border border-border bg-black/40 p-5 space-y-3"
-    aria-label="CV Vision HUD"
+    aria-label={$playerText("CV Vision HUD")}
   >
     <p class="text-xs text-gold">
-      CV Confidence: 99.4% · Simulated recognition telemetry
+      {$playerText("CV Confidence: 99.4% · Simulated recognition telemetry")}
     </p>
     <p class="text-sm text-white">
-      {history[0]?.outcome_summary || "Waiting for the next deal"}
+      {$playerText(history[0]?.outcome_summary || "Waiting for the next deal")}
     </p>
     <p class="text-xs text-gray-400">
-      Dealer bankroll: {room
-        ? "$" + Number(room.dealer_bankroll_usdt).toFixed(2) + " USDT"
-        : "Awaiting table setup"}
+      {$playerText("Dealer bankroll:")}
+      {$playerText(
+        room
+          ? "$" + Number(room.dealer_bankroll_usdt).toFixed(2) + " USDT"
+          : "Awaiting table setup",
+      )}
     </p>
     {#if history[0]}<div class="space-y-3 text-xs text-gray-300">
         {#each [["Player", history[0].cv_telemetry.player_cards], ["Dealer / Banker", history[0].cv_telemetry.dealer_cards || history[0].cv_telemetry.banker_cards], ["Board", history[0].cv_telemetry.board_cards]] as [label, cards]}
           {#if cards?.length}<div class="flex flex-wrap items-center gap-2">
-              <span>{label}</span>{#each cards as card}<span
+              <span>{$playerText(label)}</span>{#each cards as card}<span
                   class="rounded-md bg-gray-100 text-black border border-gold px-3 py-2 font-bold"
-                  >{card}</span
+                  >{$playerText(card)}</span
                 >{/each}
             </div>{/if}
         {/each}
         {#if history[0].cv_telemetry.wheel_sector !== undefined}<p
             class="text-xl font-bold text-gold"
           >
-            Pocket {history[0].cv_telemetry.wheel_sector} · {history[0]
-              .cv_telemetry.pocket_color}
+            {$playerText("Pocket")}
+            {$playerText(history[0].cv_telemetry.wheel_sector)} · {$playerText(
+              history[0].cv_telemetry.pocket_color,
+            )}
           </p>{/if}
       </div>
       <p class="text-xs text-gold">
-        {history[0].verified
-          ? "SHA-256 proof verified"
-          : "Proof verification failed — inspect round"}
+        {$playerText(
+          history[0].verified
+            ? "SHA-256 proof verified"
+            : "Proof verification failed — inspect round",
+        )}
       </p>{/if}
   </div>
   <p class="text-sm text-gray-300">
-    Your balance: ${$balance.toFixed(2)} USDT · Limits: ${room?.min_bet_usdt ??
-      1}–${room?.max_bet_usdt ?? 500}
+    {$playerText("Your balance: $")}{$playerText($balance.toFixed(2))}
+    {$playerText("USDT · Limits: $")}{$playerText(
+      room?.min_bet_usdt ?? 1,
+    )}–${$playerText(room?.max_bet_usdt ?? 500)}
   </p>
   <fieldset disabled={busy} class="space-y-4">
     <div class="flex flex-wrap gap-2">
@@ -205,10 +221,11 @@
             (wager = Math.min(
               Number(room?.max_bet_usdt ?? 500),
               Math.max(Number(room?.min_bet_usdt ?? 1), chip),
-            ))}>${chip}</button
+            ))}>${$playerText(chip)}</button
         >{/each}
     </div>
-    <label for={"wager-" + roomId} class="form-label">Custom wager (USDT)</label
+    <label for={"wager-" + roomId} class="form-label"
+      >{$playerText("Custom wager (USDT)")}</label
     ><input
       id={"wager-" + roomId}
       class="input-base"
@@ -228,10 +245,12 @@
           type="button"
           class="btn-secondary text-xs"
           aria-pressed={choice === bet.value}
-          onclick={() => (choice = bet.value)}>{bet.label}</button
+          onclick={() => (choice = bet.value)}>{$playerText(bet.label)}</button
         >{/each}
     </div>
-    <label for={"seed-" + roomId} class="form-label">Client seed</label><input
+    <label for={"seed-" + roomId} class="form-label"
+      >{$playerText("Client seed")}</label
+    ><input
       id={"seed-" + roomId}
       maxlength="128"
       class="input-base"
@@ -243,29 +262,43 @@
     class="btn-gold w-full"
     onclick={deal}
     disabled={busy || !valid || history[0]?.verified === false}
-    >{busy ? "Dealing…" : "Place Bet & Deal"}</button
+    >{$playerText(busy ? "Dealing…" : "Place Bet & Deal")}</button
   >
-  {#if error}<p role="alert" class="alert-error">{error}</p>{/if}
+  {#if error}<p role="alert" class="alert-error">{$playerText(error)}</p>{/if}
   <div class="space-y-3">
-    <h3 class="font-bold text-white">Round History Feed</h3>
+    <h3 class="font-bold text-white">{$playerText("Round History Feed")}</h3>
     {#if !history.length}<p class="text-xs text-gray-400">
-        Your completed rounds will appear here.
+        {$playerText("Your completed rounds will appear here.")}
       </p>{/if}
     {#each history as round}<article
         class="rounded-lg border border-border p-4 space-y-2"
       >
         <p class="text-white text-sm">
-          {round.outcome_summary} · {round.payout_multiplier}× · Payout ${Number(
-            round.payout_usdt,
-          ).toFixed(2)}
+          {$playerText(round.outcome_summary)} · {$playerText(
+            round.payout_multiplier,
+          )}{$playerText("× · Payout $")}{$playerText(
+            Number(round.payout_usdt).toFixed(2),
+          )}
         </p>
         <details class="text-xs text-gray-400">
-          <summary class="text-gold cursor-pointer">SHA-256 round proof</summary
+          <summary class="text-gold cursor-pointer"
+            >{$playerText("SHA-256 round proof")}</summary
           >
-          <p class="break-all">Round: {round.round_id}</p>
-          <p class="break-all">Server seed: {round.server_seed}</p>
-          <p class="break-all">Commitment: {round.server_seed_hash}</p>
-          <p>Client seed: {round.client_seed} · Nonce: {round.nonce}</p>
+          <p class="break-all">{$playerText("Round:")} {round.round_id}</p>
+          <p class="break-all">
+            {$playerText("Server seed:")}
+            {round.server_seed}
+          </p>
+          <p class="break-all">
+            {$playerText("Commitment:")}
+            {round.server_seed_hash}
+          </p>
+          <p>
+            {$playerText("Client seed:")}
+            {round.client_seed}
+            {$playerText("· Nonce:")}
+            {$playerText(round.nonce)}
+          </p>
         </details>
       </article>{/each}
   </div>

@@ -53,6 +53,15 @@ CREATE TYPE public.fiat_currency AS ENUM ('USD', 'EUR', 'GBP', 'CAD', 'AUD');
 CREATE TYPE public.crypto_currency AS ENUM ('USDT', 'USDC', 'ETH', 'MATIC');
 CREATE TYPE public.transaction_status AS ENUM ('pending', 'completed', 'failed');
 
+-- 0001 shipped an earlier transaction shape. Preserve its rows in a private
+-- archive, then migrate IDs, amounts and statuses into the wallet ledger.
+DO $$ BEGIN
+ IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='transactions' AND column_name='kind') THEN
+  ALTER TABLE public.transactions RENAME TO legacy_transactions_0001;
+  REVOKE ALL ON public.legacy_transactions_0001 FROM PUBLIC,anon,authenticated;
+ END IF;
+END $$;
+
 CREATE TABLE IF NOT EXISTS public.transactions (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
@@ -69,6 +78,20 @@ CREATE TABLE IF NOT EXISTS public.transactions (
   status public.transaction_status NOT NULL DEFAULT 'pending',
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+DO $$ BEGIN
+ IF to_regclass('public.legacy_transactions_0001') IS NOT NULL THEN
+  INSERT INTO public.wallets(user_id,wallet_address,balance_usdt)
+  SELECT id,'0x'||substr(encode(digest(id::TEXT||'dealerdao_salt','sha256'),'hex'),1,40),balance_usdt
+  FROM public.profiles ON CONFLICT(user_id) DO NOTHING;
+  INSERT INTO public.transactions(id,user_id,wallet_id,type,provider,payment_method,fiat_amount,crypto_amount,status,created_at)
+  SELECT t.id,t.user_id,w.id,t.kind::public.transaction_type,'direct_crypto',
+   (CASE WHEN t.method='card' THEN 'card' ELSE 'crypto' END)::public.payment_method,
+   t.amount_usdt,t.amount_usdt,t.status::public.transaction_status,t.created_at
+  FROM public.legacy_transactions_0001 t JOIN public.wallets w ON w.user_id=t.user_id
+  ON CONFLICT(id) DO NOTHING;
+ END IF;
+END $$;
 
 -- Enable RLS
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;

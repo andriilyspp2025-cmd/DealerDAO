@@ -69,30 +69,6 @@ export async function getUserTransactions(userId: string, limit = 5): Promise<Tr
   }
 }
 
-export async function createDepositTransaction(opts: { walletId: string; fiatAmount: number; paymentMethod: string; provider: string }): Promise<Transaction | null> {
-  if (!isSupabaseConfigured()) return null;
-  try {
-    const { data, error } = await getSupabase().from('transactions').insert({
-      wallet_id: opts.walletId,
-      user_id: (await getSupabase().from('wallets').select('user_id').eq('id', opts.walletId).maybeSingle()).data?.user_id,
-      type: 'deposit',
-      provider: opts.provider as any,
-      payment_method: opts.paymentMethod as any,
-      fiat_amount: opts.fiatAmount,
-      fiat_currency: 'USD',
-      crypto_amount: opts.fiatAmount,
-      crypto_currency: 'USDT',
-      network: 'polygon',
-      status: 'pending'
-    }).select().maybeSingle();
-    if (error) throw error;
-    return data as Transaction | null;
-  } catch (err) {
-    console.error('[wallet] createDepositTransaction failed:', err);
-    throw err;
-  }
-}
-
 /** The production RPC returns a transaction UUID, not a transaction row. */
 export async function createSandboxDeposit(opts: { userId: string; walletId: string; fiatAmount: number; cryptoAmount: number }): Promise<string> {
   if (!Number.isFinite(opts.fiatAmount) || opts.fiatAmount < 10 || opts.fiatAmount > 10000 ||
@@ -112,7 +88,7 @@ export async function createSandboxDeposit(opts: { userId: string; walletId: str
 
 export function buildOnramperUrl(config: OnRampConfig): string {
   const apiKey = import.meta.env.PUBLIC_ONRAMP_API_KEY || '';
-  if (!apiKey) return buildSandboxOnRampUrl(config);
+  if (!apiKey) throw new Error('Payment gateway is not configured.');
   const params = new URLSearchParams({
     apiKey, mode: 'buy', defaultCrypto: 'usdt_polygon', defaultFiat: 'USD',
     defaultAmount: String(config.amount ?? 50),
@@ -126,11 +102,6 @@ export function buildOnramperUrl(config: OnRampConfig): string {
 export function isSandboxMode(): boolean {
   return !import.meta.env.PUBLIC_ONRAMP_API_KEY || import.meta.env.PUBLIC_ONRAMP_API_KEY === '';
 }
-
-export function buildSandboxOnRampUrl(config: OnRampConfig): string {
-  return `/onramp/sandbox?wallet=${config.walletAddress}&amount=${config.amount || 100}&currency=${config.currency || 'USD'}`;
-}
-
 
 export async function getCoinFlipCommitment(): Promise<string> {
   const userId = get(session)?.id;

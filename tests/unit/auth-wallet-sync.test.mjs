@@ -13,3 +13,11 @@ test('wallet load and later profile refresh retain the active address in the ses
   assert.equal(get(session).wallet, '');
   authStore.logout();
 });
+
+test('late wallet data from a previous account cannot replace the visible balance',()=>{
+ authStore.setSession({id:'user-b',wallet:'',nickname:'Other'});
+ authStore.setWalletData({user_id:'user-b',wallet_address:'active-b',balance_usdt:12});
+ authStore.setWalletData({user_id:'user-a',wallet_address:'active-a',balance_usdt:999});
+ assert.equal(get(session).wallet,'active-b');
+ authStore.logout();
+});

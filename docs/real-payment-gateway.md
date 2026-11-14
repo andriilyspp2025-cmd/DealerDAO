@@ -103,8 +103,9 @@ is part of repository tests.
 The Wallet modal now offers Deposit / Withdraw. Withdraw defaults to Crypto
 (USDT), supports a destination address or MetaMask account, cent amounts >= 1,
 25% / 50% / MAX balance presets, server-calculated limits, status checking, and
-Polygonscan links. GET `/.netlify/functions/process-withdrawal` returns the current
-user's rolling 24-hour usage and limit. Authenticated POST accepts
+Polygonscan links. POST `/.netlify/functions/process-withdrawal` with
+`{"action":"limits"}` returns the current user's rolling 24-hour usage and limit.
+Authenticated POST also accepts
 `{destinationAddress, amount, requestId}`; requestId is optional for raw API callers
 but strongly recommended. The UI always generates/persists one UUID before the
 first attempt and reuses it after timeouts or pending responses. Reusing an ID

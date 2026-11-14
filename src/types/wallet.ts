@@ -18,7 +18,7 @@ export interface Wallet {
   updated_at: string;
 }
 
-export type TransactionType = 'deposit' | 'withdrawal';
+export type TransactionType = 'deposit' | 'withdrawal' | 'bet' | 'win' | 'payout' | 'tournament_buyin' | 'tournament_prize';
 export type TransactionProvider = 'onramper' | 'wert' | 'transak' | 'direct_crypto' | 'sandbox_faucet';
 export type PaymentMethod = 'google_pay' | 'card' | 'crypto';
 export type FiatCurrency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD';

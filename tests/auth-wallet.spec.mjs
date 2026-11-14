@@ -11,7 +11,8 @@ const seedFor = side => {
     if ((parseInt(hash(seed + ':outcome').slice(0, 2), 16) % 2 === 0 ? 'heads' : 'tails') === side) return seed;
   }
 };
-const session = { access_token: 'test-token', refresh_token: 'test-refresh', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
+const accessToken = ['eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9',Buffer.from(JSON.stringify({sub:user.id,role:'authenticated',exp:Math.floor(Date.now()/1000)+3600})).toString('base64url'),'test-signature'].join('.');
+const session = { access_token: accessToken, refresh_token: 'test-refresh', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user };
 
 async function mockSupabase(page, { restore = false, failDeposit = false, missingWallet = false, immediateSignup = false, coinOutcomes = ['tails', 'heads', 'heads'] } = {}) {
   const state = { balance: 25, lossPool: 0, settled: 25, house: 100000, transactions: [], calls: [], ensureCount: 0, rounds: [], seed: seedFor(coinOutcomes[0]) };
@@ -32,6 +33,7 @@ async function mockSupabase(page, { restore = false, failDeposit = false, missin
     else if (path.endsWith('/signup')) data = immediateSignup ? session : { user, session: null };
     else if (path.endsWith('/logout')) data = {};
     else if (path.endsWith('/resend') || path.endsWith('/otp')) data = {};
+    else if (path.endsWith('/kyc_status')) data = null;
     else if (path.endsWith('/profiles')) data = { id: user.id, nickname: 'TestPlayer', country: 'CA', tier: 'tier_0' };
     else if (path.endsWith('/nickname_available')) data = body.p_nickname !== 'taken_name';
     else if (path.endsWith('/resolve_nickname')) data = user.email;
@@ -70,6 +72,7 @@ async function mockSupabase(page, { restore = false, failDeposit = false, missin
     } else throw new Error(`Unexpected Supabase request: ${path}`);
     await route.fulfill({ json: data });
   });
+  await page.route('**/.netlify/functions/sign-in-with-nickname',route=>route.fulfill({json:{session}}));
   // Keep tests isolated from the real Realtime service.
   await page.routeWebSocket('wss://dealerdao-test.supabase.co/**', ws => ws.onMessage(raw => {
     const frame = JSON.parse(raw.toString());
@@ -368,7 +371,7 @@ test('placeholder wallet upgrades through authenticated server provisioning', as
   await page.route('**/rest/v1/wallets*', route => route.fulfill({ json: { ...base, is_hd_derived: false } }));
   let provisions = 0;
   await page.route('**/.netlify/functions/provision-wallet', route => {
-    expect(route.request().headers().authorization).toBe('Bearer test-token');
+    expect(route.request().headers().authorization).toBe(`Bearer ${accessToken}`);
     provisions++;
     return route.fulfill({ json: { status: 'ready', wallet: { ...base, wallet_address: hdAddress, is_hd_derived: true } } });
   });
@@ -434,7 +437,7 @@ test('direct crypto renders a real QR and verifies using the session bearer toke
  const state=await mockSupabase(page,{restore:true});
  const hash='0x'+'a'.repeat(64);
  await page.route('**/.netlify/functions/verify-onchain-deposit',route=>{
-  expect(route.request().headers().authorization).toBe('Bearer test-token');
+  expect(route.request().headers().authorization).toBe(`Bearer ${accessToken}`);
   expect(route.request().postDataJSON()).toEqual({txHash:hash});
   state.balance=35;
   return route.fulfill({json:{credited:true,amount:10,status:'completed'}});
@@ -452,8 +455,8 @@ test('direct crypto renders a real QR and verifies using the session bearer toke
 test('withdrawal methods show limits, crypto submission and off-ramp fallback',async({page})=>{
  const state=await mockSupabase(page,{restore:true});
  await page.route('**/.netlify/functions/process-withdrawal',route=>{
-  expect(route.request().headers().authorization).toBe('Bearer test-token');
-  if(route.request().method()==='GET')return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:false}});
+  expect(route.request().headers().authorization).toBe(`Bearer ${accessToken}`);
+  if(route.request().postDataJSON()?.action==='limits')return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:false}});
   const body=route.request().postDataJSON();expect(body.amount).toBe(5);expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/);
   state.balance=20;return route.fulfill({json:{status:'completed',txHash:'0x'+'b'.repeat(64),transactionId:'withdrawal'}});
  });
@@ -475,7 +478,7 @@ test('withdrawal methods show limits, crypto submission and off-ramp fallback',a
 test('enabled merchant embeds sell checkout without automatically sending custody funds',async({page})=>{
  test.skip(!process.env.TEST_ONRAMP_API_KEY,'Requires configured widget key');
  await mockSupabase(page,{restore:true});
- await page.route('**/.netlify/functions/process-withdrawal',route=>{expect(route.request().method()).toBe('GET');return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:true}});});
+ await page.route('**/.netlify/functions/process-withdrawal',route=>{expect(route.request().method()).toBe('POST');expect(route.request().postDataJSON()).toEqual({action:'limits'});return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:true}});});
  await page.route('https://buy.onramper.com/**',route=>route.fulfill({body:'<html>Provider sell flow</html>',contentType:'text/html'}));
  await page.goto('/');
  await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
@@ -554,4 +557,51 @@ test('funded tournament controls call authenticated registration and prize RPCs'
  await arena.getByRole('button',{name:'Register / Buy-In'}).click();await expect(arena.getByRole('status')).toContainText('Registration confirmed');
  await arena.getByRole('button',{name:'Play Tournament Hand'}).click();await expect(arena.getByRole('status')).toContainText('Prize $450.00 USDT');
  await expect(page.locator('header').getByRole('button',{name:'$475.00 USDT',exact:true})).toBeVisible();
+});
+
+test('balance still refreshes when transaction history is unavailable',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});
+ await page.route('**/rest/v1/transactions*',route=>route.fulfill({status:503,json:{message:'History unavailable'}}));
+ await page.goto('/');
+ await expect(page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true})).toBeVisible();
+ state.balance=31;
+ await expect.poll(()=>typeof state.pushWalletUpdate).toBe('function');
+ state.pushWalletUpdate();
+ await expect(page.locator('header').getByRole('button',{name:'$31.00 USDT',exact:true})).toBeVisible();
+});
+
+test('wallet modal translates dynamic controls and switches back to English cleanly',async({page})=>{
+ await mockSupabase(page,{restore:true});
+ await page.route('**/.netlify/functions/process-withdrawal',route=>route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:false}}));
+ await page.goto('/');
+ await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('Current Balance');
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('dealerdao:langchange',{detail:'uk'})));
+ const modal=page.getByRole('dialog');
+ await expect(modal).toContainText('Поточний баланс');
+ await expect(modal.getByRole('button',{name:'Депозит $50',exact:true})).toBeVisible();
+ await modal.getByRole('button',{name:'Виведення',exact:true}).click();
+ await expect(modal).toContainText('Доступний баланс для виведення:');
+ await expect(modal.getByRole('button',{name:'Фіат / Картка (виведення)',exact:true})).toBeVisible();
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('dealerdao:langchange',{detail:'en'})));
+ await expect(modal).toContainText('Available withdrawal balance:');
+ await expect(modal.getByRole('button',{name:'Withdraw USDT (Polygon)',exact:true})).toBeVisible();
+});
+
+test('live and tournament controls have reactive Ukrainian translations',async({page})=>{
+ await mockSupabase(page,{restore:true});
+ await page.route('**/rest/v1/game_rounds*',route=>route.fulfill({json:[]}));
+ await page.route('**/rest/v1/rooms*',route=>route.fulfill({json:[{id:'blackjack-vip',min_bet_usdt:1,max_bet_usdt:100,dealer_bankroll_usdt:1000}]}));
+ await page.route('**/rest/v1/tournaments*',route=>route.fulfill({json:[]}));
+ await page.route('https://www.youtube.com/embed/**',route=>route.fulfill({body:'<html>Broadcast fixture</html>',contentType:'text/html'}));
+ await page.goto('/room/blackjack-vip');
+ await page.locator('header').getByRole('button',{name:'UA',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Ігровий термінал'}).getByRole('button',{name:'Поставити та роздати'})).toBeVisible();
+ await page.goto('/tournaments');
+ const arena=page.getByRole('region',{name:'Турнірна арена'});
+ await expect(arena.getByRole('button',{name:'Реєстрація / Бай-ін'})).toBeVisible();
+ await arena.getByRole('button',{name:'Реєстрація / Бай-ін'}).click();
+ await expect(arena.getByRole('status')).toContainText('Зареєстровано в локальному демо');
+ await page.locator('header').getByRole('button',{name:'EN',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Tournament arena'}).getByRole('status')).toContainText('Registered in local demo');
 });
