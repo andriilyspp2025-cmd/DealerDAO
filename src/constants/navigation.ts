@@ -6,6 +6,7 @@ export interface NavLinkItem {
 
 export const MAIN_NAV_LINKS: NavLinkItem[] = [
   { href: "/live-rooms", label: "Live rooms" },
+  { href: "/tournaments", label: "Tournaments" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#security", label: "Security" },
   { href: "/dealer", label: "For dealers", isSpecial: true }

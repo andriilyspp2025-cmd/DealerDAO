@@ -487,3 +487,71 @@ test('enabled merchant embeds sell checkout without automatically sending custod
  const frame=panel.getByTitle('Onramper card payout checkout');await expect(frame).toBeVisible();
  const url=new URL(await frame.getAttribute('src'));expect(url.searchParams.get('mode')).toBe('sell');expect(url.searchParams.get('defaultAmount')).toBe('10');
 });
+
+for(const slug of ['blackjack-vip','roulette-european']){
+ test('live terminal settles and verifies '+slug,async({page})=>{
+  const state=await mockSupabase(page,{restore:true});
+  const {evaluateRound,sha}=await import('../src/lib/games/liveGames.ts');
+  const seed='browser-room-seed',commitment=await sha(seed);
+  const game=slug.includes('roulette')?'roulette':'blackjack';
+  await page.route('**/rest/v1/game_rounds*',route=>route.fulfill({json:[]}));
+  await page.route('**/rest/v1/rooms*',route=>route.fulfill({json:[{id:slug,min_bet_usdt:1,max_bet_usdt:100,dealer_bankroll_usdt:10000}]}));
+  await page.route('**/rest/v1/rpc/live_room_commitment',route=>route.fulfill({json:{server_seed_hash:commitment,nonce:0}}));
+  await page.route('**/rest/v1/rpc/play_live_room_round',async route=>{
+   const body=route.request().postDataJSON();expect(body.p_expected_seed_hash).toBe(commitment);
+   const result=await evaluateRound(game,body.p_bet_choice,seed,body.p_client_seed,0);
+   const payout=Math.floor(body.p_wager_usdt*result.payout_multiplier*100)/100;
+   state.balance=state.balance-body.p_wager_usdt+payout;
+   await route.fulfill({json:{...result,round_id:'round-live',server_seed:seed,server_seed_hash:commitment,client_seed:body.p_client_seed,nonce:0,wager_usdt:body.p_wager_usdt,payout_usdt:payout,balance_usdt:state.balance}});
+  });
+  await page.goto('/room/'+slug);
+  const terminal=page.getByRole('region',{name:'Live table terminal'});
+  for(const chip of ['$1','$5','$25','$100'])await expect(terminal.getByRole('button',{name:chip,exact:true})).toBeVisible();
+  await expect(terminal.getByLabel('CV Vision HUD')).toContainText('Simulated recognition telemetry');
+  if(game==='roulette')await terminal.getByRole('button',{name:'Green Zero (36x)',exact:true}).click();
+  await terminal.getByRole('button',{name:'$5',exact:true}).click();
+  await expect(page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true})).toBeVisible();
+  await terminal.getByRole('button',{name:'Place Bet & Deal'}).click();
+  await expect(terminal.getByText('SHA-256 proof verified',{exact:true})).toBeVisible();
+  await expect(terminal.getByText('Round History Feed')).toBeVisible();
+  await expect(page.locator('header').getByRole('button',{name:'$'+state.balance.toFixed(2)+' USDT',exact:true})).toBeVisible();
+ });
+}
+
+test('tournaments broadcast, payout positions and deterministic demo leaderboard',async({page})=>{
+ const state=await mockSupabase(page);
+ await page.route('**/rest/v1/tournaments*',route=>route.fulfill({json:[]}));
+ await page.route('https://www.youtube.com/embed/**',route=>route.fulfill({body:'<html>Broadcast fixture</html>',contentType:'text/html'}));
+ await page.goto('/tournaments');
+ await expect(page.getByTitle('YouTube video player')).toHaveAttribute('src','https://www.youtube.com/embed/jvHrUnuLFuk?si=Kciso9CBRpCybBM9&start=840');
+ const arena=page.getByRole('region',{name:'Tournament arena'});
+ await expect(arena).toContainText('1st: 45%');await expect(arena).toContainText('4th–5th: 5%');
+ await expect(arena.getByRole('table')).toContainText('RiverFox');
+ await arena.getByRole('button',{name:'Register / Buy-In'}).click();
+ await arena.getByRole('button',{name:'Play Tournament Hand'}).click();
+ await expect(arena.getByRole('status')).toContainText('Demo knockout won');
+ await expect(arena.getByRole('table')).toContainText('ELIMINATED');
+ await arena.getByRole('button',{name:'Live Rooms Leaderboard Race',exact:true}).click();
+ await arena.getByRole('button',{name:'Register / Buy-In'}).click();
+ await arena.getByRole('button',{name:'Play Tournament Hand'}).click();
+ await expect(arena.getByRole('status')).toContainText('Demo race points added');
+ expect(state.calls.some(call=>call.path.endsWith('/join_tournament'))).toBe(false);
+ expect(state.balance).toBe(25);
+});
+
+test('funded tournament controls call authenticated registration and prize RPCs',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});
+ const {sha}=await import('../src/lib/games/liveGames.ts');const seed='funded-tournament-vector',commitment=await sha(seed);
+ const event={id:'event',slug:'funded-event',title:'Funded Knockout',format:'elimination',is_demo:false,buy_in_usdt:0,prize_pool_usdt:1000,tournament_entries:[]};
+ await page.route('**/rest/v1/tournaments*',route=>route.fulfill({json:[event]}));
+ await page.route('https://www.youtube.com/embed/**',route=>route.fulfill({body:'<html>Broadcast fixture</html>',contentType:'text/html'}));
+ await page.route('**/rest/v1/rpc/join_tournament',route=>{expect(route.request().postDataJSON().p_tournament_slug).toBe('funded-event');event.tournament_entries=[{id:'entry',nickname:'TestPlayer',chip_stack:250000,points:0,position:1,bounties_won:0,status:'active'}];return route.fulfill({json:event.tournament_entries[0]});});
+ await page.route('**/rest/v1/rpc/tournament_commitment',route=>route.fulfill({json:{server_seed_hash:commitment,nonce:0}}));
+ await page.route('**/rest/v1/rpc/play_tournament_hand',route=>{expect(route.request().postDataJSON().p_expected_seed_hash).toBe(commitment);state.balance=475;event.tournament_entries[0].status='cashed';return route.fulfill({json:{entry:event.tournament_entries[0],summary:'Champion',prize:450,server_seed:seed,server_seed_hash:commitment,nonce:0,client_seed:'standard'}});});
+ await page.goto('/tournaments');
+ await expect(page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true})).toBeVisible();
+ const arena=page.getByRole('region',{name:'Tournament arena'});await expect(arena).toContainText('Funded tournament');
+ await arena.getByRole('button',{name:'Register / Buy-In'}).click();await expect(arena.getByRole('status')).toContainText('Registration confirmed');
+ await arena.getByRole('button',{name:'Play Tournament Hand'}).click();await expect(arena.getByRole('status')).toContainText('Prize $450.00 USDT');
+ await expect(page.locator('header').getByRole('button',{name:'$475.00 USDT',exact:true})).toBeVisible();
+});

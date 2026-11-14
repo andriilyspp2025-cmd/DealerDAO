@@ -7,6 +7,8 @@ CREATE TABLE auth.users(id UUID PRIMARY KEY DEFAULT gen_random_uuid(), raw_user_
 CREATE TABLE public.profiles(id UUID PRIMARY KEY REFERENCES auth.users(id), nickname TEXT NOT NULL,
   country TEXT, us_state TEXT, balance_usdt NUMERIC DEFAULT 0, tier TEXT, kyc TEXT);
 CREATE UNIQUE INDEX profiles_nickname_unique_idx ON public.profiles(lower(nickname));
+CREATE TABLE public.dealers(id UUID PRIMARY KEY REFERENCES public.profiles(id),status TEXT);
+CREATE TABLE public.rooms(id TEXT PRIMARY KEY,dealer_id UUID REFERENCES public.dealers(id),title TEXT,game_type TEXT,dealer_name TEXT,is_live BOOLEAN DEFAULT false);
 CREATE TABLE public.kyc_status(user_id UUID PRIMARY KEY REFERENCES public.profiles(id),level INT DEFAULT 0,provider TEXT,status TEXT DEFAULT 'none');
 CREATE TABLE auth.mfa_factors(user_id UUID,status TEXT);
 CREATE TABLE public.legal_acceptance_log(id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

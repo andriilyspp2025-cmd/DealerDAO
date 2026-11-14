@@ -47,6 +47,7 @@
 </script>
 
 <div class="space-y-8">
+ <nav aria-label="Game modes" class="flex gap-3"><a href="/live-rooms" class="btn-secondary" aria-current="page">Live Tables</a><a href="/tournaments" class="btn-gold">Tournaments</a></nav>
   <!-- Search + game type filters -->
   <div class="card-glass p-4 sm:p-5 space-y-4">
     <div class="relative">
