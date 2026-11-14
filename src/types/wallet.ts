@@ -23,7 +23,7 @@ export type TransactionProvider = 'onramper' | 'wert' | 'transak' | 'direct_cryp
 export type PaymentMethod = 'google_pay' | 'card' | 'crypto';
 export type FiatCurrency = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD';
 export type CryptoCurrency = 'USDT' | 'USDC' | 'ETH' | 'MATIC';
-export type TransactionStatus = 'pending' | 'completed' | 'failed';
+export type TransactionStatus = 'pending' | 'processing' | 'completed' | 'failed';
 
 export interface Transaction {
   id: string;
@@ -39,6 +39,8 @@ export interface Transaction {
   network: string;
   tx_hash: string | null;
   game_round_id?: string | null;
+  destination_address?: string | null;
+  withdrawal_request_id?: string | null;
   status: TransactionStatus;
   created_at: string;
 }

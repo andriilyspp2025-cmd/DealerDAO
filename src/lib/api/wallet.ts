@@ -176,3 +176,9 @@ export async function verifyOnchainDeposit(txHash: string) {
   if (!result.ok) throw new Error(body.error || 'Deposit verification failed.');
   return body;
 }
+
+export function buildOfframpUrl(amount: number): string {
+ const apiKey=import.meta.env.PUBLIC_ONRAMP_API_KEY;
+ if(!apiKey)return '';
+ return 'https://buy.onramper.com?'+new URLSearchParams({apiKey,mode:'sell',defaultCrypto:'usdt_polygon',defaultFiat:'USD',defaultAmount:String(amount),themeName:'dark',colorBackground:'0b0f0e',colorPrimary:'c5a059'});
+}

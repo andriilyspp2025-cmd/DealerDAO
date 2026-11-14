@@ -5,11 +5,11 @@ repo_dir="$(cd "$(dirname "$0")/../.." && pwd)"
 container="dealerdao-sql-$$"
 trap 'docker rm -f "$container" >/dev/null 2>&1 || true' EXIT
 docker run -d --name "$container" -e POSTGRES_PASSWORD=local-test-only postgres:16-alpine >/dev/null
-for attempt in {1..30}; do
-  if docker exec "$container" pg_isready -U postgres >/dev/null 2>&1; then break; fi
+for attempt in {1..90}; do
+  if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1; then break; fi
   sleep 1
 done
-sql() { docker exec -i "$container" psql -U postgres -v ON_ERROR_STOP=1 "$@"; }
+sql() { docker exec -e PGPASSWORD=local-test-only -i "$container" psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 "$@"; }
 sql < "$repo_dir/tests/sql/bootstrap.sql"
 sql < "$repo_dir/supabase/migrations/0003_wallets_and_transactions.sql"
 # A real pre-upgrade row exercises backfill and preserves existing active funds.
@@ -80,3 +80,7 @@ SQL
 sql < "$repo_dir/supabase/migrations/0007_real_gateway_and_onchain_deposits.sql"
 sql < "$repo_dir/supabase/migrations/0007_real_gateway_and_onchain_deposits.sql"
 sql < "$repo_dir/tests/sql/deposits.sql"
+
+sql < "$repo_dir/supabase/migrations/0008_real_polygon_withdrawals.sql"
+sql < "$repo_dir/supabase/migrations/0008_real_polygon_withdrawals.sql"
+sql < "$repo_dir/tests/sql/withdrawals.sql"

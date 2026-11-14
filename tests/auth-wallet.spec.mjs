@@ -448,3 +448,42 @@ test('direct crypto renders a real QR and verifies using the session bearer toke
  await expect(page.getByText('Deposit verified! $10.00 credited.')).toBeVisible();
  await expect(page.locator('header').getByRole('button',{name:'$35.00 USDT',exact:true})).toBeVisible();
 });
+
+test('withdrawal methods show limits, crypto submission and off-ramp fallback',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});
+ await page.route('**/.netlify/functions/process-withdrawal',route=>{
+  expect(route.request().headers().authorization).toBe('Bearer test-token');
+  if(route.request().method()==='GET')return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:false}});
+  const body=route.request().postDataJSON();expect(body.amount).toBe(5);expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/);
+  state.balance=20;return route.fulfill({json:{status:'completed',txHash:'0x'+'b'.repeat(64),transactionId:'withdrawal'}});
+ });
+ await page.goto('/');
+ await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+ await page.getByRole('button',{name:'Withdraw',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Withdraw funds'});
+ await expect(panel).toContainText('Used today: $0.00 / $100.00 USDT');
+ await panel.locator('#withdraw-address').fill('0x'+'2'.repeat(40));
+ await panel.locator('#withdraw-amount').fill('5');
+ await panel.getByRole('button',{name:'Withdraw USDT (Polygon)',exact:true}).click();
+ await expect(panel.getByText('Withdrawal completed.')).toBeVisible();
+ await expect(panel.getByRole('link',{name:'View transaction on Polygonscan'})).toHaveAttribute('href','https://polygonscan.com/tx/0x'+'b'.repeat(64));
+ await expect(page.locator('header').getByRole('button',{name:'$20.00 USDT',exact:true})).toBeVisible();
+ await panel.getByRole('button',{name:'Fiat / Card (Off-Ramp)',exact:true}).click();
+ await expect(panel).toContainText('Off-ramp is not yet enabled');
+});
+
+test('enabled merchant embeds sell checkout without automatically sending custody funds',async({page})=>{
+ test.skip(!process.env.TEST_ONRAMP_API_KEY,'Requires configured widget key');
+ await mockSupabase(page,{restore:true});
+ await page.route('**/.netlify/functions/process-withdrawal',route=>{expect(route.request().method()).toBe('GET');return route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:true}});});
+ await page.route('https://buy.onramper.com/**',route=>route.fulfill({body:'<html>Provider sell flow</html>',contentType:'text/html'}));
+ await page.goto('/');
+ await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+ await page.getByRole('button',{name:'Withdraw',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Withdraw funds'});
+ await panel.getByRole('button',{name:'Fiat / Card (Off-Ramp)',exact:true}).click();
+ await panel.locator('#withdraw-amount').fill('10');
+ await panel.getByRole('button',{name:'Open card payout checkout'}).click();
+ const frame=panel.getByTitle('Onramper card payout checkout');await expect(frame).toBeVisible();
+ const url=new URL(await frame.getAttribute('src'));expect(url.searchParams.get('mode')).toBe('sell');expect(url.searchParams.get('defaultAmount')).toBe('10');
+});
