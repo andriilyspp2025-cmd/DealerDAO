@@ -205,7 +205,3 @@ export const COUNTRIES: Country[] = [
   { code: 'ZM', name_en: 'Zambia', name_ua: 'Замбія' },
   { code: 'ZW', name_en: 'Zimbabwe', name_ua: 'Зімбабве' }
 ];
-
-export function getCountryByCode(code: string): Country | undefined {
-  return COUNTRIES.find((c) => c.code === code);
-}

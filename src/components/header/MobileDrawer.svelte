@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playerText } from "../../i18n/player";
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
   import { signOut } from '../../lib/api/auth';
@@ -32,7 +33,7 @@
     <nav class="flex flex-col space-y-3">
       {#each MOBILE_DRAWER_LINKS as link}
         <a href={link.href} class="nav-link text-base py-1 {link.isSpecial ? 'text-gold' : ''}" onclick={close}>
-          {link.label}
+          {$playerText(link.label)}
         </a>
       {/each}
     </nav>

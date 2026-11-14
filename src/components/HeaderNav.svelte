@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playerText } from "../i18n/player";
   import { onMount } from 'svelte';
   import { session, balance } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
@@ -32,7 +33,7 @@
   }
 </script>
 
-<header class="site-header">
+<header data-i18n-ignore class="site-header">
   <div class="header-container">
     <a href="/" class="flex items-center gap-3">
       <img src="/assets/Logo/logo-main.svg" alt="" class="w-8 h-8" />
@@ -43,14 +44,14 @@
 
     <div class="flex items-center gap-2 lg:hidden">
       <button type="button" class="btn-gold text-xs px-3 py-1.5" onclick={openDepositModal}>
-        <span>{currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit'}</span>
+        <span>{$playerText(currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit')}</span>
       </button>
 
       <button
         type="button"
         class="p-2 text-gray-300 hover:text-white focus:outline-none"
         onclick={() => isMobileMenuOpen = !isMobileMenuOpen}
-        aria-label="Menu"
+        aria-label={$playerText("Menu")}
       >
         <IconMenu isOpen={isMobileMenuOpen} />
       </button>

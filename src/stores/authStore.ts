@@ -43,6 +43,7 @@ export const authStore = {
     });
   },
   setWalletData: (wallet: Wallet | null) => {
+    if (wallet && get(sessionStore)?.id !== wallet.user_id) return;
     walletStore.set(wallet);
     if (wallet?.wallet_address) {
       sessionStore.update(current => current?.id === wallet.user_id
@@ -56,26 +57,5 @@ export const authStore = {
     sessionStore.set(null);
     walletStore.set(null);
     transactionsStore.set([]);
-  },
-  addEmail: (email: string) => {
-    sessionStore.update((current) => {
-      if (!current) return null;
-      const updated = { ...current, email, feeWaiverEligible: true };
-      return updated;
-    });
-  },
-  activate2FA: () => {
-    sessionStore.update((current) => {
-      if (!current) return null;
-      const updated: PlayerSession = { ...current, is2fa: true };
-      return updated;
-    });
-  },
-  completeKyc: () => {
-    sessionStore.update((current) => {
-      if (!current) return null;
-      const updated: PlayerSession = { ...current, kyc: 'pending' };
-      return updated;
-    });
   }
 };

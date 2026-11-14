@@ -49,8 +49,8 @@
       if (get(session)?.id !== id) return;
       result = round;
       commitment = round.next_server_seed_hash;
-      try { proof = await verifyCoinFlip(round, hash) && round.won === (selected === round.outcome) ? 'verified' : 'failed'; }
-      catch { proof = 'unavailable'; }
+      try { const verified = await verifyCoinFlip(round, hash) && round.won === (selected === round.outcome); if (get(session)?.id !== id) return; proof = verified ? 'verified' : 'failed'; }
+      catch { if (get(session)?.id !== id) return; proof = 'unavailable'; }
       try { await refreshWalletData(id, true); }
       catch { notice = 'Round recorded. Balance refresh is delayed; reopen your wallet to refresh.'; }
     } catch (err) {

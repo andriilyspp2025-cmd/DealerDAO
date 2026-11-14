@@ -12,7 +12,7 @@
 
 1. Створіть проєкт у Supabase (ваш ref: `fpbeiixiufjrmihbhyih`).
 2. У **Project Settings → API** знайдіть:
-   - `Project URL` (напр. `https://fpbeiixiufjrmihbhyih.supabase.co`)
+   - `Project URL` (напр. `https://<your-project-ref>.supabase.co`)
    - `anon` (public) key — **НЕ** `service_role`.
 3. Запишіть їх у Netlify **Site settings → Environment variables**:
    - `PUBLIC_SUPABASE_URL`

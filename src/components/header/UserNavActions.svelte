@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { playerText } from "../../i18n/player";
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
   import { wallet, balance } from '../../stores/authStore';
@@ -72,19 +73,19 @@
       </button>
 
       {#if isProfileOpen}
-        <button type="button" class="fixed inset-0 z-40 cursor-default" aria-label="Close menu" onclick={() => isProfileOpen = false}></button>
+        <button type="button" class="fixed inset-0 z-40 cursor-default" aria-label={$playerText("Close menu")} onclick={() => isProfileOpen = false}></button>
         <div class="absolute right-0 top-full mt-2 w-64 z-50 rounded-xl bg-surface-elevated border border-border shadow-2xl p-4 space-y-3 animate-in" role="menu">
           <div class="flex items-center gap-3">
             <div class="avatar-circle !w-10 !h-10 text-base">👤</div>
             <div class="min-w-0">
               <div class="text-sm font-bold text-white truncate">{session.nickname}</div>
-              <div class="text-[11px] text-gray-400 truncate">{session.tierLabel}</div>
+              <div class="text-[11px] text-gray-400 truncate">{$playerText(session.tierLabel)}</div>
             </div>
           </div>
-          <button type="button" aria-label="Copy wallet address" class="text-[11px] font-mono text-gray-400 bg-black/40 border border-border rounded-lg px-2.5 py-1.5 truncate cursor-pointer hover:bg-white/5" onclick={copyWalletAddress}>
-            {currentWallet ? formatWalletAddress(currentWallet.wallet_address) : formatWalletAddress('')}
+          <button type="button" aria-label={$playerText("Copy wallet address")} class="text-[11px] font-mono text-gray-400 bg-black/40 border border-border rounded-lg px-2.5 py-1.5 truncate cursor-pointer hover:bg-white/5" onclick={copyWalletAddress}>
+            {currentWallet ? formatWalletAddress(currentWallet.wallet_address) : $playerText(formatWalletAddress(''))}
           </button>
-          <div class="text-sm font-bold text-gold">Balance: {formatBalance()}</div>
+          <div class="text-sm font-bold text-gold">{$playerText("Balance:")} {formatBalance()}</div>
           <div class="pt-2 border-t border-border space-y-1.5">
             <button type="button" class="w-full text-left text-xs font-semibold text-gray-300 hover:text-gold px-2 py-2 rounded-lg hover:bg-white/5 transition-colors cursor-pointer" role="menuitem" onclick={openSecurityCenter}>
               <span class="flex items-center gap-1.5"><IconShield size={14} /> {$t('menuSecurityCenter')}</span>
