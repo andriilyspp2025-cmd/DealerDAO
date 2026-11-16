@@ -1,3 +1,4 @@
+import { MIN_WAGER_USDT } from '../limits';
 import { getSupabase, isSupabaseConfigured } from '../supabase';
 import { get } from 'svelte/store';
 import { session } from '../../stores/authStore';
@@ -115,8 +116,8 @@ export async function getCoinFlipCommitment(): Promise<string> {
 export async function playCoinFlip(betAmount: number, choice: CoinSide, commitment?: string): Promise<CoinFlipResult> {
   const userId = get(session)?.id;
   if (!userId) throw new Error('Sign in to play.');
-  if (!Number.isFinite(betAmount) || betAmount < 1 || Math.abs(betAmount * 100 - Math.round(betAmount * 100)) > 1e-7) {
-    throw new Error('Enter a bet of at least 1 USDT with at most two decimal places.');
+  if (!Number.isFinite(betAmount) || betAmount < MIN_WAGER_USDT || Math.abs(betAmount * 100 - Math.round(betAmount * 100)) > 1e-7) {
+    throw new Error('Enter a bet of at least 0.01 USDT with at most two decimal places.');
   }
   const { data, error } = await getSupabase().rpc('play_coin_flip', {
     p_user_id: userId, p_bet_amount: betAmount, p_choice: choice,

@@ -1,20 +1,20 @@
 # DealerDAO — Deployment Guide
 
-Deploy the **Astro static frontend and six Netlify Functions together**, backed by Supabase Auth/PostgreSQL/RLS/Realtime and Polygon Mainnet. The repository's current schema includes migrations **0001–0010**. The [README](README.md) is the architecture, environment-variable and local-development reference; this guide covers deployment and operations.
+Deploy the **Astro static frontend and six Netlify Functions together**, backed by Supabase Auth/PostgreSQL/RLS/Realtime and Polygon Mainnet. The repository's current schema includes migrations **0001–0011**. The [README](README.md) is the architecture, environment-variable and local-development reference; this guide covers deployment and operations.
 
 ## 1. Prepare Supabase and apply the schema
 
 Use a separate Supabase project for development/staging. Before upgrading a funded database, take a recoverable backup, record existing migration versions, and reconcile wallet/house/room/prize liabilities against actual custody assets.
 
 1. Obtain the project URL (`https://<your-project-ref>.supabase.co`), public anon key and server-only service-role key from Supabase settings.
-2. For a **fresh project**, execute every file in `supabase/migrations/` in numerical order, **0001 through 0010**. These are Supabase migrations: they require its `auth` schema and roles. The SQL test harness supplies only a disposable local test substitute.
-3. For an **existing project**, apply only migrations missing from its recorded history. A deployment through 0009 needs `0010_codebase_audit_hardening.sql`; it does not need 0001 replayed. The historical 0001/0003 corrections support fresh installations and legacy-ledger upgrades.
+2. For a **fresh project**, execute every file in `supabase/migrations/` in numerical order, **0001 through 0011**. These are Supabase migrations: they require its `auth` schema and roles. The SQL test harness supplies only a disposable local test substitute.
+3. For an **existing project**, apply only migrations missing from its recorded history. A deployment through 0009 needs 0010 and then `0011_micro_limits_and_rpc_resilience.sql`; a deployment already through 0010 needs only 0011. Neither needs 0001 replayed. The historical 0001/0003 corrections support fresh installations and legacy-ledger upgrades.
 4. Preserve the SQL files' transaction boundaries. In particular, 0008 adds `processing` before its function transaction, and 0010 explicitly commits new enum values before using them in indexes and financial RPCs. Do not wrap the entire sequence in an additional transaction that prevents those commits.
 5. Use Supabase SQL Editor for a manually tracked rollout, or `supabase db push` with a CLI-linked project and a migration history consistent with the database. Inspect pending files before pushing; do not mark unapplied SQL as applied or replay earlier function definitions over 0010.
 
 The resulting schema includes profiles and legal acceptance, wallets and delta triggers, typed transactions, private game seeds, house/dealer reserves, withdrawal jobs, live rounds, tournaments and entries. The consolidated signup trigger creates **both profile and wallet rows**. Migration 0010 pins SECURITY DEFINER paths to `pg_catalog, public, extensions`, restricts profile/checkout writes, and reserves nickname-email lookup for the service role.
 
-Run `npm run test:sql` against Docker to verify the full migration chain and settlement/RLS/concurrency regressions before rollout. That command does not migrate the deployed Supabase project.
+Run `npm run test:sql` against Docker to verify the full migration chain through 0011 and settlement/RLS/concurrency regressions before rollout. That command does not migrate the deployed Supabase project.
 
 ## 2. Configure Netlify build and Functions scopes
 
@@ -57,7 +57,7 @@ Public build variables are compiled into assets and require a rebuild when chang
 
 ## 4. Configure custody and Polygon settlement
 
-Use **Polygon Mainnet / chain ID 137** and a reliable RPC endpoint. Establish a dedicated, high-entropy BIP-39 mnemonic on a trusted machine and keep a tested offline recovery copy. The active, loss-pool and house BIP-44 paths are documented in the [README](README.md#custodial-ledger-and-wallet-branches).
+Use **Polygon Mainnet / chain ID 137**. Configure a dedicated `POLYGON_RPC_URL` first; deposit verification, withdrawal signing/broadcast and scheduled reconciliation then use the ordered PublicNode → 1RPC → dRPC → polygon-rpc.com fallback pool with 10-second per-provider timeouts. See [RPC resilience](docs/micro-limits-and-rpc.md#ordered-rpc-pool). Establish a dedicated, high-entropy BIP-39 mnemonic on a trusted machine and keep a tested offline recovery copy. The active, loss-pool and house BIP-44 paths are documented in the [README](README.md#custodial-ledger-and-wallet-branches).
 
 The normalizer preserves valid mnemonics and supports deterministic fallback from configured custom secrets/service keys for compatibility. That conversion adds no entropy to a weak secret. Use a dedicated mnemonic for funded custody; changing the effective seed, including rotating a service key used as the seed fallback, changes derived addresses. Established HD addresses reject mismatched upgrades. Investigate mismatch errors using the original recovery material; never reset derivation indexes or overwrite funded addresses to clear an error.
 
@@ -116,7 +116,7 @@ and:
 }
 ```
 
-The example address/UUID are placeholders. Persist and reuse one request ID for the same amount/destination across retries. Withdrawals to active/loss/house custody addresses are rejected; internal transfers require a separate ledger flow. Limits are **100 / 2,000 / 50,000 USDT per rolling 24 hours**, based on trusted verification records.
+The example address/UUID are placeholders. Persist and reuse one request ID for the same amount/destination across retries. Withdrawals to active/loss/house custody addresses are rejected; internal transfers require a separate ledger flow. The minimum crypto withdrawal is **0.05 USDT**, with cent precision. Wagers start at **0.01 USDT**. Daily limits remain **100 / 2,000 / 50,000 USDT per rolling 24 hours**, based on trusted verification records.
 
 `reconcile-withdrawals` is scheduled every five minutes on the production deployment. Verify the schedule in Netlify after deploying; do not assume previews or `astro dev` run scheduled jobs. Monitor processing jobs, signer leases, RPC errors, gas balances and repeated reconciliation failures.
 
@@ -126,6 +126,10 @@ The example address/UUID are placeholders. Persist and reuse one request ID for 
 - Completion requires 12 canonical confirmations and a matching USDT transfer. Dropped/underpriced or anomalous signed payments need operator review; automated fee replacement is not implemented.
 
 Keep signing isolated from external tools that could reuse the same account nonce outside the application lease system. Full financial operations details are in [real-payment-gateway.md](docs/real-payment-gateway.md).
+
+### Isolated sandbox room reserves
+
+Migration 0011 preserves production reserves. In a separate unfunded sandbox, an operator can explicitly set `public.deposit_configuration.sandbox_enabled=true` and call `public.seed_sandbox_room_bankrolls()` to bring each canonical room to at least 50,000 virtual USDT. If the flag is already enabled at migration time, seeding runs automatically. It preserves higher reserves and aligns clearing liability; it does not establish chain backing. The flag also enables the existing test-deposit faucet. Do not enable it on a funded production database. See [sandbox setup and reset boundaries](docs/micro-limits-and-rpc.md#optional-50000-usdt-sandbox-room-reserves).
 
 ## 7. Validate the release
 

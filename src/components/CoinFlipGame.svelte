@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MIN_WAGER_USDT, COIN_FLIP_CHIPS } from '../lib/limits';
   import { untrack } from 'svelte';
   import { get } from 'svelte/store';
   import { session, balance } from '../stores/authStore';
@@ -17,7 +18,7 @@
   let notice = $state('');
   let proof = $state<'verified' | 'failed' | 'unavailable' | null>(null);
   let userId = $derived($session?.id);
-  let validBet = $derived(Number.isFinite(betAmount) && betAmount >= 1 && Math.abs(betAmount * 100 - Math.round(betAmount * 100)) < 1e-7);
+  let validBet = $derived(Number.isFinite(betAmount) && betAmount >= MIN_WAGER_USDT && Math.abs(betAmount * 100 - Math.round(betAmount * 100)) < 1e-7);
   const money = (value: number) => '$' + Number(value).toFixed(2);
 
   $effect(() => {
@@ -91,9 +92,9 @@
                 {/each}
               </div>
               <label for="coin-bet" class="block text-xs text-gray-400">Bet amount (USDT)</label>
-              <input id="coin-bet" type="number" min="1" step="0.01" required bind:value={betAmount} class="input-base" />
-              <div class="flex gap-2">
-                {#each [5, 10, 25] as amount}<button type="button" class="btn-secondary text-xs flex-1 justify-center" onclick={() => betAmount = amount}>${amount}</button>{/each}
+              <input id="coin-bet" type="number" min={MIN_WAGER_USDT} step="0.01" required bind:value={betAmount} class="input-base" />
+              <div class="grid grid-cols-3 gap-2">
+                {#each COIN_FLIP_CHIPS as amount}<button type="button" class="btn-secondary text-xs flex-1 justify-center" onclick={() => betAmount = amount}>${amount < 1 ? amount.toFixed(2) : amount}</button>{/each}
               </div>
             </fieldset>
             <p class="text-xs text-gray-400">Win: +{money(betAmount || 0)} USDT profit (2× payout including your stake). Loss: -{money(betAmount || 0)} USDT.</p>

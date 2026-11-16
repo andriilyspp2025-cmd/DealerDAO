@@ -17,7 +17,7 @@ import {readFileSync} from 'node:fs';
 
 const env={PUBLIC_SUPABASE_URL:' "https://example.supabase.co" ',SUPABASE_SERVICE_ROLE_KEY:" 'service-\nsecret-key' ",WALLET_MASTER_MNEMONIC:' "custom\n  master secret" ',POLYGON_RPC_URL:" 'https://polygon.example/rpc?token=private' "};
 test('one sanitized environment contract feeds deposits, withdrawals and provisioning',()=>{
- assert.deepEqual(serverConfig(env),{supabaseUrl:'https://example.supabase.co',serviceKey:'service-secret-key',master:'custom master secret',polygonRpc:'https://polygon.example/rpc?token=private'});
+ assert.deepEqual(serverConfig(env),{supabaseUrl:'https://example.supabase.co',serviceKey:'service-secret-key',master:'custom master secret',polygonRpc:'https://polygon.example/rpc?token=private',polygonRpcUrls:['https://polygon.example/rpc?token=private','https://polygon-bor-rpc.publicnode.com','https://1rpc.io/matic','https://polygon.drpc.org','https://polygon-rpc.com']});
  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'WebSocket');
  try{delete globalThis.WebSocket;const client=adminClient(env);assert.equal(client.supabaseUrl,'https://example.supabase.co');assert.ok(client.auth);assert.equal(typeof globalThis.WebSocket,'function');}
  finally{delete globalThis.WebSocket;if(descriptor)Object.defineProperty(globalThis,'WebSocket',descriptor);}

@@ -14,16 +14,32 @@ export function adminClient(env) {
   return createServerSupabaseClient(supabaseUrl, serviceKey);
 }
 export async function rpcRequest(method, params, env) {
-  const result = await fetch(serverConfig(env).polygonRpc, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-    signal: AbortSignal.timeout(10000),
-  });
-  if (!result.ok) throw new Error("Polygon RPC unavailable");
-  const body = await result.json();
-  if (body.error) throw new Error("Polygon RPC failed");
-  return body.result;
+  for (const url of serverConfig(env).polygonRpcUrls) {
+    let body;
+    try {
+      const result = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!result.ok) {
+        await result.body?.cancel();
+        continue;
+      }
+      body = await result.json();
+    } catch {
+      continue;
+    } // Timeout, network failure, or malformed provider response.
+    if (body?.error) {
+      // Invalid caller arguments cannot be fixed by querying another provider.
+      if ([-32600, -32602].includes(body.error.code))
+        throw new Error("Polygon RPC failed");
+      continue;
+    }
+    if (body && Object.hasOwn(body, "result")) return body.result;
+  }
+  throw new Error("Polygon RPC unavailable");
 }
 export async function verifyTransfer(txHash, recipient, env, rpc = rpcRequest) {
   if (

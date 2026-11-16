@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MIN_WITHDRAWAL_USDT } from "../lib/limits";
   import { playerText, playerErrorMessage } from "../i18n/player";
   import { untrack } from "svelte";
   import { session, balance, wallet } from "../stores/authStore";
@@ -9,7 +10,7 @@
   import { getSupabase } from "../lib/supabase";
   let method = $state<"crypto" | "fiat">("crypto");
   let destination = $state("");
-  let amount = $state(1);
+  let amount = $state(MIN_WITHDRAWAL_USDT);
   let busy = $state(false);
   let error = $state("");
   let message = $state("");
@@ -31,7 +32,7 @@
     isAddress(destination, { strict: true }) &&
       !/^0x0{40}$/i.test(destination) &&
       Number.isFinite(amount) &&
-      amount >= 1 &&
+      amount >= MIN_WITHDRAWAL_USDT &&
       Math.abs(amount * 100 - Math.round(amount * 100)) < 1e-7,
   );
   let ownerId = $derived($session?.id);
@@ -45,7 +46,7 @@
       message = "";
       txHash = "";
       destination = "";
-      amount = 1;
+      amount = MIN_WITHDRAWAL_USDT;
       if (id) void load(id);
     });
   });
@@ -82,7 +83,7 @@
           !pending ||
           !isAddress(pending.destinationAddress || "", { strict: true }) ||
           !Number.isFinite(pending.amount) ||
-          pending.amount < 1 ||
+          pending.amount < MIN_WITHDRAWAL_USDT ||
           !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(
             pending.requestId || "",
           )
@@ -253,16 +254,23 @@
       <input
         id="withdraw-amount"
         type="number"
-        min="1"
+        min={MIN_WITHDRAWAL_USDT}
         step="0.01"
         class="input-base"
         bind:value={amount}
       />
+      {#if method === "crypto"}<p class="text-xs text-gray-400">
+          {$playerText(
+            "Minimum crypto withdrawal: $0.05 USDT. Use increments of $0.01.",
+          )}
+        </p>{/if}
       <div class="flex gap-2">
         {#each [25, 50, 100] as percent}<button
             type="button"
             class="btn-secondary flex-1 text-xs"
-            onclick={() => (amount = Math.floor($balance * percent) / 100)}
+            onclick={() =>
+              (amount =
+                Math.floor((Math.round($balance * 100) * percent) / 100) / 100)}
             >{$playerText(percent === 100 ? "MAX" : percent + "%")}</button
           >{/each}
       </div>
@@ -297,7 +305,7 @@
         onclick={openSell}
         disabled={!limitsReady ||
           !Number.isFinite(amount) ||
-          amount < 1 ||
+          amount < MIN_WITHDRAWAL_USDT ||
           amount > $balance}>{$playerText("Open card payout checkout")}</button
       >
       {#if !limits.offrampEnabled}<p

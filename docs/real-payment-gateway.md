@@ -2,14 +2,14 @@
 
 ## Deployment
 
-1. Apply `0007_real_gateway_and_onchain_deposits.sql` after migrations 0001–0006.
+1. Apply pending migrations in numerical order through 0011. Deposit settlement is introduced by `0007_real_gateway_and_onchain_deposits.sql` after 0001–0006.
    The requested 0006 filename was already occupied by the signup repair. The new
    migration is transactional/idempotent. Audit historical duplicate tx hashes
    before applying: the unique index intentionally fails on duplicate history.
 2. Configure Netlify build variable `PUBLIC_ONRAMP_API_KEY` using your Onramper
    merchant key. Configure Functions-only `SUPABASE_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `WALLET_MASTER_MNEMONIC`, `ONRAMP_WEBHOOK_SECRET`,
-   and `POLYGON_RPC_URL` (default https://polygon-rpc.com). Apply HD migration 0005
+   and `POLYGON_RPC_URL` (optional dedicated URL, followed by the shared ordered public failover pool). Apply HD migration 0005
    and verify ownership/backups before funding addresses.
 3. Configure the merchant to deliver callbacks to
    `https://YOUR_SITE/.netlify/functions/onramp-webhook`. The Onramper adapter
@@ -92,16 +92,15 @@ Run `npm run check`, `npm run test:unit`, `npm run test:sql`, `npm run build`, a
 `TEST_ONRAMP_API_KEY=test PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium npm run test:e2e -- --grep 'embedded gateway'`.
 Tests mock providers/RPC and use disposable PostgreSQL; they never move real funds.
 
-## Polygon USDT withdrawals (0008)
+## Polygon USDT withdrawals (0008, updated by 0010–0011)
 
-Apply `0008_real_polygon_withdrawals.sql` after 0007 before deploying the withdrawal
+Apply migrations 0008 through 0011 in order after 0007 before deploying the current withdrawal
 functions. The new enum value is used by RPCs after migration commit. Run all SQL
-Editor statements, including COMMIT, before testing a withdrawal. Reapplying 0008
-is supported. No deployment, signing with a production mnemonic, or live transfer
+Editor statements, including COMMIT, before testing a withdrawal. Apply only pending versions; replaying 0008 over 0010/0011 would undo their function hardening and micro limits. No deployment, signing with a production mnemonic, or live transfer
 is part of repository tests.
 
 The Wallet modal now offers Deposit / Withdraw. Withdraw defaults to Crypto
-(USDT), supports a destination address or MetaMask account, cent amounts >= 1,
+(USDT), supports a destination address or MetaMask account, cent amounts >= 0.05,
 25% / 50% / MAX balance presets, server-calculated limits, status checking, and
 Polygonscan links. POST `/.netlify/functions/process-withdrawal` with
 `{"action":"limits"}` returns the current user's rolling 24-hour usage and limit.
@@ -173,3 +172,5 @@ with a verified provider deposit destination following provider instructions.
 Automatic order funding, fiat payout callbacks, and off-ramp reconciliation are
 not implemented by this foundation and must not be advertised as automatic card
 withdrawals. Provider enablement cannot be inferred from a public API key alone.
+
+Current micro limits, ordered RPC fallbacks and isolated sandbox room funding are documented in [micro-limits-and-rpc.md](micro-limits-and-rpc.md).

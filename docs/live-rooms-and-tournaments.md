@@ -8,7 +8,7 @@ The PR is intentionally left open for owner review.
 ## Canonical rooms and backing
 
 All six room slugs are seeded with live status, limits, game type and canonical
-dealer names. Initial spendable dealer bankroll is **zero**. Legacy marketing
+dealer names. Initial production spendable dealer bankroll is **zero**. Migration 0011 lowers canonical minimum wagers to **0.01 USDT** and offers explicit isolated-sandbox seeding to 50,000 USDT; it leaves production reserves unchanged. See [micro-stakes and sandbox funding](micro-limits-and-rpc.md). Legacy marketing
 bankroll fields and illustrative card previews are not converted into real funds.
 An operator must allocate existing house book reserves using the service-only
 `fund_live_room(room_slug, amount, dealer_user_id)` RPC before real wagers can pass.

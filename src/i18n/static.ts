@@ -14,6 +14,11 @@
 type TextMap = Record<string, string>;
 
 export const EN_UK: TextMap = {
+  "Minimum crypto withdrawal: $0.05 USDT. Use increments of $0.01.": "Мінімальне криптовиведення: $0.05 USDT. Крок суми — $0.01.",
+  "Bet must be at least 0.01 USDT with at most two decimal places": "Мінімальна ставка — 0.01 USDT, не більше двох знаків після коми",
+  "Enter a bet of at least 0.01 USDT with at most two decimal places.": "Введіть ставку від 0.01 USDT з точністю до двох знаків після коми.",
+  "Provide a valid Polygon address, amount of at least 0.05 USDT (two decimals), and requestId": "Вкажіть правильну адресу Polygon, суму від 0.05 USDT (два знаки після коми) та requestId",
+
   "Completed": "Завершено",
   "Processing": "Обробляється",
   "Pending": "Очікується",

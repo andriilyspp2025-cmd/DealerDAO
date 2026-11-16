@@ -1,3 +1,5 @@
+import { MIN_WAGER_USDT } from '../lib/limits';
+
 export type HealthStatus = 'healthy' | 'watch' | 'low';
 export type GameType = 'blackjack' | 'roulette' | 'baccarat' | 'poker';
 
@@ -39,7 +41,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.8%',
     health: { status: 'healthy', pct: 100 },
     bankrollUsdt: 25000,
-    minBet: 50,
+    minBet: MIN_WAGER_USDT,
     maxBet: 500
   },
   {
@@ -52,7 +54,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.4%',
     health: { status: 'healthy', pct: 98 },
     bankrollUsdt: 12000,
-    minBet: 10,
+    minBet: MIN_WAGER_USDT,
     maxBet: 200
   },
   {
@@ -65,7 +67,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.9%',
     health: { status: 'watch', pct: 62 },
     bankrollUsdt: 8000,
-    minBet: 25,
+    minBet: MIN_WAGER_USDT,
     maxBet: 250
   },
   {
@@ -78,7 +80,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.7%',
     health: { status: 'healthy', pct: 100 },
     bankrollUsdt: 40000,
-    minBet: 100,
+    minBet: MIN_WAGER_USDT,
     maxBet: 1000
   },
   {
@@ -91,7 +93,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.6%',
     health: { status: 'low', pct: 28 },
     bankrollUsdt: 3500,
-    minBet: 5,
+    minBet: MIN_WAGER_USDT,
     maxBet: 50
   },
   {
@@ -104,7 +106,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     cvScore: 'CV 99.2%',
     health: { status: 'healthy', pct: 95 },
     bankrollUsdt: 9500,
-    minBet: 5,
+    minBet: MIN_WAGER_USDT,
     maxBet: 100
   }
 ];

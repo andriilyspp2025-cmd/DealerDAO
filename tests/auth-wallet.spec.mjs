@@ -52,9 +52,9 @@ async function mockSupabase(page, { restore = false, failDeposit = false, missin
       const amount = body.p_bet_amount;
       const fromLoss = won ? Math.min(state.lossPool, amount) : 0;
       const fromHouse = won ? amount - fromLoss : 0;
-      state.balance += won ? amount : -amount;
-      state.lossPool += won ? -fromLoss : amount;
-      state.house -= fromHouse;
+      state.balance = Number((state.balance + (won ? amount : -amount)).toFixed(2));
+      state.lossPool = Number((state.lossPool + (won ? -fromLoss : amount)).toFixed(2));
+      state.house = Number((state.house - fromHouse).toFixed(2));
       state.seed = seedFor(coinOutcomes[state.rounds.length + 1] || 'heads');
       data = { round_id: 'round-' + state.rounds.length, won, outcome, bet_amount: amount,
         payout_total: won ? amount * 2 : 0, new_balance: state.balance, new_loss_pool: state.lossPool,
@@ -356,7 +356,7 @@ test('invalid coin bets never reach the RPC', async ({ page }) => {
   const game = page.locator('#coin-flip');
   const flip = game.getByRole('button', { name: 'Flip Coin', exact: true });
   await expect(flip).toBeEnabled();
-  for (const value of ['0', '-1', '1.001', '100']) {
+  for (const value of ['0', '-1', '0.001', '0.009', '1.001', '100']) {
     await game.locator('#coin-bet').fill(value);
     await expect(flip).toBeDisabled();
   }
@@ -604,4 +604,68 @@ test('live and tournament controls have reactive Ukrainian translations',async({
  await expect(arena.getByRole('status')).toContainText('Зареєстровано в локальному демо');
  await page.locator('header').getByRole('button',{name:'EN',exact:true}).click();
  await expect(page.getByRole('region',{name:'Tournament arena'}).getByRole('status')).toContainText('Registered in local demo');
+});
+
+test('a 0.38-USDT player can run multiple cent coin flips with exact waterfall and live balances',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});state.balance=0.38;state.settled=0.38;
+ await page.goto('/');const game=page.locator('#coin-flip');
+ await expect(game.locator('#coin-bet')).toHaveAttribute('min','0.01');
+ for(const amount of ['$0.01','$0.05','$0.10','$1','$5','$25'])await expect(game.getByRole('button',{name:amount,exact:true})).toBeVisible();
+ await game.getByRole('button',{name:'$0.01',exact:true}).click();
+ for(const balance of [0.37,0.38,0.39]){
+  await game.getByRole('button',{name:'Flip Coin',exact:true}).click();
+  await expect(game.getByText('Updated balance: $'+balance.toFixed(2)+' USDT',{exact:true})).toBeVisible();
+  await expect(game.getByRole('button',{name:'Flip Coin',exact:true})).toBeEnabled();
+  await expect(page.locator('header').getByRole('button',{name:'$'+balance.toFixed(2)+' USDT',exact:true})).toBeVisible();
+ }
+ expect(state.lossPool).toBe(0);expect(state.house).toBe(99999.99);expect(state.rounds).toHaveLength(3);
+ expect(state.calls.filter(c=>c.path.endsWith('/play_coin_flip')).every(c=>c.body.p_bet_amount===0.01)).toBe(true);
+});
+
+for(const slug of ['blackjack-vip','blackjack-classic','roulette-european','roulette-speed','baccarat-squeeze','holdem-nolimit']){
+ test('micro wager settles and verifies '+slug+' from a 0.38-USDT balance',async({page})=>{
+  const state=await mockSupabase(page,{restore:true});state.balance=0.38;state.settled=0.38;
+  const {evaluateRound,sha,gameForRoom}=await import('../src/lib/games/liveGames.ts');
+  const seed='micro-room-vector',commitment=await sha(seed);let amount;
+  await page.route('**/rest/v1/game_rounds*',route=>route.fulfill({json:[]}));
+  await page.route('**/rest/v1/rooms*',route=>route.fulfill({json:[{id:slug,min_bet_usdt:0.01,max_bet_usdt:500,dealer_bankroll_usdt:50000}]}));
+  await page.route('**/rest/v1/rpc/live_room_commitment',route=>route.fulfill({json:{server_seed_hash:commitment,nonce:0}}));
+  await page.route('**/rest/v1/rpc/play_live_room_round',async route=>{
+   const body=route.request().postDataJSON();amount=body.p_wager_usdt;expect(amount).toBe(0.01);
+   const result=await evaluateRound(gameForRoom(slug),body.p_bet_choice,seed,body.p_client_seed,0);
+   const payout=Math.floor(Math.round(amount*100)*Math.round(result.payout_multiplier*100)/100)/100;
+   state.balance=Number((state.balance-amount+payout).toFixed(2));
+   await route.fulfill({json:{...result,round_id:'micro-live',server_seed:seed,server_seed_hash:commitment,client_seed:body.p_client_seed,nonce:0,wager_usdt:amount,payout_usdt:payout,balance_usdt:state.balance}});
+  });
+  await page.goto('/room/'+slug);const terminal=page.getByRole('region',{name:'Live table terminal'});
+  for(const chip of ['$0.01','$0.10','$1','$5','$25','$100'])await expect(terminal.getByRole('button',{name:chip,exact:true})).toBeVisible();
+  await expect(terminal.locator('input[type=number]')).toHaveAttribute('min','0.01');
+  await terminal.getByRole('button',{name:'$0.01',exact:true}).click();
+  await terminal.getByRole('button',{name:'Place Bet & Deal',exact:true}).click();
+  await expect(terminal.getByText('SHA-256 proof verified',{exact:true})).toBeVisible();
+  await expect(page.locator('header').getByRole('button',{name:'$'+state.balance.toFixed(2)+' USDT',exact:true})).toBeVisible();
+  expect(amount).toBe(0.01);
+ });
+}
+
+test('five-cent withdrawal validates cents and translates its minimum from a 0.38-USDT wallet',async({page})=>{
+ const state=await mockSupabase(page,{restore:true});state.balance=0.38;state.settled=0.38;let submitted=0;
+ await page.route('**/.netlify/functions/process-withdrawal',route=>{
+  const body=route.request().postDataJSON();
+  if(body.action==='limits')return route.fulfill({json:{daily_limit:100,used_today:submitted?0.05:0,offrampEnabled:false}});
+  expect(body.amount).toBe(0.05);submitted++;state.balance=0.33;
+  return route.fulfill({json:{status:'completed',transactionId:'micro-withdrawal',txHash:'0x'+'e'.repeat(64)}});
+ });
+ await page.goto('/');await page.locator('header').getByRole('button',{name:'$0.38 USDT',exact:true}).click();
+ await page.getByRole('button',{name:'Withdraw',exact:true}).click();
+ const panel=page.getByRole('region',{name:/^(Withdraw funds|Вивести кошти)$/}),button=panel.getByRole('button',{name:'Withdraw USDT (Polygon)',exact:true});
+ await expect(panel.locator('#withdraw-amount')).toHaveAttribute('min','0.05');
+ await panel.locator('#withdraw-address').fill('0x'+'2'.repeat(40));
+ for(const bad of ['0.04','0.051']){await panel.locator('#withdraw-amount').fill(bad);await expect(button).toBeDisabled();}
+ await panel.locator('#withdraw-amount').fill('0.05');await expect(button).toBeEnabled();
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('dealerdao:langchange',{detail:'uk'})));
+ await expect(panel).toContainText('Мінімальне криптовиведення: $0.05 USDT.');
+ await page.evaluate(()=>window.dispatchEvent(new CustomEvent('dealerdao:langchange',{detail:'en'})));
+ await button.click();await expect(panel.getByText('Withdrawal completed.')).toBeVisible();
+ await expect(page.locator('header').getByRole('button',{name:'$0.33 USDT',exact:true})).toBeVisible();expect(submitted).toBe(1);
 });

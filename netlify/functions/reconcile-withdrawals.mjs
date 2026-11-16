@@ -12,6 +12,7 @@ export async function handler() {
     if (!supabaseUrl || !serviceKey)
       throw new Error("Missing service configuration");
     const admin = createServerSupabaseClient(supabaseUrl, serviceKey);
+    // Reuse the same ordered failover pool as interactive withdrawals.
     const { publicClient, walletClient } = withdrawalClients(process.env);
     if ((await publicClient.getChainId()) !== 137)
       throw new Error("Polygon Mainnet required");

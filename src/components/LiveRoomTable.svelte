@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MIN_WAGER_USDT, LIVE_ROOM_CHIPS } from "../lib/limits";
   import { playerText, playerErrorMessage } from "../i18n/player";
   import { onMount, untrack } from "svelte";
   import { get } from "svelte/store";
@@ -38,7 +39,7 @@
   });
   let valid = $derived(
     Number.isFinite(wager) &&
-      wager >= Number(room?.min_bet_usdt ?? 1) &&
+      wager >= Number(room?.min_bet_usdt ?? MIN_WAGER_USDT) &&
       wager <= Number(room?.max_bet_usdt ?? 500) &&
       Math.abs(wager * 100 - Math.round(wager * 100)) < 1e-7,
   );
@@ -209,19 +210,19 @@
   <p class="text-sm text-gray-300">
     {$playerText("Your balance: $")}{$playerText($balance.toFixed(2))}
     {$playerText("USDT · Limits: $")}{$playerText(
-      room?.min_bet_usdt ?? 1,
+      room?.min_bet_usdt ?? MIN_WAGER_USDT,
     )}–${$playerText(room?.max_bet_usdt ?? 500)}
   </p>
   <fieldset disabled={busy} class="space-y-4">
     <div class="flex flex-wrap gap-2">
-      {#each [1, 5, 25, 100] as chip}<button
+      {#each LIVE_ROOM_CHIPS as chip}<button
           type="button"
           class="btn-secondary"
           onclick={() =>
             (wager = Math.min(
               Number(room?.max_bet_usdt ?? 500),
-              Math.max(Number(room?.min_bet_usdt ?? 1), chip),
-            ))}>${$playerText(chip)}</button
+              Math.max(Number(room?.min_bet_usdt ?? MIN_WAGER_USDT), chip),
+            ))}>${$playerText(chip < 1 ? chip.toFixed(2) : chip)}</button
         >{/each}
     </div>
     <label for={"wager-" + roomId} class="form-label"
@@ -230,14 +231,17 @@
       id={"wager-" + roomId}
       class="input-base"
       type="number"
-      min={room?.min_bet_usdt ?? 1}
+      min={room?.min_bet_usdt ?? MIN_WAGER_USDT}
       max={room?.max_bet_usdt ?? 500}
       step="0.01"
       bind:value={wager}
       onchange={() =>
         (wager = Math.min(
           Number(room?.max_bet_usdt ?? 500),
-          Math.max(Number(room?.min_bet_usdt ?? 1), Number(wager) || 1),
+          Math.max(
+            Number(room?.min_bet_usdt ?? MIN_WAGER_USDT),
+            Number(wager) || MIN_WAGER_USDT,
+          ),
         ))}
     />
     <div class="flex flex-wrap gap-2">

@@ -53,7 +53,7 @@ Public HTTP functions use **POST**, with OPTIONS preflight, JSON responses, and 
 | `reconcile-withdrawals` | **Scheduled every five minutes**: reconcile durable signed transactions and release expired, unsigned reservations when safe. |
 | `sign-in-with-nickname` | Privately resolve a nickname and authenticate the supplied password through Supabase Auth before returning a session. |
 
-Shared helpers normalize `SUPABASE_URL || PUBLIC_SUPABASE_URL`, service credentials, the custody mnemonic, and `POLYGON_RPC_URL`. The server Supabase factory preserves native WebSocket support or installs an HTTP-only compatibility transport before client creation; browser Realtime remains enabled.
+Shared helpers normalize `SUPABASE_URL || PUBLIC_SUPABASE_URL`, service credentials, the custody mnemonic, and an ordered Polygon RPC failover pool. The pool starts with `POLYGON_RPC_URL` when configured, followed by PublicNode, 1RPC, dRPC and polygon-rpc.com; see [RPC resilience](docs/micro-limits-and-rpc.md#ordered-rpc-pool). The server Supabase factory preserves native WebSocket support or installs an HTTP-only compatibility transport before client creation; browser Realtime remains enabled.
 
 ### Custodial ledger and wallet branches
 
@@ -81,7 +81,7 @@ Game movements between ledger pools do not automatically sweep tokens between th
 
 - **Fiat on-ramp:** embedded Onramper buy checkout with a pending transaction UUID. Iframe messages only trigger refreshes; verified server settlement controls credit.
 - **Direct deposits:** Polygon **USDT and native USDC**, checked against allowlisted contracts, the owner's address, canonical receipts, and **12 confirmations**. USDC is booked at nominal 1:1 USDT; credits truncate to cents. USDC.e and other chains/contracts are unsupported.
-- **Crypto withdrawals:** automated ERC-20 **USDT** payouts to external Polygon addresses, minimum **1 USDT** with cent precision, with persistent request IDs, signer leases, durable signed transactions recorded before broadcast, and scheduled reconciliation. Active and house signers require real USDT and POL for gas.
+- **Crypto withdrawals:** automated ERC-20 **USDT** payouts to external Polygon addresses, minimum **0.05 USDT** with cent precision, with persistent request IDs, signer leases, durable signed transactions recorded before broadcast, and scheduled reconciliation. Active and house signers require real USDT and POL for gas.
 - **Card off-ramp:** an Onramper sell-mode widget, available withdrawal balance, and a capability fallback when the merchant key is not approved. Payouts follow the provider's eligibility/KYC flow. The widget does not automatically send custody funds to the provider; users follow its instructions and use the crypto withdrawal path when funding is required.
 - **Rolling 24-hour limits:** usage includes pending, processing, and completed external withdrawals; failed/refunded withdrawals release the allowance.
 
@@ -95,11 +95,11 @@ Limits come from trusted Auth/KYC records, not editable profile tiers. Full 2FA 
 
 ### Provably Fair Coin Flip
 
-A SHA-256 commitment fixes the hidden seed before the wager. After settlement, the revealed seed lets the browser verify the commitment and outcome. Wins pay **2× gross**, including the stake; losses route into the player's isolated loss pool. Profit recovery draws from that pool first and then the house treasury, under wallet/treasury row locks. The player-facing widget exposes balance, results, and a collapsible fairness proof.
+A SHA-256 commitment fixes the hidden seed before the wager. The minimum wager is **0.01 USDT**, with micro-stake chip presets. After settlement, the revealed seed lets the browser verify the commitment and outcome. Wins pay **2× gross**, including the stake; losses route into the player's isolated loss pool. Profit recovery draws from that pool first and then the house treasury, under wallet/treasury row locks. The player-facing widget exposes balance, results, and a collapsible fairness proof.
 
 ### Interactive live dealer rooms — `/live-rooms` and `/room/[id]`
 
-Six canonical rooms cover Blackjack VIP/Classic, European/Speed Roulette, Baccarat Squeeze, and No-Limit Hold'em. The terminal offers wager controls, a CV telemetry HUD, round history, revealed seeds, and independent browser replay. Atomic solvency checks reject a wager when the dealer reserve cannot cover its maximum net win.
+Six canonical rooms cover Blackjack VIP/Classic, European/Speed Roulette, Baccarat Squeeze, and No-Limit Hold'em. All six canonical rooms accept wagers from **0.01 USDT**. The terminal offers micro-stake controls, a CV telemetry HUD, round history, revealed seeds, and independent browser replay. Atomic solvency checks reject a wager when the dealer reserve cannot cover its maximum net win.
 
 | Game | Implemented settlement rules |
 | --- | --- |
@@ -108,7 +108,7 @@ Six canonical rooms cover Blackjack VIP/Classic, European/Speed Roulette, Baccar
 | Baccarat Squeeze | Natural and third-card tableau rules; player **2×**, banker **1.95×**, tie **9×**; main-hand ties push. |
 | No-Limit Hold'em room | Heads-up, best-five-of-seven showdown evaluation, including wheel straights, kickers, and split pots; winning main bet **2×** gross. |
 
-The CV HUD currently shows **simulated recognition telemetry derived from the generated outcome**; live camera/CV ingestion is not connected. Blackjack is an automatic main-bet terminal, and the Hold'em room implements a showdown rather than a full multi-street no-limit engine. Initial spendable dealer bankrolls are zero and require operator funding. See [game rules and backing](docs/live-rooms-and-tournaments.md).
+The CV HUD currently shows **simulated recognition telemetry derived from the generated outcome**; live camera/CV ingestion is not connected. Blackjack is an automatic main-bet terminal, and the Hold'em room implements a showdown rather than a full multi-street no-limit engine. Production room bankrolls require backed operator funding. Migration 0011 can seed 50,000-USDT room reserves only in an explicitly enabled, isolated sandbox; see [micro-stakes operations](docs/micro-limits-and-rpc.md). See [game rules and backing](docs/live-rooms-and-tournaments.md).
 
 ### Tournaments arena — `/tournaments`
 
@@ -118,7 +118,7 @@ The CV HUD currently shows **simulated recognition telemetry derived from the ge
 - **Reserved prizes:** position payouts are **45% / 27% / 18% / 5% / 5%**. Funded registration debits the buy-in once; prize claims credit the caller once under locks and unique ledger references.
 - **Explicit demo mode:** seeded showcase competitors, chips, and prizes are virtual. Operators activate funded events from existing reserves. Bounties are counts, with separate cash-bounty funding, cancellation/refund policies, and unclaimed-prize closeout left for further implementation.
 
-## 4. Repository Structure & Database Migrations (0001–0010)
+## 4. Repository Structure & Database Migrations (0001–0011)
 
 ```text
 DealerDAO/
@@ -167,8 +167,9 @@ DealerDAO/
 | `0008_real_polygon_withdrawals.sql` | Processing status, rolling limits, reservations, signer leases, durable withdrawal jobs, finalization and safe refunds. |
 | `0009_live_rooms_and_tournaments.sql` | Canonical room metadata, funded reserves, game evaluators/proofs, tournaments, entries, seeds, buy-ins and prizes. |
 | `0010_codebase_audit_hardening.sql` | Complete ledger types, game/tournament references and unique claim lanes, consistent withdrawal locks, stricter RLS/profile privileges, private nickname lookup, and pinned SECURITY DEFINER search paths. |
+| `0011_micro_limits_and_rpc_resilience.sql` | Cent-level wager/round constraints, five-cent withdrawal minimum, canonical room limits, and service-only 50,000-USDT sandbox reserve seeding. RPC failover is implemented in the matching application release. |
 
-**Fresh database:** apply every migration in numerical order. **Existing database:** inspect its migration history and apply only pending migrations. Preserve explicit transaction/COMMIT boundaries, especially enum additions in 0008/0010. Reapplying an older function migration after 0010 can undo hardening. Detailed application and rollout steps are in [DEPLOY.md](DEPLOY.md).
+**Fresh database:** apply every migration in numerical order. **Existing database:** inspect its migration history and apply only pending migrations. Preserve explicit transaction/COMMIT boundaries, especially enum additions in 0008/0010. Apply 0011 after 0010. Reapplying an older function migration after 0010 can undo hardening. Detailed application and rollout steps are in [DEPLOY.md](DEPLOY.md).
 
 ## 5. Local Development, Environment Variables & Testing
 
@@ -215,7 +216,7 @@ Configure secrets with Netlify **Functions scope**, separately from build-only p
 | `SUPABASE_URL` | `https://<your-project-ref>.supabase.co`; uses sanitized `PUBLIC_SUPABASE_URL` when absent. |
 | `SUPABASE_SERVICE_ROLE_KEY` | `<your-service-role-key>`; required for privileged HTTP and scheduled operations. |
 | `WALLET_MASTER_MNEMONIC` | Dedicated BIP-39 phrase, generated privately and backed up; stable custody input for funded deployments. |
-| `POLYGON_RPC_URL` | Polygon Mainnet RPC URL; defaults to `https://polygon-rpc.com`. Provider tokens in a custom URL are secrets. |
+| `POLYGON_RPC_URL` | Optional dedicated Polygon Mainnet RPC URL, followed by four public fallback endpoints. Provider tokens in a custom URL are secrets. |
 | `ONRAMP_WEBHOOK_SECRET` | Secret for the configured Onramper HMAC-SHA256 callback contract. |
 | `ALCHEMY_WEBHOOK_SIGNING_KEY` | Optional Alchemy activity-webhook signing key. |
 | `MORALIS_WEBHOOK_SECRET` | Optional Moralis Streams signing secret. |
@@ -231,7 +232,7 @@ Netlify supplies `URL`, `DEPLOY_URL`, and `DEPLOY_PRIME_URL` for site/CORS conte
 npm run dev          # Astro development server
 npm run check        # Svelte / TypeScript diagnostics
 npm run test:unit    # Offline custody, serverless, accounting-client and proof tests
-npm run test:sql     # Full 0001–0010 chain and settlement/concurrency tests in Docker
+npm run test:sql     # Full 0001–0011 chain and settlement/concurrency tests in Docker
 npm run build        # Static production output in dist/
 npm run preview      # Preview the static build
 ```
@@ -256,4 +257,4 @@ For an existing system Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/
 
 Follow [DEPLOY.md](DEPLOY.md) for migration order, environment scopes, Auth/Realtime setup, provider signatures, custody funding and smoke tests. The [0010 audit report](docs/codebase-audit.md) records the tested baseline, dependency advisories and remaining integration work. Passing local tests does not verify live merchant approval, camera/CV ingestion, chain liquidity or complete production readiness.
 
-Further references: [HD custody](docs/hd-wallet-custody.md), [deposit/withdrawal operations](docs/real-payment-gateway.md), [live rooms and tournaments](docs/live-rooms-and-tournaments.md), and [audit findings](docs/codebase-audit.md).
+Further references: [micro-stakes and RPC resilience](docs/micro-limits-and-rpc.md), [HD custody](docs/hd-wallet-custody.md), [deposit/withdrawal operations](docs/real-payment-gateway.md), [live rooms and tournaments](docs/live-rooms-and-tournaments.md), and [audit findings](docs/codebase-audit.md).

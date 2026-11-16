@@ -1,9 +1,11 @@
+import { MIN_WITHDRAWAL_USDT } from "../../src/lib/limits.ts";
 import { postEndpoint } from "./lib/http.mjs";
 import { randomUUID } from "node:crypto";
 import {
   createPublicClient,
   createWalletClient,
   http,
+  fallback,
   isAddress,
   parseUnits,
   encodeFunctionData,
@@ -24,10 +26,34 @@ const abi = parseAbi([
   "function transfer(address,uint256) returns (bool)",
 ]);
 export function withdrawalClients(env) {
-  const transport = http(serverConfig(env).polygonRpc, {
-    timeout: 10000,
-    retryCount: 0,
-  });
+  const pool = fallback(
+    serverConfig(env).polygonRpcUrls.map((url) =>
+      http(url, {
+        timeout: 10_000,
+        retryCount: 0,
+      }),
+    ),
+    { retryCount: 0, rank: false },
+  );
+  const transport = (options) => {
+    const configured = pool(options);
+    return {
+      ...configured,
+      request: async (request, requestOptions) => {
+        try {
+          return await configured.request(request, requestOptions);
+        } catch (error) {
+          const unavailable = (cause) =>
+            ["HttpRequestError", "TimeoutError", "SocketClosedError"].includes(
+              cause?.name,
+            );
+          if (unavailable(error) || error?.walk?.(unavailable))
+            throw new Error("Polygon RPC unavailable");
+          throw error;
+        }
+      },
+    };
+  };
   return {
     publicClient: createPublicClient({ chain: polygon, transport }),
     walletClient: createWalletClient({ chain: polygon, transport }),
@@ -153,7 +179,7 @@ export function createWithdrawalHandler({
         /^0x0{40}$/i.test(body.destinationAddress) ||
         typeof body.amount !== "number" ||
         !Number.isFinite(body.amount) ||
-        body.amount < 1 ||
+        body.amount < MIN_WITHDRAWAL_USDT ||
         Math.abs(body.amount * 100 - Math.round(body.amount * 100)) > 1e-7 ||
         !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(
           body.requestId || "",
@@ -161,7 +187,7 @@ export function createWithdrawalHandler({
       )
         return response(400, {
           error:
-            "Provide a valid Polygon address, amount of at least 1 USDT (two decimals), and requestId",
+            "Provide a valid Polygon address, amount of at least 0.05 USDT (two decimals), and requestId",
         });
       job = await rpc("prepare_withdrawal_transaction", {
         p_user_id: auth.user.id,
