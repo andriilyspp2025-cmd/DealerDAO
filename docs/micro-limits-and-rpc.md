@@ -31,24 +31,30 @@ Interactive withdrawals and scheduled reconciliation share viem `fallback(http(.
 
 A full failed pool can consume up to roughly 40 seconds with public endpoints alone, or 50 seconds with a distinct dedicated endpoint, per RPC method. Client/function deadlines can expire earlier. Deposit hash idempotency and persisted withdrawal request IDs handle uncertain responses; use the same ID when checking a pending withdrawal. Public fallbacks do not guarantee uptime or a complete operation within a function deadline.
 
-## Optional 50,000-USDT sandbox room reserves
+## Production-only migration; optional manual test fixtures
 
-**Production behavior:** applying 0011 lowers wager/withdrawal limits but preserves existing room and house reserves. It does not create playable production capital. Real tables still require backed reserves allocated through the existing funding workflow.
+Migration 0011 only changes wager/withdrawal minima and their supporting constraints/permissions. It never allocates capital, installs a funding helper, checks a sandbox flag, or seeds rooms, the treasury, or users. This holds even if an older database has `sandbox_enabled=true`. Production tables require actual backed reserves through the normal funding workflow.
 
-As selected for micro-stakes testing, automatic room seeding is available **only in an explicitly enabled, isolated sandbox database**:
+Optional virtual room funding lives exclusively in [`supabase/manual/sandbox_seed.sql`](../supabase/manual/sandbox_seed.sql), outside the migration chain. The disposable SQL test harness explicitly runs it; production migrations never do. For an isolated, unfunded sandbox only:
 
 ```sql
--- ISOLATED SANDBOX ONLY: this also enables the existing test-deposit faucet.
+-- ISOLATED TEST DATABASE ONLY: also enables the existing test-deposit faucet.
 UPDATE public.deposit_configuration SET sandbox_enabled = true WHERE id = 1;
-SELECT public.seed_sandbox_room_bankrolls();
+-- Then manually execute supabase/manual/sandbox_seed.sql in that test database.
 ```
 
-If the flag is already enabled when 0011 runs, the migration calls the helper automatically. Otherwise the helper is installed but direct calls fail until the flag is enabled. Only `service_role`/database administration can execute it; players cannot enable the configuration or call the seeder.
+The manual script refuses to run without opt-in, brings only the six canonical room reserves to at least 50,000 virtual USDT, and maintains the matching clearing liability. It preserves higher reserves and house availability, never credits players, and installs no callable helper. Running it again at target adds nothing. It creates test book capital, not real tokens or custody backing; keep its database/signers separate from funded production.
 
-The helper brings the six canonical `dealer_bankroll_usdt` values to **at least 50,000 each**, preserving higher existing amounts. It injects virtual test capital through the room funding workflow, increases dealer clearing liability by the allocated amount, and leaves house available balance unchanged after allocation. A repeated call adds zero when every room is already at target; a later explicit call can replenish reserves spent in sandbox rounds. The helper does not credit player wallets, move tokens, or establish physical custody backing.
+**If an earlier version of 0011 was already applied:** editing the migration file does not remove an existing database function or undo previous test funding. Run [`supabase/manual/remove_legacy_sandbox_helper.sql`](../supabase/manual/remove_legacy_sandbox_helper.sql) to remove the old `seed_sandbox_room_bankrolls()` entrypoint, then review/reconcile existing balances separately. The cleanup script changes no balances; do not blindly subtract test amounts from legitimate funds.
 
-Keep sandbox databases, seeds, credentials and signers separate from funded production. Do not enable this flag against a funded house: it also enables the existing test-deposit faucet and creates synthetic book capital. Disabling the flag later does not remove already-created virtual balances or make them backed; use a fresh/reconciled production database for funded operation.
+## Actionable withdrawal diagnostics
+
+Withdrawal failures expose a bounded, redacted operational reason in `error`/`reason`. Missing POL gas, insufficient estimated-fee gas and missing USDT identify the affected signer; DB signature/schema errors identify the RPC and advise applying pending migrations through 0011 and reloading the PostgREST schema cache. After a confirmed migration, a database operator can request a cache refresh with `NOTIFY pgrst, 'reload schema';`.
+
+Unexpected DB/provider messages are retained after credential, mnemonic, bearer/JWT, key/hash and URL redaction. The wallet UI displays the server's sanitized reason instead of substituting a generic error. Normal public messages still use the existing translations.
+
+Diagnostics do not change settlement safety. An unsigned reservation is released only after its refund RPC succeeds. Signed/uncertain withdrawals or an unconfirmed refund remain `processing`, preserve the same request ID and show their diagnostic alongside the retry instructions. A receipt-query timeout does not trigger an unsafe refund.
 
 ## Verification
 
-Run `npm run check`, `npm run test:unit`, `npm run test:sql`, `npm run build` and `npm run test:e2e`. SQL coverage includes a production-safe migration, sandbox opt-in/seeder permissions, all six rooms, cent-level conservation, five-cent reservation/finalization/refund, invalid precision, and migration reruns. Unit tests simulate RPC failures and verify both viem clients and the scheduled worker. Browser tests use a 0.38-USDT fixture for repeated Coin Flips, all live-room games and a 0.05-USDT withdrawal, including live balance updates and EN/UK minimum copy. Provider, chain and signer fixtures remain offline.
+Run `npm run check`, `npm run test:unit`, `npm run test:sql`, `npm run build` and `npm run test:e2e`. SQL coverage proves balance preservation with either sandbox flag value, separate manual-fixture opt-in, all six rooms, cent-level conservation, five-cent reservation/finalization/refund, invalid precision, and migration reruns. Unit tests simulate RPC failures and verify both viem clients and the scheduled worker. Browser tests use a 0.38-USDT fixture for repeated Coin Flips, all live-room games and a 0.05-USDT withdrawal, including live balance updates and EN/UK minimum copy. Provider, chain and signer fixtures remain offline.

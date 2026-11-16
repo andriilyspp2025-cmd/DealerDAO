@@ -1,22 +1,11 @@
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
-DO $$ DECLARE added NUMERIC; house_before NUMERIC; clearing_before NUMERIC; rooms_before NUMERIC; BEGIN
- ASSERT NOT EXISTS(SELECT 1 FROM public.rooms r JOIN public._micro_room_snapshot s USING(id) WHERE r.dealer_bankroll_usdt<>s.dealer_bankroll_usdt),'production migration preserves actual room reserves';
- ASSERT (SELECT balance_usdt FROM public.house_treasury WHERE id=1)=(SELECT balance_usdt FROM public._micro_house_snapshot),'production migration preserves treasury';
- ASSERT (SELECT count(*)=6 AND bool_and(min_bet_usdt=0.01 AND min_bet=0.01) FROM public.rooms WHERE id IN ('blackjack-vip','blackjack-classic','roulette-european','roulette-speed','baccarat-squeeze','holdem-nolimit')),'all six canonical rooms allow cent wagers';
- BEGIN
-  PERFORM public.seed_sandbox_room_bankrolls();
-  RAISE EXCEPTION 'sandbox seed enabled without opt-in' USING ERRCODE='XX000';
- EXCEPTION WHEN raise_exception THEN NULL; END;
- ASSERT NOT has_function_privilege('authenticated','public.seed_sandbox_room_bankrolls()','EXECUTE'),'players cannot seed room reserves';
- ASSERT NOT has_function_privilege('anon','public.seed_sandbox_room_bankrolls()','EXECUTE'),'anonymous cannot seed reserves';
- SELECT balance_usdt,dealer_clearing_liability_usdt INTO house_before,clearing_before FROM public.house_treasury WHERE id=1;
- SELECT sum(dealer_bankroll_usdt) INTO rooms_before FROM public.rooms;
- UPDATE public.deposit_configuration SET sandbox_enabled=true WHERE id=1;
- added:=public.seed_sandbox_room_bankrolls();
- ASSERT (SELECT bool_and(dealer_bankroll_usdt>=50000) FROM public.rooms),'sandbox tables immediately playable';
- ASSERT (SELECT balance_usdt=house_before AND dealer_clearing_liability_usdt=clearing_before+added FROM public.house_treasury WHERE id=1),'sandbox funding preserves house availability and updates clearing';
- ASSERT (SELECT sum(dealer_bankroll_usdt)=rooms_before+added FROM public.rooms),'only explicit virtual capital is added to sandbox reserves';
- ASSERT public.seed_sandbox_room_bankrolls()=0,'sandbox seeding is idempotent at target';
+DO $$ DECLARE added NUMERIC; BEGIN
+ ASSERT to_regprocedure('public.seed_sandbox_room_bankrolls()') IS NULL,'migration/manual fixture installs no seeding API';
+ ASSERT (SELECT count(*)=6 AND bool_and(min_bet_usdt=0.01 AND min_bet=0.01 AND dealer_bankroll_usdt>=50000) FROM public.rooms WHERE id IN ('blackjack-vip','blackjack-classic','roulette-european','roulette-speed','baccarat-squeeze','holdem-nolimit')),'explicit manual fixture backs all six test rooms';
+ SELECT sum(r.dealer_bankroll_usdt-s.dealer_bankroll_usdt) INTO added FROM public.rooms r JOIN public._micro_room_snapshot s USING(id);
+ ASSERT (SELECT balance_usdt FROM public.house_treasury WHERE id=1)=(SELECT balance_usdt FROM public._micro_house_snapshot),'manual test allocation preserves house availability';
+ ASSERT (SELECT dealer_clearing_liability_usdt FROM public.house_treasury WHERE id=1)=(SELECT dealer_clearing_liability_usdt+added FROM public._micro_house_snapshot),'manual test allocation aligns clearing';
+ ASSERT NOT EXISTS(SELECT 1 FROM public.wallets w JOIN public._micro_wallet_snapshot s USING(id) WHERE ROW(w.balance_usdt,w.loss_pool_usdt,w.onchain_settled_usdt,w.unsettled_delta_usdt) IS DISTINCT FROM ROW(s.balance_usdt,s.loss_pool_usdt,s.onchain_settled_usdt,s.unsettled_delta_usdt)),'manual room fixture never credits players';
 END $$;
 DO $$ DECLARE uid UUID:=auth.uid();r JSONB;h TEXT;seed TEXT;outcome TEXT;pick TEXT;idx INT;total NUMERIC;before_house NUMERIC;bad NUMERIC; BEGIN
  UPDATE public.wallets SET balance_usdt=0.38,loss_pool_usdt=0 WHERE user_id=uid;
@@ -84,8 +73,8 @@ DO $$ DECLARE uid UUID:=auth.uid();r JSONB;rid UUID:=gen_random_uuid();lease UUI
  ASSERT (SELECT balance_usdt=0.33 AND unsettled_delta_usdt=balance_usdt-onchain_settled_usdt FROM public.wallets WHERE user_id=uid),'micro refund/delta remain exact';
  ASSERT NOT has_function_privilege('authenticated','public.prepare_withdrawal_transaction(uuid,text,numeric,uuid)','EXECUTE'),'micro withdrawals remain service-only';
 END $$;
--- Restore sandbox target, then save exact state for a migration rerun.
-SELECT public.seed_sandbox_room_bankrolls();
-TRUNCATE public._micro_room_snapshot,public._micro_house_snapshot;
+-- Save exact post-game state: rerunning 0011 must not replenish any funds.
+TRUNCATE public._micro_room_snapshot,public._micro_house_snapshot,public._micro_wallet_snapshot;
 INSERT INTO public._micro_room_snapshot SELECT id,dealer_bankroll_usdt FROM public.rooms;
 INSERT INTO public._micro_house_snapshot SELECT balance_usdt,dealer_clearing_liability_usdt FROM public.house_treasury WHERE id=1;
+INSERT INTO public._micro_wallet_snapshot SELECT id,balance_usdt,loss_pool_usdt,onchain_settled_usdt,unsettled_delta_usdt FROM public.wallets;

@@ -71,6 +71,7 @@
     if (!result.ok)
       throw Object.assign(new Error(json.error || "Withdrawal failed"), {
         terminal: json.status === "failed" || result.status === 400,
+        withdrawalReason: typeof json.error === "string",
       });
     return json;
   }
@@ -106,9 +107,13 @@
         limits = data;
         limitsReady = true;
       }
-    } catch {
+    } catch (err) {
       if (get(session)?.id === id)
-        error = "Withdrawal limits unavailable. Please reopen this tab.";
+        error =
+          err instanceof Error &&
+          (err as { withdrawalReason?: boolean }).withdrawalReason
+            ? err.message
+            : "Withdrawal limits unavailable. Please reopen this tab.";
     }
   }
   async function withdraw() {
@@ -142,7 +147,11 @@
       if (get(session)?.id === id) limits = latest;
     } catch (err) {
       if (get(session)?.id === id) {
-        error = playerErrorMessage(err);
+        error =
+          err instanceof Error &&
+          (err as { withdrawalReason?: boolean }).withdrawalReason
+            ? err.message
+            : playerErrorMessage(err);
         if ((err as { terminal?: boolean }).terminal) {
           request = null;
           sessionStorage.removeItem("withdrawal:" + id);

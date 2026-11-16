@@ -108,7 +108,7 @@ Six canonical rooms cover Blackjack VIP/Classic, European/Speed Roulette, Baccar
 | Baccarat Squeeze | Natural and third-card tableau rules; player **2×**, banker **1.95×**, tie **9×**; main-hand ties push. |
 | No-Limit Hold'em room | Heads-up, best-five-of-seven showdown evaluation, including wheel straights, kickers, and split pots; winning main bet **2×** gross. |
 
-The CV HUD currently shows **simulated recognition telemetry derived from the generated outcome**; live camera/CV ingestion is not connected. Blackjack is an automatic main-bet terminal, and the Hold'em room implements a showdown rather than a full multi-street no-limit engine. Production room bankrolls require backed operator funding. Migration 0011 can seed 50,000-USDT room reserves only in an explicitly enabled, isolated sandbox; see [micro-stakes operations](docs/micro-limits-and-rpc.md). See [game rules and backing](docs/live-rooms-and-tournaments.md).
+The CV HUD currently shows **simulated recognition telemetry derived from the generated outcome**; live camera/CV ingestion is not connected. Blackjack is an automatic main-bet terminal, and the Hold'em room implements a showdown rather than a full multi-street no-limit engine. Production room bankrolls require backed operator funding. Migration 0011 changes limits only and never seeds capital. Optional isolated test fixtures live outside migrations; see [micro-stakes operations](docs/micro-limits-and-rpc.md). See [game rules and backing](docs/live-rooms-and-tournaments.md).
 
 ### Tournaments arena — `/tournaments`
 
@@ -140,6 +140,7 @@ DealerDAO/
 ├── netlify/functions/         # Six HTTP/scheduled entrypoints
 │   └── lib/                   # Shared Supabase, HTTP and deposit-verification helpers
 ├── supabase/migrations/       # Ordered schema, RPC and hardening migrations
+├── supabase/manual/           # Explicit manual test fixtures and legacy-helper cleanup
 ├── tests/
 │   ├── unit/                  # Offline runtime, proof and custody tests
 │   ├── sql/                   # Disposable PostgreSQL migration/settlement tests
@@ -167,7 +168,7 @@ DealerDAO/
 | `0008_real_polygon_withdrawals.sql` | Processing status, rolling limits, reservations, signer leases, durable withdrawal jobs, finalization and safe refunds. |
 | `0009_live_rooms_and_tournaments.sql` | Canonical room metadata, funded reserves, game evaluators/proofs, tournaments, entries, seeds, buy-ins and prizes. |
 | `0010_codebase_audit_hardening.sql` | Complete ledger types, game/tournament references and unique claim lanes, consistent withdrawal locks, stricter RLS/profile privileges, private nickname lookup, and pinned SECURITY DEFINER search paths. |
-| `0011_micro_limits_and_rpc_resilience.sql` | Cent-level wager/round constraints, five-cent withdrawal minimum, canonical room limits, and service-only 50,000-USDT sandbox reserve seeding. RPC failover is implemented in the matching application release. |
+| `0011_micro_limits_and_rpc_resilience.sql` | Cent-level wager/round constraints, five-cent withdrawal minimum, canonical room minimum metadata, without any capital allocation or sandbox helpers. RPC failover is implemented in the matching application release. |
 
 **Fresh database:** apply every migration in numerical order. **Existing database:** inspect its migration history and apply only pending migrations. Preserve explicit transaction/COMMIT boundaries, especially enum additions in 0008/0010. Apply 0011 after 0010. Reapplying an older function migration after 0010 can undo hardening. Detailed application and rollout steps are in [DEPLOY.md](DEPLOY.md).
 

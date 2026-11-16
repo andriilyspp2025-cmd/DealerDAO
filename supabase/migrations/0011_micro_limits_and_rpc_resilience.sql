@@ -1,5 +1,5 @@
--- Micro-stakes and guarded sandbox room funding. RPC failover is application-side.
--- No live assets move and no production room bankroll is seeded by default.
+-- Production micro-stakes limits only. RPC failover is application-side.
+-- This migration does not allocate capital or change any existing balance.
 BEGIN;
 ALTER TABLE public.rooms ALTER COLUMN min_bet_usdt SET DEFAULT 0.01;
 UPDATE public.rooms SET min_bet_usdt=0.01,min_bet=0.01 WHERE id IN
@@ -144,41 +144,9 @@ BEGIN
  RETURN jsonb_build_object('transaction_id',t.id,'status',t.status,'tx_hash',t.tx_hash,'destination_address',t.destination_address,'amount',t.crypto_amount,'wallet_address',w.wallet_address,'loss_wallet_address',w.loss_wallet_address,'derivation_index',w.derivation_index,'onchain_settled_usdt',w.onchain_settled_usdt);
 END $$;
 
--- Explicit opt-in for isolated, unfunded sandbox databases only.
--- Virtual test capital is allocated through the existing room funding RPC, so
--- room reserves and dealer clearing liability stay aligned. House availability
--- is unchanged after allocation. This helper never tops up player wallets.
-CREATE OR REPLACE FUNCTION public.seed_sandbox_room_bankrolls() RETURNS NUMERIC
-LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,extensions AS $$
-DECLARE r RECORD; added NUMERIC:=0; enabled BOOLEAN;
-BEGIN
- SELECT sandbox_enabled INTO enabled FROM public.deposit_configuration WHERE id=1 FOR SHARE;
- IF NOT coalesce(enabled,false) THEN RAISE EXCEPTION 'Sandbox room funding disabled'; END IF;
- PERFORM 1 FROM public.rooms WHERE id IN
-  ('blackjack-vip','blackjack-classic','roulette-european','roulette-speed','baccarat-squeeze','holdem-nolimit')
-  ORDER BY id FOR UPDATE;
- PERFORM 1 FROM public.house_treasury WHERE id=1 FOR UPDATE;
- FOR r IN SELECT id,greatest(50000-dealer_bankroll_usdt,0) AS shortfall FROM public.rooms WHERE id IN
-  ('blackjack-vip','blackjack-classic','roulette-european','roulette-speed','baccarat-squeeze','holdem-nolimit')
-  ORDER BY id LOOP
-  IF r.shortfall>0 THEN
-   UPDATE public.house_treasury SET balance_usdt=balance_usdt+r.shortfall WHERE id=1;
-   PERFORM public.fund_live_room(r.id,r.shortfall);
-   added:=added+r.shortfall;
-  END IF;
- END LOOP;
- RETURN added;
-END $$;
-REVOKE ALL ON FUNCTION public.seed_sandbox_room_bankrolls() FROM PUBLIC,anon,authenticated;
-GRANT EXECUTE ON FUNCTION public.seed_sandbox_room_bankrolls() TO service_role;
 -- Preserve the hardened function privileges explicitly on upgrades and reruns.
 REVOKE ALL ON FUNCTION public.play_coin_flip(UUID,NUMERIC,TEXT,TEXT),public.play_live_room_round(TEXT,TEXT,NUMERIC,TEXT,TEXT) FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.play_coin_flip(UUID,NUMERIC,TEXT,TEXT),public.play_live_room_round(TEXT,TEXT,NUMERIC,TEXT,TEXT) TO authenticated;
 REVOKE ALL ON FUNCTION public.prepare_withdrawal_transaction(UUID,TEXT,NUMERIC,UUID) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.prepare_withdrawal_transaction(UUID,TEXT,NUMERIC,UUID) TO service_role;
-DO $$ BEGIN
- IF coalesce((SELECT sandbox_enabled FROM public.deposit_configuration WHERE id=1),false) THEN
-  PERFORM public.seed_sandbox_room_bankrolls();
- END IF;
-END $$;
 COMMIT;

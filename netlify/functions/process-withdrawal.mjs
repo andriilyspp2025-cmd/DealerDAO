@@ -1,5 +1,9 @@
 import { MIN_WITHDRAWAL_USDT } from "../../src/lib/limits.ts";
 import { postEndpoint } from "./lib/http.mjs";
+import {
+  withdrawalRpc,
+  withdrawalFailureReason,
+} from "./lib/withdrawal-errors.mjs";
 import { randomUUID } from "node:crypto";
 import {
   createPublicClient,
@@ -48,7 +52,7 @@ export function withdrawalClients(env) {
               cause?.name,
             );
           if (unavailable(error) || error?.walk?.(unavailable))
-            throw new Error("Polygon RPC unavailable");
+            throw new Error("Polygon RPC unavailable", { cause: error });
           throw error;
         }
       },
@@ -67,16 +71,14 @@ export async function settleSignedWithdrawal(
   job,
   record,
 ) {
-  const rpc = async (name, args) => {
-    const r = await admin.rpc(name, args);
-    if (r.error) throw new Error(r.error.message);
-    return r.data;
-  };
+  const rpc = (name, args) => withdrawalRpc(admin, name, args);
+  let broadcastError;
   try {
     await walletClient.sendRawTransaction({
       serializedTransaction: record.signed_transaction,
     });
-  } catch {
+  } catch (error) {
+    broadcastError = error;
     /* It may already be accepted. Reconcile by the pre-recorded hash. */
   }
   let receipt;
@@ -84,8 +86,14 @@ export async function settleSignedWithdrawal(
     receipt = await publicClient.getTransactionReceipt({
       hash: record.tx_hash,
     });
-  } catch {
-    return { status: "processing" };
+  } catch (error) {
+    return {
+      status: "processing",
+      diagnostic:
+        error?.name === "TransactionReceiptNotFoundError"
+          ? broadcastError
+          : error,
+    };
   }
   if (receipt.transactionHash?.toLowerCase() !== record.tx_hash.toLowerCase())
     return { status: "processing" };
@@ -140,19 +148,18 @@ export function createWithdrawalHandler({
     let admin,
       job,
       lease,
+      derivedMnemonic = "",
       signed = false;
-    const rpc = async (name, args) => {
-      const r = await admin.rpc(name, args);
-      if (r.error) throw new Error(r.error.message);
-      return r.data;
-    };
-    const pending = () =>
+    const rpc = (name, args) => withdrawalRpc(admin, name, args);
+    const reasonFor = (error) =>
+      withdrawalFailureReason(error, env, event, [derivedMnemonic]);
+    const pending = (reason = "") =>
       response(202, {
         status: "processing",
         transactionId: job?.transaction_id,
         txHash: job?.tx_hash,
-        message:
-          "Withdrawal reserved. Retry this request to check settlement; do not create a new request.",
+        ...(reason ? { reason } : {}),
+        message: `${reason ? reason + " " : ""}Withdrawal reserved. Retry this request to check settlement; do not create a new request.`,
       });
     try {
       const { serviceKey: key, supabaseUrl } = serverConfig(env);
@@ -215,19 +222,26 @@ export function createWithdrawalHandler({
         .select("*")
         .eq("transaction_id", job.transaction_id)
         .single();
-      if (read.error) throw new Error("Withdrawal state unavailable");
+      if (read.error)
+        throw Object.assign(
+          new Error(`Cannot read withdrawal job: ${read.error.message}`),
+          { code: read.error.code },
+        );
       let record = read.data;
       signed = !!record?.signed_transaction;
       if (!signed) {
-        const mnemonic = resolveWalletMnemonic(env.WALLET_MASTER_MNEMONIC, key);
+        derivedMnemonic = resolveWalletMnemonic(
+          env.WALLET_MASTER_MNEMONIC,
+          key,
+        );
         const active = deriveVaultAccount(
-          mnemonic,
+          derivedMnemonic,
           "active",
           job.derivation_index,
         );
         if (active.address.toLowerCase() !== job.wallet_address.toLowerCase())
           throw new Error("Vault configuration mismatch");
-        const house = deriveVaultAccount(mnemonic, "house", 0);
+        const house = deriveVaultAccount(derivedMnemonic, "house", 0);
         const houseRead = await admin
           .from("house_treasury")
           .select("wallet_address,is_hd_derived")
@@ -235,28 +249,46 @@ export function createWithdrawalHandler({
           .single();
         const amount = parseUnits(body.amount.toFixed(2), 6);
         let account, sourceActive, gas;
+        const signerFailures = [];
         for (const candidate of [active, house]) {
+          const label =
+            candidate === active ? "Active signer" : "Treasury signer";
+          if (candidate === house && houseRead.error)
+            throw Object.assign(
+              new Error(
+                `Cannot read fallback signer configuration: ${houseRead.error.message}`,
+              ),
+              { code: houseRead.error.code },
+            );
           if (
             candidate === house &&
             (!houseRead.data?.is_hd_derived ||
               houseRead.data.wallet_address.toLowerCase() !==
                 house.address.toLowerCase())
-          )
+          ) {
+            signerFailures.push(
+              `${label}: HD custody configuration is missing or mismatched.`,
+            );
             continue;
-          if (
-            (await publicClient.getBalance({ address: candidate.address })) ===
-            0n
-          )
-            continue;
-          if (
-            (await publicClient.readContract({
+          }
+          const [polBalance, usdtBalance] = await Promise.all([
+            publicClient.getBalance({ address: candidate.address }),
+            publicClient.readContract({
               address: USDT,
               abi,
               functionName: "balanceOf",
               args: [candidate.address],
-            })) < amount
-          )
-            continue;
+            }),
+          ]);
+          if (polBalance === 0n)
+            signerFailures.push(
+              `${label}: insufficient on-chain POL gas; fund the signer with POL.`,
+            );
+          if (usdtBalance < amount)
+            signerFailures.push(
+              `${label}: insufficient on-chain USDT for ${body.amount.toFixed(2)} USDT.`,
+            );
+          if (polBalance === 0n || usdtBalance < amount) continue;
           const data = encodeFunctionData({
             abi,
             functionName: "transfer",
@@ -271,17 +303,18 @@ export function createWithdrawalHandler({
           if (
             (await publicClient.getBalance({ address: candidate.address })) <
             gasLimit * gasPrice * 2n
-          )
+          ) {
+            signerFailures.push(
+              `${label}: insufficient on-chain POL gas for the estimated network fee.`,
+            );
             continue;
+          }
           account = candidate;
           sourceActive = candidate === active;
           gas = (gasLimit * 12n) / 10n;
           break;
         }
-        if (!account)
-          throw new Error(
-            "Vault USDT liquidity or POL gas unavailable; funds refunded.",
-          );
+        if (!account) throw new Error(signerFailures.join(" "));
         lease = randomUUID();
         record = await rpc("claim_withdrawal", {
           p_transaction_id: job.transaction_id,
@@ -326,7 +359,8 @@ export function createWithdrawalHandler({
         job,
         record,
       );
-      if (outcome.status === "processing") return pending();
+      if (outcome.status === "processing")
+        return pending(outcome.diagnostic ? reasonFor(outcome.diagnostic) : "");
       if (outcome.status === "failed")
         return response(409, { ...outcome, transactionId: job.transaction_id });
       const wallet = await admin
@@ -341,35 +375,24 @@ export function createWithdrawalHandler({
         newBalance: wallet.data?.balance_usdt,
       });
     } catch (error) {
-      if (job && signed) return pending();
+      const reason = reasonFor(error);
+      if (job && signed) return pending(reason);
       if (job) {
         try {
           await rpc("fail_withdrawal_transaction", {
             p_transaction_id: job.transaction_id,
-            p_reason: "Pre-broadcast failure",
+            p_reason: reason,
             p_lease: lease || null,
           });
-        } catch {
-          return pending();
+        } catch (refundError) {
+          return pending(
+            `Refund could not be confirmed. ${reason} Refund operation: ${reasonFor(refundError)}`,
+          );
         }
       }
-      const message = error?.message || "";
-      const publicErrors = new Set([
-        "Insufficient playable balance",
-        "Daily KYC withdrawal limit exceeded",
-        "Vault USDT liquidity or POL gas unavailable; funds refunded.",
-        "Withdrawal is already processing; retry later",
-        "Polygon Mainnet required",
-        "Vault configuration mismatch",
-        "Deposit wallet setup is incomplete",
-        "Request ID already used",
-        "Use an external Polygon address for withdrawals",
-      ]);
       return response(409, {
         status: "failed",
-        error: publicErrors.has(message)
-          ? message
-          : "Withdrawal unavailable; please retry later.",
+        error: reason,
         transactionId: job?.transaction_id,
       });
     }

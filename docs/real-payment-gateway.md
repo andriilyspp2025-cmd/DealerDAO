@@ -174,3 +174,5 @@ not implemented by this foundation and must not be advertised as automatic card
 withdrawals. Provider enablement cannot be inferred from a public API key alone.
 
 Current micro limits, ordered RPC fallbacks and isolated sandbox room funding are documented in [micro-limits-and-rpc.md](micro-limits-and-rpc.md).
+
+Withdrawal diagnostics retain redacted DB/RPC reasons and distinguish signer POL/USDT shortages. Signed payments and uncertain refunds remain processing; see [diagnostic and manual-fixture operations](micro-limits-and-rpc.md). Migration 0011 contains no funding or sandbox helper logic.

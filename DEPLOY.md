@@ -127,9 +127,13 @@ The example address/UUID are placeholders. Persist and reuse one request ID for 
 
 Keep signing isolated from external tools that could reuse the same account nonce outside the application lease system. Full financial operations details are in [real-payment-gateway.md](docs/real-payment-gateway.md).
 
-### Isolated sandbox room reserves
+### Separate manual test fixtures and legacy cleanup
 
-Migration 0011 preserves production reserves. In a separate unfunded sandbox, an operator can explicitly set `public.deposit_configuration.sandbox_enabled=true` and call `public.seed_sandbox_room_bankrolls()` to bring each canonical room to at least 50,000 virtual USDT. If the flag is already enabled at migration time, seeding runs automatically. It preserves higher reserves and aligns clearing liability; it does not establish chain backing. The flag also enables the existing test-deposit faucet. Do not enable it on a funded production database. See [sandbox setup and reset boundaries](docs/micro-limits-and-rpc.md#optional-50000-usdt-sandbox-room-reserves).
+Migration 0011 changes only limits and supporting checks/permissions; it never funds rooms or installs sandbox helpers, regardless of existing configuration flags. Optional virtual funding is a separate manual script, `supabase/manual/sandbox_seed.sql`, for explicitly enabled isolated, unfunded test databases. It is never executed by migration deployment. See [manual test fixture instructions](docs/micro-limits-and-rpc.md#production-only-migration-optional-manual-test-fixtures).
+
+If a previous 0011 installed `seed_sandbox_room_bankrolls()`, the revised file does not remove that deployed function retroactively. Run `supabase/manual/remove_legacy_sandbox_helper.sql` separately to remove it. That script changes no funds. Review/reconcile any previously seeded balances before funded operation; do not assume deleting a helper reverses historical allocations.
+
+Withdrawal error responses now include redacted DB/provider reasons, with distinct POL/USDT funding diagnostics and migration/cache guidance. The frontend displays these safe server messages. Signed payments and uncertain refunds retain `processing` status and their original request ID; an error diagnostic is not proof a payment can be refunded.
 
 ## 7. Validate the release
 

@@ -669,3 +669,21 @@ test('five-cent withdrawal validates cents and translates its minimum from a 0.3
  await button.click();await expect(panel.getByText('Withdrawal completed.')).toBeVisible();
  await expect(page.locator('header').getByRole('button',{name:'$0.33 USDT',exact:true})).toBeVisible();expect(submitted).toBe(1);
 });
+
+test('wallet displays safe server withdrawal diagnostics for limits and submission failures',async({page})=>{
+ await mockSupabase(page,{restore:true});let limitsFail=true;
+ const schema='Withdrawal database schema/signature unavailable. Apply pending migrations through 0011 and reload the PostgREST schema cache.';
+ const gas='Active signer: insufficient on-chain POL gas; fund the signer with POL.';
+ await page.route('**/.netlify/functions/process-withdrawal',route=>{
+  const body=route.request().postDataJSON();
+  if(body.action==='limits')return limitsFail?route.fulfill({status:409,json:{status:'failed',error:schema}}):route.fulfill({json:{daily_limit:100,used_today:0,offrampEnabled:false}});
+  return route.fulfill({status:409,json:{status:'failed',error:gas}});
+ });
+ await page.goto('/');await page.locator('header').getByRole('button',{name:'$25.00 USDT',exact:true}).click();
+ await page.getByRole('button',{name:'Withdraw',exact:true}).click();
+ const panel=page.getByRole('region',{name:'Withdraw funds'});await expect(panel.getByRole('alert')).toContainText(schema);
+ limitsFail=false;await page.getByRole('button',{name:'Deposit',exact:true}).click();await page.getByRole('button',{name:'Withdraw',exact:true}).click();
+ await panel.locator('#withdraw-address').fill('0x'+'2'.repeat(40));
+ await panel.getByRole('button',{name:'Withdraw USDT (Polygon)',exact:true}).click();
+ await expect(panel.getByRole('alert')).toContainText(gas);
+});
