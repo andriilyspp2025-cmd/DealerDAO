@@ -20,14 +20,14 @@ const { dealing, playing } = Astro.props;
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div class="card-glass bg-gradient-to-br from-surface to-gold/10 border border-dashed border-gold/30 p-8 sm:p-10 space-y-5">
         <span class="badge-gold">{dealing.badge}</span>
-        <h3 class="text-xl sm:text-2xl font-extrabold text-white">{dealing.title}</h3>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">{dealing.title}</h2>
         <p class="text-sm text-gray-300 leading-relaxed">{dealing.text}</p>
         <a href={dealing.href} class="btn-gold">{dealing.button}</a>
       </div>
 
       <div class="card-glass bg-gradient-to-br from-surface to-gold/10 border border-dashed border-gold/30 p-8 sm:p-10 space-y-5">
         <span class="badge-gold">{playing.badge}</span>
-        <h3 class="text-xl sm:text-2xl font-extrabold text-white">{playing.title}</h3>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-white">{playing.title}</h2>
         <p class="text-sm text-gray-300 leading-relaxed">{playing.text}</p>
         <a href={playing.href} class="btn-gold">{playing.button}</a>
       </div>

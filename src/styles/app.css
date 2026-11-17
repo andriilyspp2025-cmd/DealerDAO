@@ -189,7 +189,7 @@
      Badges & Pills
      ========================================================================= */
   .badge-gold {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-gold border border-gold/30;
+    @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-gold-cream border border-gold/30;
   }
 
   .badge-live {
@@ -343,7 +343,7 @@
   }
 
   .chip-risk-active {
-    @apply chip-risk bg-gold/20 border-gold text-gold shadow-gold-sm;
+    @apply chip-risk bg-gold/20 border-gold text-gold-cream shadow-gold-sm;
   }
 
   .chip-risk-inactive {

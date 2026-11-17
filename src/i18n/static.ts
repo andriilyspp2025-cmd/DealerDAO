@@ -358,6 +358,7 @@ export const EN_UK: TextMap = {
   'Your room appears in the catalogue and you earn from every verified hand.':
     'Кімната зʼявляється у каталозі, а ваш заробіток капає з кожної верифікованої роздачі.',
   'Pick a room': 'Оберіть кімнату',
+  'Bankroll health': 'Стан банкролу',
   'Filter by game, bet limits and the dealer’s bankroll health.':
     'Фільтруйте за грою, лімітами ставок та здоровʼям банкролу дилера.',
   'Top up your balance': 'Поповніть баланс',
