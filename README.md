@@ -21,7 +21,7 @@ The current implementation uses **operator-custodial HD wallets and a PostgreSQL
 | Layer | Implementation |
 | --- | --- |
 | Frontend | **Astro 5** static pages and **Svelte 5** interactive islands; TypeScript; reactive Svelte stores; bilingual **EN / UK** i18n. |
-| Design system | **Tailwind CSS 3.4**, custom luxury dark/gold components, Inter and Manrope fonts. Brand reference palette: `#0A0D0C`, `#004225`, `#C5A059`. Current semantic tokens live in [tailwind.config.mjs](tailwind.config.mjs) and [css/tokens.css](css/tokens.css), including surface/gold variants `#090909` / `#A6824A`; gateway theming uses `#0B0F0E` / `#C5A059`. |
+| Design system | **Tailwind CSS 3.4**, custom luxury dark/gold components, Inter and Manrope fonts. Brand reference palette: `#0A0D0C`, `#004225`, `#C5A059`. Current semantic tokens live in [tailwind.config.mjs](tailwind.config.mjs) and [src/styles/app.css](src/styles/app.css), including surface/gold variants `#090909` / `#A6824A`; gateway theming uses `#0B0F0E` / `#C5A059`. |
 | Backend | **Netlify Functions on Node 22**, bundled with esbuild. Shared environment sanitization, HTTP-only WebSocket compatibility, JSON/no-store responses, same-origin POST guards, and sanitized errors. |
 | Database | **Supabase PostgreSQL**, Auth, RLS, and Realtime. The migration/integration suite runs on **PostgreSQL 16**. Financial RPCs use `FOR UPDATE` locking, ownership checks, and transaction-level idempotency. |
 | Blockchain | **Polygon Mainnet, chain ID 137**; allowlisted ERC-20 receipts, canonical-block checks, and 12-confirmation settlement. `viem` handles RPC, accounts, transaction signing, and broadcast. |
@@ -147,7 +147,7 @@ DealerDAO/
 │   └── auth-wallet.spec.mjs    # Playwright auth, wallet, games and localization flows
 ├── public/                    # Files served directly: assets, fonts and legal documents
 ├── docs/                      # Architecture, audit, operations and design references
-├── css/, js/, assets/, fonts/ # Retained legacy design/prototype source assets
+├── assets/, fonts/            # Retained legacy design/prototype source assets
 ├── .env.example               # Variable names without credentials
 ├── astro.config.mjs
 ├── tailwind.config.mjs

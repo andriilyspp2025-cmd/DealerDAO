@@ -59,22 +59,6 @@
     @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg font-medium text-sm text-gray-300 bg-surface-elevated/80 border border-border hover:border-gold/40 hover:text-white active:scale-[0.98] transition-all duration-200 cursor-pointer;
   }
 
-  .btn-icon-only {
-    @apply p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer;
-  }
-
-  .btn-tab {
-    @apply py-2.5 px-3 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer;
-  }
-
-  .btn-tab-active {
-    @apply btn-tab bg-gold/20 border-gold text-gold shadow-gold-sm;
-  }
-
-  .btn-tab-inactive {
-    @apply btn-tab bg-black/40 border-border text-gray-400 hover:text-white;
-  }
-
   /* =========================================================================
      Cards, Panels & Boxes
      ========================================================================= */
@@ -150,10 +134,6 @@
     @apply w-full bg-black/40 border border-border rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold transition-colors;
   }
 
-  .select-base {
-    @apply input-base cursor-pointer;
-  }
-
   .form-label {
     @apply block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5;
   }
@@ -173,18 +153,6 @@
     @apply alert-box bg-accent-green/15 text-accent-green border-accent-green/30;
   }
 
-  .alert-warning {
-    @apply alert-box bg-amber-500/15 text-amber-300 border-amber-500/30;
-  }
-
-  .alert-info {
-    @apply alert-box bg-black/40 text-gray-300 border-border;
-  }
-
-  .alert-gold {
-    @apply alert-box bg-gold/10 text-gray-200 border-gold/30;
-  }
-
   /* =========================================================================
      Badges & Pills
      ========================================================================= */
@@ -202,18 +170,6 @@
 
   .badge-vip {
     @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-amber-500/20 to-gold/30 text-amber-300 border border-gold/50 shadow-gold-sm;
-  }
-
-  .pill-nav {
-    @apply flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer;
-  }
-
-  .pill-nav-active {
-    @apply pill-nav bg-gold/20 text-gold border border-gold shadow-gold-sm;
-  }
-
-  .pill-nav-inactive {
-    @apply pill-nav bg-surface border border-border text-gray-400 hover:text-white hover:border-gold/30;
   }
 
   /* =========================================================================
@@ -273,34 +229,6 @@
 
   .filter-pill-inactive {
     @apply filter-pill bg-surface border border-border text-gray-300 hover:border-gold/40;
-  }
-
-  .preset-btn {
-    @apply py-2 rounded-lg text-xs font-bold border transition-all text-center cursor-pointer;
-  }
-
-  .preset-btn-active {
-    @apply preset-btn bg-gold/20 border-gold text-gold shadow-gold-sm;
-  }
-
-  .preset-btn-inactive {
-    @apply preset-btn bg-black/40 border-border text-gray-300 hover:border-gold/40;
-  }
-
-  .switch-tab-group {
-    @apply grid grid-cols-2 gap-2 p-1 bg-black/40 border border-border rounded-xl;
-  }
-
-  .switch-tab-btn {
-    @apply py-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer;
-  }
-
-  .switch-tab-btn-active {
-    @apply switch-tab-btn bg-gold text-black shadow-gold-sm;
-  }
-
-  .switch-tab-btn-inactive {
-    @apply switch-tab-btn text-gray-400 hover:text-white;
   }
 
   .user-badge-btn {
@@ -410,10 +338,6 @@
     @apply p-3 rounded-lg bg-surface/80 border border-border text-xs text-left space-y-1.5 text-gray-300;
   }
 
-  .qr-placeholder-box {
-    @apply w-20 h-20 mx-auto rounded-lg bg-white/5 border border-border flex items-center justify-center text-gray-400;
-  }
-
   .success-check-circle {
     @apply w-16 h-16 mx-auto rounded-full bg-accent-green/20 border-2 border-accent-green flex items-center justify-center text-accent-green text-3xl;
   }
@@ -428,14 +352,6 @@
 
   .bonus-notice-box {
     @apply flex items-start gap-2 mt-2 p-2.5 rounded-lg bg-gold/5 border border-gold/20 text-xs text-gray-300;
-  }
-
-  .fiat-notice-box {
-    @apply flex items-center gap-2 p-3 rounded-lg bg-black/40 border border-border text-xs text-gray-400;
-  }
-
-  .btn-download-md {
-    @apply btn-secondary text-xs py-1.5 px-3 flex items-center gap-1.5 text-gold border-gold/30 hover:border-gold;
   }
 
   /* =========================================================================
@@ -558,7 +474,7 @@
 }
 
 /* Узгоджений gold focus ring для клікабельних елементів */
-:where(a, button, [role="button"], .nav-link, .user-badge-btn, .filter-pill, .chip-risk, .preset-btn, .switch-tab-btn):focus-visible {
+:where(a, button, [role="button"], .nav-link, .user-badge-btn, .filter-pill, .chip-risk):focus-visible {
   outline: 2px solid #e5c98a;
   outline-offset: 2px;
 }
