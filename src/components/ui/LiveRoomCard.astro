@@ -4,9 +4,11 @@ import { HEALTH_STATUS_LABELS } from '../../constants/liveRooms';
 
 interface Props {
   room: LiveRoom;
+  headingLevel?: 2 | 3;
 }
 
-const { room } = Astro.props;
+const { room, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}`;
 
 const healthFillClass: Record<HealthStatus, string> = {
   healthy: 'health-fill-healthy',
@@ -36,14 +38,14 @@ function formatUsdt(value: number): string {
   </div>
 
   <div class="mt-4">
-    <h3 class="text-base sm:text-lg font-bold text-white">{room.title}</h3>
+    <Heading class="text-base sm:text-lg font-bold text-white">{room.title}</Heading>
     <span class="text-xs text-gray-400">{room.dealerName} · {room.gameLabel}</span>
   </div>
 
   <div class="mt-4 space-y-3 flex-1">
     <div>
       <div class="flex justify-between items-center text-xs mb-1.5">
-        <span class="text-gray-400 uppercase tracking-wider font-semibold">Bankroll health</span>
+        <span id={`bankroll-health-${room.id}-${headingLevel}`} class="text-gray-400 uppercase tracking-wider font-semibold">Bankroll health</span>
         <span class={`font-bold ${healthTextClass[room.health.status]}`}>
           {HEALTH_STATUS_LABELS[room.health.status]}
         </span>
@@ -53,6 +55,7 @@ function formatUsdt(value: number): string {
           class={healthFillClass[room.health.status]}
           style={`width: ${room.health.pct}%`}
           role="progressbar"
+          aria-labelledby={`bankroll-health-${room.id}-${headingLevel}`}
           aria-valuenow={room.health.pct}
           aria-valuemin="0"
           aria-valuemax="100"

@@ -101,14 +101,14 @@
           </div>
 
           <div class="mt-4">
-            <h3 class="text-base sm:text-lg font-bold text-white">{room.title}</h3>
+            <h2 class="text-base sm:text-lg font-bold text-white">{room.title}</h2>
             <span class="text-xs text-gray-400">{room.dealerName} · {room.gameLabel}</span>
           </div>
 
           <div class="mt-4 space-y-3 flex-1">
             <div>
               <div class="flex justify-between items-center text-xs mb-1.5">
-                <span class="text-gray-400 uppercase tracking-wider font-semibold">Bankroll health</span>
+                <span class="text-gray-400 uppercase tracking-wider font-semibold" id={"bankroll-health-" + room.id}>Bankroll health</span>
                 <span class={`font-bold ${healthTextClass[room.health.status]}`}>
                   {HEALTH_STATUS_LABELS[room.health.status]}
                 </span>
@@ -118,6 +118,7 @@
                   class={healthFillClass[room.health.status]}
                   style={`width: ${room.health.pct}%`}
                   role="progressbar"
+                  aria-labelledby={"bankroll-health-" + room.id}
                   aria-valuenow={room.health.pct}
                   aria-valuemin="0"
                   aria-valuemax="100"
@@ -145,7 +146,7 @@
   {:else}
     <div class="card-glass py-16 text-center space-y-2">
       <div class="text-4xl">🔍</div>
-      <h3 class="text-lg font-bold text-white">{$t('emptyTitle')}</h3>
+      <h2 class="text-lg font-bold text-white">{$t('emptyTitle')}</h2>
       <p class="text-sm text-gray-400">{$t('emptySubtitle')}</p>
     </div>
   {/if}

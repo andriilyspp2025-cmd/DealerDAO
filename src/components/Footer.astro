@@ -19,40 +19,40 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
 
       <!-- Col 1: Platform -->
       <div class="space-y-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.platform.title}</h4>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.platform.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.platform.links.map((link) => (
-            <li><a href={link.href} class="hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
 
       <!-- Col 2: Company -->
       <div class="space-y-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.company.title}</h4>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.company.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.company.links.map((link) => (
-            <li><a href={link.href} class="hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
 
       <!-- Col 3: Resources -->
       <div class="space-y-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.resources.title}</h4>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.resources.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.resources.links.map((link) => (
-            <li><a href={link.href} class="hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
 
       <!-- Col 4: Legal & Trust -->
       <div class="space-y-3">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.legal.title}</h4>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.legal.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.legal.links.map((link) => (
-            <li><a href={link.href} class="hover:text-gold transition-colors">{link.label}</a></li>
+            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-gold transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
@@ -64,8 +64,8 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-400">
         {FOOTER_SECTIONS.bottomLinks.map((link, idx) => (
           <>
-            <a href={link.href} class="hover:text-gold underline underline-offset-4 transition-colors">{link.label}</a>
-            {idx < FOOTER_SECTIONS.bottomLinks.length - 1 && <span>·</span>}
+            <a href={link.href} class="inline-flex min-h-11 min-w-6 items-center px-1 hover:text-gold-cream underline underline-offset-4 transition-colors">{link.label}</a>
+            {idx < FOOTER_SECTIONS.bottomLinks.length - 1 && <span aria-hidden="true">·</span>}
           </>
         ))}
       </div>
