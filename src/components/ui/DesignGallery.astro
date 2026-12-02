@@ -1,0 +1,111 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const artwork = [
+  { file: 'Hero/hero_bg.svg', title: 'Hero artwork', imageClass: 'object-cover' },
+  { file: 'Logo/logo-main.svg', title: 'DealerDAO mark', imageClass: 'object-contain p-10' },
+  { file: 'Icons/icon-security.svg', title: 'Computer vision icon', imageClass: 'object-contain p-10' },
+  { file: 'Icons/icon-fiat-onramp.svg', title: 'Fiat on-ramp icon', imageClass: 'object-contain p-10' },
+  { file: 'Icons/icon-analytics-bankroll.svg', title: 'Bankroll analytics icon', imageClass: 'object-contain p-10' },
+  { file: 'Icons/icon-mpc-vault.svg', title: 'MPC vault icon', imageClass: 'object-contain p-10' },
+];
+---
+
+<section id="design-gallery" aria-labelledby="design-gallery-title" class="border-t border-border bg-surface/20 py-14 sm:py-20" data-design-gallery>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="section-heading-wrapper">
+      <h2 id="design-gallery-title" class="section-title">DealerDAO design gallery</h2>
+      <p class="section-subtitle">Explore the artwork and icons used in the project.</p>
+    </div>
+
+    <div class="swiper min-w-0" data-gallery-slider>
+      <div class="swiper-wrapper">
+        {artwork.map(({ file, title, imageClass }) => (
+          <div class="swiper-slide">
+            <a
+              class="block overflow-hidden rounded-xl border border-border bg-surface text-gray-200 transition-colors hover:border-gold"
+              href={`${base}/assets/${file}`}
+              data-fancybox="dealerdao-artwork"
+              data-type="image"
+            >
+              <div class="aspect-[4/3] overflow-hidden bg-background">
+                <img
+                  class:list={['block h-full w-full', imageClass]}
+                  src={`${base}/assets/${file}`}
+                  alt=""
+                  width="480"
+                  height="360"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <span class="block p-4 text-sm font-semibold" data-gallery-caption>{title}</span>
+            </a>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-5" data-gallery-controls hidden>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="btn-secondary h-12 w-12 p-0" aria-label="Previous image" data-gallery-prev>
+          <span aria-hidden="true">←</span>
+        </button>
+        <div class="media-gallery-pagination flex flex-wrap justify-center" data-gallery-pagination></div>
+        <button type="button" class="btn-secondary h-12 w-12 p-0" aria-label="Next image" data-gallery-next>
+          <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" class="btn-secondary min-h-12" data-gallery-autoplay>Pause autoplay</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  [data-design-gallery]:not([data-enhanced]) .swiper-wrapper {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  }
+
+  .media-gallery-pagination :global(.swiper-pagination-bullet) {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    background: transparent;
+    opacity: 1;
+  }
+
+  .media-gallery-pagination :global(.swiper-pagination-bullet::before) {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #b7c0b8;
+  }
+
+  .media-gallery-pagination :global(.swiper-pagination-bullet-active::before) {
+    background: #e5c98a;
+  }
+</style>
+
+<script>
+  import { enhanceDesignGallery } from '../../scripts/design-gallery.js';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const gallery = document.querySelector('[data-design-gallery]');
+    if (!gallery) return;
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void enhanceDesignGallery(gallery);
+      }, { rootMargin: '320px' });
+      observer.observe(gallery);
+    } else {
+      void enhanceDesignGallery(gallery);
+    }
+  }, { once: true });
+</script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../../lib/site-path';
   import { DEALER_CALC_TEXT } from '../../constants/dealerCalc';
 
   let {
@@ -34,7 +35,7 @@
     </div>
   </div>
 
-  <a href="/dealer-application" class="btn-gold w-full py-3 block text-center">
+  <a href={sitePath('/dealer-application')} class="btn-gold w-full py-3 block text-center">
     {e.ctaButton}
   </a>
 </div>

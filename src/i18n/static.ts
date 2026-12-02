@@ -11,9 +11,43 @@
  * Цей файл є словником — єдине місце поза langStore, де дозволена кирилиця.
  */
 
+
 type TextMap = Record<string, string>;
 
 export const EN_UK: TextMap = {
+  'About DealerDAO': 'Про DealerDAO',
+  'DealerDAO is a student project exploring live game interfaces, verifiable game results, and tools for estimating a dealer’s bankroll.':
+    'DealerDAO — студентський проєкт про інтерфейси live-ігор, перевірку результатів і розрахунок банкролу дилера.',
+  'Learn about the project': 'Детальніше про проєкт',
+  'Example poker broadcast': 'Приклад покерної трансляції',
+  'PokerStars footage from EPT Barcelona 2026.': 'Відео PokerStars з EPT Barcelona 2026.',
+  'PokerStars tournament highlights player': 'Плеєр найкращих моментів турніру PokerStars',
+  'Load the video player': 'Завантажити відеоплеєр',
+  'Watch on YouTube': 'Дивитися на YouTube',
+  'University campus': 'Університетський кампус',
+  'Lviv Polytechnic National University, 12 Stepan Bandera Street, Lviv.':
+    'Національний університет «Львівська політехніка», вул. Степана Бандери, 12, Львів.',
+  'Map of the Lviv Polytechnic campus': 'Карта кампусу Львівської політехніки',
+  'Load the campus map': 'Завантажити карту кампусу',
+  'Open in Google Maps': 'Відкрити в Google Maps',
+  'Contact DealerDAO': 'Зв’язатися з DealerDAO',
+  'USD to EUR reference rate': 'Довідковий курс USD до EUR',
+  'The reference rate is informational.': 'Курс подано для довідки.',
+  'Loading the latest available rate…': 'Завантажуємо останній доступний курс…',
+  'The exchange-rate service is currently unavailable.': 'Сервіс валютних курсів зараз недоступний.',
+  'Frankfurter data source': 'Джерело даних Frankfurter',
+  'DealerDAO design gallery': 'Галерея дизайну DealerDAO',
+  'Explore the artwork and icons used in the project.': 'Перегляньте графіку й іконки, використані у проєкті.',
+  'Hero artwork': 'Графіка головного блоку',
+  'DealerDAO mark': 'Логотип DealerDAO',
+  'Computer vision icon': 'Іконка комп’ютерного зору',
+  'Fiat on-ramp icon': 'Іконка поповнення фіатною валютою',
+  'Bankroll analytics icon': 'Іконка аналітики банкролу',
+  'MPC vault icon': 'Іконка сховища MPC',
+  'Previous image': 'Попереднє зображення',
+  'Next image': 'Наступне зображення',
+  'Pause autoplay': 'Призупинити автопрокрутку',
+  'Start autoplay': 'Запустити автопрокрутку',
   "Minimum crypto withdrawal: $0.05 USDT. Use increments of $0.01.": "Мінімальне криптовиведення: $0.05 USDT. Крок суми — $0.01.",
   "Bet must be at least 0.01 USDT with at most two decimal places": "Мінімальна ставка — 0.01 USDT, не більше двох знаків після коми",
   "Enter a bet of at least 0.01 USDT with at most two decimal places.": "Введіть ставку від 0.01 USDT з точністю до двох знаків після коми.",
@@ -486,8 +520,22 @@ export const EN_UK: TextMap = {
   'Legal questions / AML compliance': 'Юридичні питання / AML комплаєнс',
   'Message': 'Повідомлення',
   'Describe your question in detail...': 'Опишіть ваше запитання детально...',
-  'Send message →': 'Надіслати повідомлення →',
-  'Message sent! Our team will get back to you shortly.': "Повідомлення надіслано! Наша команда зв'яжеться з вами.",
+  'Validate form': 'Перевірити форму',
+  'Demo form. Use email or Telegram below to contact the team.':
+    'Демонстраційна форма. Для зв’язку з командою скористайтеся поштою або Telegram нижче.',
+  'Enable JavaScript to try the demo form.': 'Увімкніть JavaScript, щоб спробувати демонстраційну форму.',
+  'Phone number': 'Номер телефону',
+  'Example: +380501234567': 'Приклад: +380501234567',
+  'I agree to the privacy policy.': 'Я погоджуюся з політикою конфіденційності.',
+  'Read the privacy policy': 'Прочитати політику конфіденційності',
+  'Enter at least 2 characters.': 'Введіть щонайменше 2 символи.',
+  'Use +380 followed by 9 digits.': 'Після +380 введіть 9 цифр.',
+  'Enter at least 10 characters.': 'Введіть щонайменше 10 символів.',
+  'Confirm that you agree to the privacy policy.': 'Підтвердьте згоду з політикою конфіденційності.',
+  'Form validation passed': 'Форма пройшла перевірку',
+  'Close confirmation': 'Закрити підтвердження',
+  'This demo validates your entries locally. No message was sent.':
+    'Демонстраційна форма перевіряє введені дані локально. Повідомлення не надіслано.',
 
   // ── Дилерам ───────────────────────────────────────────────────────
   'For dealers & streamers | DealerDAO': 'Дилерам та стрімерам | DealerDAO',

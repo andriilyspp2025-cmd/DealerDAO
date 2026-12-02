@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../lib/site-path';
   import { playerText } from "../i18n/player";
   import { onMount } from 'svelte';
   import { session, balance } from '../stores/authStore';
@@ -45,9 +46,9 @@
 
 <header data-i18n-ignore class="site-header">
   <div class="header-container">
-    <a href="/" class="flex items-center gap-3">
-      <img src="/assets/Logo/logo-main.svg" alt="" class="w-8 h-8" />
-      <img src="/assets/Logo/logo-text.svg" alt="DealerDAO" class="h-5" />
+    <a href={sitePath('/')} class="flex items-center gap-3">
+      <img src={sitePath('/assets/Logo/logo-main.svg')} alt="" width="32" height="32" class="w-8 h-8" />
+      <img src={sitePath('/assets/Logo/logo-text.svg')} alt="DealerDAO" width="88" height="20" class="w-auto h-5" />
     </a>
 
     <DesktopNavLinks />

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/site-path';
 import Layout from '../layouts/Layout.astro';
 import CoinFlipGame from '../components/CoinFlipGame.svelte';
 import Calculator from '../components/Calculator.svelte';
@@ -6,6 +7,8 @@ import LiveRoomCard from '../components/ui/LiveRoomCard.astro';
 import PillarCard from '../components/ui/PillarCard.astro';
 import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
 import TestimonialsSection from '../components/ui/TestimonialsSection.astro';
+import LandingMedia from '../components/ui/LandingMedia.astro';
+import DesignGallery from '../components/ui/DesignGallery.astro';
 import IconShield from '../components/icons/IconShield.svelte';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
 
@@ -37,7 +40,7 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
             <a href="#calculator" class="btn-gold px-6 py-3.5">
               {hero.ctaPrimary}
             </a>
-            <a href="/live-rooms" class="btn-secondary px-6 py-3.5">
+            <a href={sitePath('/live-rooms')} class="btn-secondary px-6 py-3.5">
               {hero.ctaSecondary}
             </a>
           </div>
@@ -72,12 +75,12 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
       </div>
 
       <div class="mt-10 text-center">
-        <a href="/live-rooms" class="link-btn">{HOME_PAGE_TEXT.liveRooms.viewAll}</a>
+        <a href={sitePath('/live-rooms')} class="link-btn">{HOME_PAGE_TEXT.liveRooms.viewAll}</a>
       </div>
     </div>
   </section>
 
-  <CoinFlipGame client:load />
+  <CoinFlipGame client:visible />
 
   <!-- §3 CALCULATOR -->
   <section id="calculator" class="py-24 border-t border-border relative bg-surface/80 backdrop-blur-sm">
@@ -143,6 +146,9 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
       </div>
     </div>
   </section>
+
+  <LandingMedia />
+  <DesignGallery />
 
   <!-- §6 TESTIMONIALS -->
   <TestimonialsSection />

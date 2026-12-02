@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../lib/site-path';
 import IconShield from '../icons/IconShield.svelte';
 
 interface Props {
@@ -18,7 +19,7 @@ const { icon, iconUrl, title, description, number } = Astro.props;
   )}
   {iconUrl ? (
     <div class="icon-box-lg">
-      <img src={iconUrl} alt="" class="w-full h-full object-contain" loading="lazy" />
+      <img src={sitePath(iconUrl)} alt="" class="w-full h-full object-contain" loading="lazy" />
     </div>
   ) : icon === 'shield' ? (
     <div class="icon-box-lg">

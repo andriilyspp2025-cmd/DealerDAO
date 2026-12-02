@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../lib/site-path';
 import type { LiveRoom, HealthStatus } from '../../constants/liveRooms';
 import { HEALTH_STATUS_LABELS } from '../../constants/liveRooms';
 
@@ -74,7 +75,7 @@ function formatUsdt(value: number): string {
     </div>
   </div>
 
-  <a href={`/room/${room.id}`} class="btn-gold w-full mt-5">
+  <a href={sitePath(`/room/${room.id}`)} class="btn-gold w-full mt-5">
     Watch live stream ↗
   </a>
 </div>

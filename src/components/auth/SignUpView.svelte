@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../../lib/site-path';
   import { onDestroy } from 'svelte';
   import { t } from '../../stores/langStore';
   import { currentLang } from '../../stores/langStore';
@@ -202,7 +203,7 @@
   <label class="flex items-start gap-3 cursor-pointer select-none text-xs text-gray-300 pt-1">
     <input type="checkbox" bind:checked={acceptedTerms} required class="mt-0.5 rounded border-border text-gold focus:ring-gold bg-black/40" />
     <span>
-      {$t('termsCheckbox18')} <a href="/terms" target="_blank" class="text-gold underline">{$t('footerTerms')}</a>, <a href="/privacy" target="_blank" class="text-gold underline">{$t('footerPrivacy')}</a> {$t('andWord')} <a href="/responsible-gambling" target="_blank" class="text-gold underline">{$t('footerResponsible')}</a>.
+      {$t('termsCheckbox18')} <a href={sitePath('/terms')} target="_blank" class="text-gold underline">{$t('footerTerms')}</a>, <a href={sitePath('/privacy')} target="_blank" class="text-gold underline">{$t('footerPrivacy')}</a> {$t('andWord')} <a href={sitePath('/responsible-gambling')} target="_blank" class="text-gold underline">{$t('footerResponsible')}</a>.
     </span>
   </label>
 

@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/site-path';
 import Layout from '../layouts/Layout.astro';
 import DealerCalc from '../components/DealerCalc.svelte';
 import { DEALER_PAGE_TEXT } from '../constants';
@@ -17,8 +18,8 @@ import { DEALER_PAGE_TEXT } from '../constants';
           {DEALER_PAGE_TEXT.header.subtitle}
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="/dealer-application" class="btn-gold px-6 py-3">{DEALER_PAGE_TEXT.header.ctaPrimary}</a>
-          <a href="/dealer-agreement" class="btn-secondary px-6 py-3">{DEALER_PAGE_TEXT.header.ctaSecondary}</a>
+          <a href={sitePath('/dealer-application')} class="btn-gold px-6 py-3">{DEALER_PAGE_TEXT.header.ctaPrimary}</a>
+          <a href={sitePath('/dealer-agreement')} class="btn-secondary px-6 py-3">{DEALER_PAGE_TEXT.header.ctaSecondary}</a>
         </div>
       </div>
 
