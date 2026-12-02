@@ -15,7 +15,6 @@
 type TextMap = Record<string, string>;
 
 export const EN_UK: TextMap = {
-  'About DealerDAO': 'Про DealerDAO',
   'DealerDAO is a student project exploring live game interfaces, verifiable game results, and tools for estimating a dealer’s bankroll.':
     'DealerDAO — студентський проєкт про інтерфейси live-ігор, перевірку результатів і розрахунок банкролу дилера.',
   'Learn about the project': 'Детальніше про проєкт',
