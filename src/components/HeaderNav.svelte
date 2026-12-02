@@ -10,12 +10,20 @@
   import MobileDrawer from './header/MobileDrawer.svelte';
 
   let isMobileMenuOpen = $state(false);
+  let menuButton: HTMLButtonElement;
 
   onMount(() => {
     initSupabaseAuthListener();
   });
 
   let currentSession = $derived($session);
+
+  function closeMobileMenuOnEscape(event: KeyboardEvent) {
+    if (event.key === 'Escape' && isMobileMenuOpen) {
+      isMobileMenuOpen = false;
+      menuButton?.focus();
+    }
+  }
 
   function openAuthModal() {
     modalStore.open('auth');
@@ -33,6 +41,8 @@
   }
 </script>
 
+<svelte:window onkeydown={closeMobileMenuOnEscape} />
+
 <header data-i18n-ignore class="site-header">
   <div class="header-container">
     <a href="/" class="flex items-center gap-3">
@@ -43,15 +53,18 @@
     <DesktopNavLinks />
 
     <div class="flex items-center gap-2 lg:hidden">
-      <button type="button" class="btn-gold text-xs px-3 py-1.5" onclick={openDepositModal}>
+      <button type="button" class="btn-gold min-h-11 text-xs px-3 py-1.5" onclick={openDepositModal}>
         <span>{$playerText(currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit')}</span>
       </button>
 
       <button
+        bind:this={menuButton}
         type="button"
-        class="p-2 text-gray-300 hover:text-white focus:outline-none"
+        class="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-gray-300 hover:text-white"
         onclick={() => isMobileMenuOpen = !isMobileMenuOpen}
         aria-label={$playerText("Menu")}
+        aria-expanded={isMobileMenuOpen}
+        aria-controls="mobile-navigation"
       >
         <IconMenu isOpen={isMobileMenuOpen} />
       </button>

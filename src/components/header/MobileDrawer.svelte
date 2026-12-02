@@ -28,53 +28,51 @@
   }
 </script>
 
-{#if isOpen}
-  <div class="mobile-drawer-panel">
-    <nav class="flex flex-col space-y-3">
-      {#each MOBILE_DRAWER_LINKS as link}
-        <a href={link.href} class="nav-link text-base py-1 {link.isSpecial ? 'text-gold' : ''}" onclick={close}>
-          {$playerText(link.label)}
-        </a>
-      {/each}
-    </nav>
+<div id="mobile-navigation" class="mobile-drawer-panel" hidden={!isOpen}>
+  <nav aria-label={$playerText("Menu")} class="flex flex-col space-y-3">
+    {#each MOBILE_DRAWER_LINKS as link}
+      <a href={link.href} class="nav-link text-base py-1 {link.isSpecial ? 'text-gold' : ''}" onclick={close}>
+        {$playerText(link.label)}
+      </a>
+    {/each}
+  </nav>
 
-    <div class="pt-4 border-t border-border flex flex-col gap-3">
-      {#if session}
-        <button
-          type="button"
-          class="btn-secondary w-full justify-between"
-          onclick={() => { onOpenAuth(); close(); }}
-        >
-          <span>👤 {session.nickname} ({session.tierLabel.split(':')[0]})</span>
-          <span class="text-gold font-bold flex items-center gap-1.5"><IconShield size={14} /> {$t('mobileLimits')}</span>
-        </button>
-        <button
-          type="button"
-          class="btn-secondary w-full text-accent-red hover:border-accent-red/40 hover:text-accent-red"
-          onclick={handleLogout}
-        >⏻ {$t('menuLogout')}</button>
-      {:else}
-        <button
-          type="button"
-          class="btn-secondary w-full"
-          onclick={() => { onOpenAuth(); close(); }}
-        >
-          {$t('navSignIn')}
-        </button>
-      {/if}
+  <div class="pt-4 border-t border-border flex flex-col gap-3">
+    {#if session}
+      <button
+        type="button"
+        class="btn-secondary w-full justify-between"
+        onclick={() => { onOpenAuth(); close(); }}
+      >
+        <span>👤 {session.nickname} ({session.tierLabel.split(':')[0]})</span>
+        <span class="text-gold font-bold flex items-center gap-1.5"><IconShield size={14} /> {$t('mobileLimits')}</span>
+      </button>
+      <button
+        type="button"
+        class="btn-secondary w-full text-accent-red hover:border-accent-red/40 hover:text-accent-red"
+        onclick={handleLogout}
+      >⏻ {$t('menuLogout')}</button>
+    {:else}
+      <button
+        type="button"
+        class="btn-secondary w-full"
+        onclick={() => { onOpenAuth(); close(); }}
+      >
+        {$t('navSignIn')}
+      </button>
+    {/if}
 
-      <div class="flex justify-center gap-2 pt-2">
-        <button
-          type="button"
-          class={lang === 'en' ? 'lang-btn-active' : 'lang-btn-inactive'}
-          onclick={() => currentLang.setLang('en')}
-        >English</button>
-        <button
-          type="button"
-          class={lang === 'uk' ? 'lang-btn-active' : 'lang-btn-inactive'}
-          onclick={() => currentLang.setLang('uk')}
-        >{$t('langUa')}</button>
-      </div>
+    <div class="flex justify-center gap-2 pt-2">
+      <button
+        type="button"
+        class={lang === 'en' ? 'lang-btn-active' : 'lang-btn-inactive'}
+        onclick={() => currentLang.setLang('en')}
+      >English</button>
+      <button
+        type="button"
+        class={lang === 'uk' ? 'lang-btn-active' : 'lang-btn-inactive'}
+        onclick={() => currentLang.setLang('uk')}
+      >{$t('langUa')}</button>
     </div>
   </div>
-{/if}
+</div>
