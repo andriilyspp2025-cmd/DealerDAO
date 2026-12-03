@@ -47,7 +47,7 @@
 
   <div>
     <label for="calc-game-select" class="form-label">{$t('calcGameLabel')}</label>
-    <Select bind:value={game} options={gameOptions} label={$t('calcGameLabel')} id="calc-game-select" />
+    <Select bind:value={game} options={gameOptions} label={$t('calcGameLabel')} id="calc-game-select" includeSelectionInLabel />
   </div>
 
   <p id="calc-stake-hint" class="text-xs text-gray-400">{$t('calcStakeHint')}</p>

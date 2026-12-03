@@ -259,3 +259,16 @@ For an existing system Chromium, set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/path/
 Follow [DEPLOY.md](DEPLOY.md) for migration order, environment scopes, Auth/Realtime setup, provider signatures, custody funding and smoke tests. The [0010 audit report](docs/codebase-audit.md) records the tested baseline, dependency advisories and remaining integration work. Passing local tests does not verify live merchant approval, camera/CV ingestion, chain liquidity or complete production readiness.
 
 Further references: [micro-stakes and RPC resilience](docs/micro-limits-and-rpc.md), [HD custody](docs/hd-wallet-custody.md), [deposit/withdrawal operations](docs/real-payment-gateway.md), [live rooms and tournaments](docs/live-rooms-and-tournaments.md), and [audit findings](docs/codebase-audit.md).
+
+## Самостійна робота · DealerDAO Studio
+
+Для локального перегляду потрібні Node.js 22 та npm. Запустіть `npm ci`, потім `npm run dev`. Головна містить галерею студії, демонстраційні відгуки, калькулятор банкролу й опис перевірки роздач. Каталог кімнат, сторінки «Про нас» і контактів доступні з навігації та підвалу.
+
+- `src/layouts/Layout.astro`, `src/components/header/ThemeToggle.svelte` і `src/styles/editorial-theme.css` відповідають за теми й Rift Transition.
+- `src/scripts/editorial-motion.ts` керує реакцією сітки, нахилом карток і появою секцій.
+- `public/data/data.json` містить демонстраційні відгуки. Fancybox 5 і Swiper 11 завантажуються з jsDelivr поруч із відповідною секцією. За відсутності CDN залишаються доступними прямі посилання на фото й статичний список відгуків.
+- `public/assets/studio/` містить оригінальні ілюстративні зображення, згенеровані за допомогою OpenAI Image Generation й оптимізовані у WebP.
+- Контактна форма перевіряє введені дані локально і створює поштову чернетку за окремою дією. Надсилання відбувається в поштовій програмі.
+- Для Vercel Web Analytics увімкніть Web Analytics у проєкті й додайте `PUBLIC_VERCEL_ANALYTICS=1` до середовища збірки Vercel. На інших збірках цей скрипт не завантажується.
+
+Команди перевірки — `npm run check`, `npm run test:unit`, `npm run test:e2e` і `npm run build`.

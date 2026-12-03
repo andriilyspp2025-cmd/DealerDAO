@@ -8,6 +8,7 @@
   import IconMenu from './icons/IconMenu.svelte';
   import DesktopNavLinks from './header/DesktopNavLinks.svelte';
   import UserNavActions from './header/UserNavActions.svelte';
+  import ThemeToggle from './header/ThemeToggle.svelte';
   import MobileDrawer from './header/MobileDrawer.svelte';
 
   let isMobileMenuOpen = $state(false);
@@ -46,14 +47,15 @@
 
 <header data-i18n-ignore class="site-header">
   <div class="header-container">
-    <a href={sitePath('/')} class="flex items-center gap-3">
-      <img src={sitePath('/assets/Logo/logo-main.svg')} alt="" width="32" height="32" class="w-8 h-8" />
-      <img src={sitePath('/assets/Logo/logo-text.svg')} alt="DealerDAO" width="88" height="20" class="w-auto h-5" />
+    <a href={sitePath('/')} class="brand-mark flex items-center gap-2">
+      <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" class="w-8 h-8" />
+      <span>Dealer<span>DAO</span></span>
     </a>
 
     <DesktopNavLinks />
 
-    <div class="flex items-center gap-2 lg:hidden">
+    <div class="flex items-center gap-1 sm:gap-2 lg:hidden">
+      <ThemeToggle />
       <button type="button" class="btn-gold min-h-11 text-xs px-3 py-1.5" onclick={openDepositModal}>
         <span>{$playerText(currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit')}</span>
       </button>
@@ -72,6 +74,7 @@
     </div>
 
     <div class="hidden lg:flex items-center gap-3">
+      <ThemeToggle />
       <UserNavActions session={currentSession} onOpenAuth={openAuthModal} onOpenDeposit={openDepositModal} />
     </div>
   </div>

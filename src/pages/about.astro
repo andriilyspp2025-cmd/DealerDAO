@@ -28,7 +28,7 @@ import { ABOUT_PAGE_TEXT } from '../constants';
       <!-- Pillars -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         {ABOUT_PAGE_TEXT.pillars.map((pillar) => (
-          <PillarCard icon={pillar.icon} title={pillar.title} description={pillar.description} />
+          <PillarCard headingLevel={2} icon={pillar.icon} title={pillar.title} description={pillar.description} />
         ))}
       </div>
     </div>

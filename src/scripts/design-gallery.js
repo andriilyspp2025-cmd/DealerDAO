@@ -25,86 +25,60 @@ function loadAsset(element, container) {
   });
 }
 
-async function loadLibrary({ style, script }) {
+export async function loadLibrary(name) {
+  const { style, script } = libraries[name];
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
   stylesheet.href = style;
 
   const scriptTag = document.createElement('script');
   scriptTag.src = script;
-
   const results = await Promise.all([loadAsset(stylesheet, document.head), loadAsset(scriptTag, document.body)]);
   return results.every(Boolean);
 }
 
-export async function enhanceDesignGallery(gallery) {
-  const [swiperReady, fancyboxReady] = await Promise.all([
-    loadLibrary(libraries.swiper),
-    loadLibrary(libraries.fancybox),
-  ]);
-  const Swiper = swiperReady ? window.Swiper : undefined;
-  const Fancybox = fancyboxReady ? window.Fancybox : undefined;
-  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+export function whenNear(element, enhance) {
+  if (!('IntersectionObserver' in window)) {
+    void enhance();
+    return;
+  }
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    void enhance();
+  }, { rootMargin: '320px' });
+  observer.observe(element);
+}
 
-  if (Fancybox) {
-    Fancybox.bind(gallery, 'a[data-fancybox]', {
-      animated: !motionPreference.matches,
-      Carousel: { transition: motionPreference.matches ? false : 'fade' },
-      Images: { zoom: true },
+export async function enhanceDesignGallery(gallery) {
+  if (!(await loadLibrary('fancybox')) || !window.Fancybox) return;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const selector = 'a[data-fancybox]';
+
+  function bindGallery() {
+    window.Fancybox.unbind(gallery, selector);
+    window.Fancybox.bind(gallery, selector, {
+      animated: !motion.matches,
+      showClass: motion.matches ? false : 'f-fadeIn',
+      hideClass: motion.matches ? false : 'f-fadeOut',
+      Carousel: { transition: motion.matches ? false : 'fade' },
+      Images: { zoom: !motion.matches },
+      Fullscreen: { autoStart: false },
+      placeFocusBack: false,
+      on: {
+        destroy(instance) {
+          const trigger = instance.option('triggerEl');
+          if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+        },
+      },
       Toolbar: {
-        display: { left: ['infobar'], middle: [], right: ['toggleZoom', 'close'] },
+        display: { left: ['infobar'], middle: [], right: ['fullscreen', 'toggleZoom', 'close'] },
       },
       caption: (_instance, slide) => slide.triggerEl?.querySelector('[data-gallery-caption]')?.textContent?.trim() ?? '',
     });
   }
 
-  if (!Swiper) return;
-
-  const slider = gallery.querySelector('[data-gallery-slider]');
-  const controls = gallery.querySelector('[data-gallery-controls]');
-  const previous = gallery.querySelector('[data-gallery-prev]');
-  const next = gallery.querySelector('[data-gallery-next]');
-  const pagination = gallery.querySelector('[data-gallery-pagination]');
-  const toggle = gallery.querySelector('[data-gallery-autoplay]');
-  const autoplaySettings = { delay: 5500, disableOnInteraction: false, pauseOnMouseEnter: true };
-
+  bindGallery();
+  motion.addEventListener('change', bindGallery);
   gallery.dataset.enhanced = '';
-  const swiper = new Swiper(slider, {
-    slidesPerView: 1,
-    spaceBetween: 16,
-    speed: motionPreference.matches ? 0 : 350,
-    rewind: true,
-    breakpoints: {
-      640: { slidesPerView: 2 },
-      1024: { slidesPerView: 3 },
-    },
-    navigation: { prevEl: previous, nextEl: next },
-    pagination: { el: pagination, clickable: true, bulletElement: 'button' },
-    autoplay: { ...autoplaySettings, enabled: !motionPreference.matches },
-    a11y: {
-      prevSlideMessage: 'Previous image',
-      nextSlideMessage: 'Next image',
-      paginationBulletMessage: 'Go to image {{index}}',
-    },
-  });
-  controls.hidden = false;
-  const reflectAutoplay = () => {
-    toggle.textContent = swiper.autoplay.running ? 'Pause autoplay' : 'Start autoplay';
-  };
-  swiper.on('autoplayStart autoplayStop', reflectAutoplay);
-  reflectAutoplay();
-
-  toggle.addEventListener('click', () => {
-    if (swiper.autoplay.running) swiper.autoplay.stop();
-    else swiper.autoplay.start();
-  });
-  gallery.addEventListener('focusin', (event) => {
-    if ((slider.contains(event.target) || pagination.contains(event.target)) && swiper.autoplay.running) {
-      swiper.autoplay.stop();
-    }
-  });
-  motionPreference.addEventListener('change', ({ matches }) => {
-    swiper.params.speed = matches ? 0 : 350;
-    if (matches) swiper.autoplay.stop();
-  });
 }

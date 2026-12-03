@@ -1,29 +1,86 @@
 ---
-import { HOME_PAGE_TEXT, TESTIMONIALS } from '../../constants';
-
-const t = HOME_PAGE_TEXT.testimonials;
+import reviewData from '../../../public/data/data.json';
+import { sitePath } from '../../lib/site-path';
 ---
 
-<section class="py-20 border-t border-border bg-surface/20">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="section-heading-wrapper">
-      <span class="badge-gold mb-3">{t.badge}</span>
-      <h2 class="section-title">{t.title}</h2>
-      <p class="section-subtitle">{t.subtitle}</p>
+<section id="reviews" class="editorial-section" aria-labelledby="reviews-title" data-reviews data-source={sitePath('/data/data.json')}>
+  <div class="editorial-shell">
+    <div class="editorial-section-heading" data-scroll-reveal>
+      <p class="editorial-label">Demo feedback</p>
+      <h2 id="reviews-title" class="editorial-display">At the <em>table.</em></h2>
     </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      {TESTIMONIALS.map((item) => (
-        <figure class="card-glass space-y-4">
-          <blockquote class="text-sm text-gray-300 leading-relaxed">
-            «{item.quote}»
-          </blockquote>
-          <figcaption>
-            <div class="text-sm font-bold text-white">{item.author}</div>
-            <div class="text-xs text-gray-400 mt-0.5">{item.role}</div>
-          </figcaption>
-        </figure>
-      ))}
+    <p class="review-note">Illustrative feedback based on six product-use scenarios.</p>
+    <div class="swiper" data-review-slider>
+      <div class="swiper-wrapper" data-review-list>
+        {reviewData.reviews.map((item) => (
+          <figure class="swiper-slide review-card">
+            <blockquote>{item.quote}</blockquote>
+            <figcaption>
+              <strong>{item.author}</strong>
+              <span>{item.role}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+    <div class="review-controls" data-review-controls hidden>
+      <button type="button" aria-label="Previous review" data-review-prev>←</button>
+      <div class="review-pagination" data-review-pagination></div>
+      <button type="button" aria-label="Next review" data-review-next>→</button>
+      <button type="button" class="review-autoplay" data-review-autoplay>Pause autoplay</button>
     </div>
   </div>
 </section>
+
+<style>
+  .review-note { color: rgb(var(--color-text-muted)); margin-bottom: 1rem; font-size: .85rem; }
+  [data-reviews]:not([data-enhanced]) .swiper-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 16px;
+  }
+  .swiper-wrapper { align-items: stretch; }
+  .swiper-slide { height: auto; min-width: 0; }
+  .review-card {
+    box-sizing: border-box;
+    border: 1px solid var(--editorial-rule);
+    padding: clamp(1.2rem, 2.5vw, 2rem);
+    background: var(--editorial-paper);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .review-card blockquote { color: rgb(var(--color-text-primary)); font: 1.16rem/1.5 Georgia, serif; }
+  .review-card figcaption { display: grid; gap: .2rem; padding-top: .85rem; border-top: 1px solid var(--editorial-rule); font-size: .8rem; }
+  .review-card figcaption span { color: rgb(var(--color-text-muted)); }
+  .review-controls:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
+  .review-controls > button { min-width: 44px; min-height: 44px; padding: .25rem .6rem; color: var(--editorial-ink); border: 1px solid var(--editorial-rule); }
+  .review-autoplay { font-size: .77rem; }
+  .review-pagination { width: auto; display: flex; align-items: center; }
+  .review-pagination :global(.swiper-pagination-bullet) {
+    display: inline-grid;
+    place-items: center;
+    background: transparent;
+    opacity: 1;
+    margin: 0;
+    width: 25px;
+    height: 44px;
+  }
+  .review-pagination :global(.swiper-pagination-bullet)::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--editorial-ink);
+    border-radius: 50%;
+  }
+  .review-pagination :global(.swiper-pagination-bullet-active)::before { background: var(--editorial-ink); }
+</style>
+
+<script>
+  import { whenNear } from '../../scripts/design-gallery.js';
+  import { enhanceReviews } from '../../scripts/reviews';
+
+  const section = document.querySelector<HTMLElement>('[data-reviews]');
+  if (section) whenNear(section, () => enhanceReviews(section));
+</script>

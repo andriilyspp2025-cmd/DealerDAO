@@ -6,8 +6,8 @@ const campusQuery = encodeURIComponent(campus);
 ---
 
 <section id="about" aria-labelledby="landing-about-title" class="border-t border-border bg-surface/20 py-14 sm:py-20">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="section-heading-wrapper">
+  <div class="editorial-shell">
+    <div class="section-heading-wrapper" data-scroll-reveal>
       <h2 id="landing-about-title" class="section-title">About DealerDAO</h2>
       <p class="section-subtitle">
         DealerDAO is a student project exploring live game interfaces, verifiable game results, and tools for estimating a dealer’s bankroll.
@@ -15,8 +15,8 @@ const campusQuery = encodeURIComponent(campus);
       <a class="link-btn mt-4" href={`${base}/about`}>Learn about the project</a>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-2">
-      <figure class="card-glass min-w-0 space-y-3">
+    <div class="grid gap-3 lg:grid-cols-5" data-scroll-reveal>
+      <figure class="card-glass min-w-0 space-y-3 lg:col-span-3">
         <figcaption>
           <strong class="block text-white">Example poker broadcast</strong>
           <span class="text-sm text-gray-300">PokerStars footage from EPT Barcelona 2026.</span>
@@ -41,7 +41,7 @@ const campusQuery = encodeURIComponent(campus);
         <a class="link-btn" href={`https://www.youtube.com/watch?v=${videoId}`}>Watch on YouTube</a>
       </figure>
 
-      <figure class="card-glass min-w-0 space-y-3">
+      <figure class="card-glass min-w-0 space-y-3 lg:col-span-2">
         <figcaption>
           <strong class="block text-white">University campus</strong>
           <span class="text-sm text-gray-300">Lviv Polytechnic National University, 12 Stepan Bandera Street, Lviv.</span>
