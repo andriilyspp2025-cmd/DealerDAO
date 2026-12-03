@@ -415,9 +415,16 @@ export const EN_UK: TextMap = {
   'Illustrative verification data.': 'Демонстраційні дані перевірки.',
 
   // ── Головна: how it works ─────────────────────────────────────────
-  'From calculator to live room': 'Від калькулятора до лайв-кімнати',
-  'Two paths: a dealer launches their own room, a player bets inside verified streams.':
-    'Два шляхи: дилер запускає власну кімнату, гравець робить ставки у верифікованих стрімах.',
+  'From calculator to': 'Від калькулятора до',
+  'live room.': 'лайв-кімнати.',
+  'Choose a role': 'Оберіть роль',
+  'Step · Calculator': 'Крок · Калькулятор',
+  'On-chain · MPC': 'Ончейн · MPC',
+  'AI · 98% CV': 'ШІ · 98% CV',
+  'Status · Live': 'Статус · Ефір',
+  'Filter · Live': 'Фільтр · Ефір',
+  'Instant · Fiat/USDT': 'Миттєво · Фіат/USDT',
+  'Verify · On-chain': 'Перевірка · Ончейн',
   'Calculate your bankroll': 'Розрахуйте банкрол',
   'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.':
     'Калькулятор порахує рекомендований депозит, буфер ризику та точку беззбитковості вашої кімнати.',

@@ -1,0 +1,296 @@
+---
+import { HOME_PAGE_TEXT } from '../../constants';
+
+const journey = HOME_PAGE_TEXT.howItWorks;
+const roles = [
+  { id: 'dealers', title: journey.dealersTitle, steps: journey.dealersSteps },
+  { id: 'players', title: journey.playersTitle, steps: journey.playersSteps },
+];
+---
+
+<section id="how-it-works" class="editorial-section" aria-labelledby="journey-heading">
+  <div class="editorial-shell">
+    <div class="editorial-section-heading editorial-section-heading-stacked" data-scroll-reveal>
+      <p class="editorial-label">{journey.badge}</p>
+      <h2 id="journey-heading" class="editorial-display">{journey.titleLead} <em>{journey.titleAccent}</em></h2>
+    </div>
+
+    <div class="journey" data-journey data-scroll-reveal>
+      <div class="journey-tabs" data-journey-tabs role="tablist" aria-label="Choose a role" hidden>
+        {roles.map(({ id, title }, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`journey-tab-${id}`}
+            aria-controls={`journey-panel-${id}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+          >{title}</button>
+        ))}
+      </div>
+
+      {roles.map(({ id, title, steps }) => (
+        <div
+          class="journey-panel"
+          id={`journey-panel-${id}`}
+          role="tabpanel"
+          aria-labelledby={`journey-tab-${id}`}
+          data-journey-panel
+        >
+          <h3 class="journey-role-heading">{title}</h3>
+          <ol class="journey-steps" role="list" style={`--journey-count: ${steps.length}`}>
+            {steps.map((step, index) => (
+              <li class="journey-step" data-reached={index === 0 || undefined} data-active={index === 0 || undefined}>
+                <span class="journey-marker" aria-hidden="true"></span>
+                <button
+                  class="journey-card"
+                  type="button"
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                  aria-labelledby={`journey-step-title-${id}-${index}`}
+                  aria-describedby={`journey-step-description-${id}-${index}`}
+                  disabled
+                >
+                  <span class="journey-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span class="journey-card-title" id={`journey-step-title-${id}-${index}`}>{step.title}</span>
+                  <span class="journey-card-copy" id={`journey-step-description-${id}-${index}`}>{step.description}</span>
+                  <code class="journey-tag">{step.tag}</code>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .journey {
+    --journey-gold: rgb(var(--color-gold));
+    --journey-gap: clamp(.75rem, 1.4vw, 1.05rem);
+  }
+  .journey-tabs:not([hidden]) {
+    display: inline-grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-bottom: clamp(1.3rem, 3vw, 2.35rem);
+    padding: 3px;
+    border: 1px solid var(--editorial-rule);
+    background: rgb(var(--color-surface) / .55);
+  }
+  .journey-tabs button {
+    min-height: 44px;
+    padding: .5rem clamp(.8rem, 2.5vw, 1.4rem);
+    border: 1px solid transparent;
+    color: rgb(var(--color-text-muted));
+    font-size: .84rem;
+    font-weight: 650;
+    text-transform: capitalize;
+  }
+  .journey-tabs button:hover { color: var(--editorial-ink); }
+  .journey-tabs [aria-selected='true'] {
+    border-color: var(--editorial-rule);
+    background: var(--editorial-paper);
+    color: var(--editorial-ink);
+    box-shadow: inset 0 -1px var(--journey-gold);
+  }
+  .journey-role-heading {
+    margin-bottom: 1rem;
+    color: var(--editorial-ink);
+    font: 400 1.5rem/1.1 Georgia, serif;
+  }
+  [data-journey-ready] .journey-role-heading { display: none; }
+  .journey-panel + .journey-panel:not([hidden]) { margin-top: 1.75rem; }
+  [data-journey-ready] .journey-panel + .journey-panel { margin-top: 0; }
+
+  .journey-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--journey-gap);
+  }
+  .journey-step {
+    --journey-axis: .28rem;
+    --journey-node: 1.6rem;
+    position: relative;
+    display: flex;
+    min-width: 0;
+    padding-inline-start: 1.35rem;
+  }
+  .journey-step:not(:last-child)::before,
+  .journey-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset-inline-start: var(--journey-axis);
+    inset-block-start: var(--journey-node);
+    inline-size: 1px;
+    block-size: calc(100% + var(--journey-gap));
+    pointer-events: none;
+  }
+  .journey-step::before { background: var(--editorial-rule); }
+  .journey-step::after {
+    background: var(--journey-gold);
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  .journey-step[data-past]::after { transform: scaleY(1); }
+  .journey-marker {
+    position: absolute;
+    z-index: 1;
+    inset-inline-start: var(--journey-axis);
+    inset-block-start: var(--journey-node);
+    inline-size: .55rem;
+    block-size: .55rem;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--editorial-rule);
+    border-radius: 50%;
+    background: var(--editorial-paper);
+    pointer-events: none;
+  }
+  .journey-step[data-reached] .journey-marker {
+    border-color: var(--journey-gold);
+    background: var(--journey-gold);
+  }
+
+  .journey-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: .65rem;
+    padding: clamp(.95rem, 1.8vw, 1.4rem);
+    border: 1px solid var(--editorial-rule);
+    background: var(--editorial-paper);
+    text-align: start;
+    color: rgb(var(--color-text-primary));
+  }
+  :global(.dark) .journey-card {
+    background: rgb(var(--color-surface) / .68);
+    backdrop-filter: blur(12px);
+  }
+  .journey-step[data-active] .journey-card {
+    border-color: var(--journey-gold);
+    box-shadow: inset 0 0 1.8rem rgb(var(--color-gold) / .1), 0 0 .8rem rgb(var(--color-gold) / .09);
+  }
+  .journey-number {
+    color: var(--editorial-ink);
+    font: 400 clamp(1.8rem, 3vw, 2.55rem)/1 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.045em;
+  }
+  .journey-card-title {
+    font: 400 clamp(1.18rem, 2vw, 1.65rem)/1.12 Georgia, 'Times New Roman', serif;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+  }
+  .journey-card-copy {
+    color: rgb(var(--color-text-muted));
+    font-size: .88rem;
+    line-height: 1.55;
+  }
+  .journey-tag {
+    margin-top: auto;
+    padding-top: .45rem;
+    color: var(--editorial-ink);
+    font: 500 .72rem/1.45 ui-monospace, monospace;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 900px) {
+    .journey-steps { grid-template-columns: repeat(var(--journey-count), minmax(0, 1fr)); }
+    .journey-step {
+      --journey-axis: 50%;
+      --journey-node: .38rem;
+      padding-inline-start: 0;
+      padding-top: 1.6rem;
+    }
+    .journey-step:not(:last-child)::before,
+    .journey-step:not(:last-child)::after {
+      inline-size: calc(100% + var(--journey-gap));
+      block-size: 1px;
+    }
+    .journey-step::after { transform: scaleX(0); transform-origin: left; }
+    .journey-step[data-past]::after { transform: scaleX(1); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-journey-ready] .journey-panel:not([hidden]) .journey-steps {
+      animation: journey-enter 320ms cubic-bezier(.2,.7,.25,1) both;
+    }
+    .journey-step::after { transition: transform 300ms ease; }
+    .journey-marker { transition: background-color 220ms ease, border-color 220ms ease; }
+    .journey-card { transition: border-color 220ms ease, box-shadow 220ms ease; }
+    .journey-tabs button { transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease; }
+  }
+  @keyframes journey-enter {
+    from { opacity: .78; transform: translateY(.45rem); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  for (const journey of document.querySelectorAll<HTMLElement>('[data-journey]')) {
+    const tablist = journey.querySelector<HTMLElement>('[data-journey-tabs]')!;
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...journey.querySelectorAll<HTMLElement>('[data-journey-panel]')];
+
+    function showRole(activeIndex: number) {
+      tabs.forEach((tab, index) => {
+        tab.setAttribute('aria-selected', String(index === activeIndex));
+        tab.tabIndex = index === activeIndex ? 0 : -1;
+        panels[index].hidden = index !== activeIndex;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => showRole(index));
+      tab.addEventListener('keydown', (event) => {
+        let next: number;
+        switch (event.key) {
+          case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+          case 'ArrowRight': next = (index + 1) % tabs.length; break;
+          case 'Home': next = 0; break;
+          case 'End': next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        showRole(next);
+        tabs[next].focus();
+      });
+
+      const panel = panels[index];
+      const steps = [...panel.querySelectorAll<HTMLElement>('.journey-step')];
+      const cards = steps.map((step) => step.querySelector<HTMLButtonElement>('.journey-card')!);
+      let selectedStep = 0;
+
+      function paintPath(target: number) {
+        steps.forEach((step, stepIndex) => {
+          step.toggleAttribute('data-active', stepIndex === target);
+          step.toggleAttribute('data-reached', stepIndex <= target);
+          step.toggleAttribute('data-past', stepIndex < target);
+        });
+      }
+
+      cards.forEach((card, stepIndex) => {
+        card.disabled = false;
+        card.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse') paintPath(stepIndex);
+        });
+        card.addEventListener('focus', () => paintPath(stepIndex));
+        card.addEventListener('click', () => {
+          selectedStep = stepIndex;
+          cards.forEach((button, buttonIndex) => {
+            button.setAttribute('aria-pressed', String(buttonIndex === selectedStep));
+          });
+          paintPath(selectedStep);
+        });
+      });
+
+      panel.addEventListener('pointerleave', () => paintPath(selectedStep));
+      panel.addEventListener('focusout', (event) => {
+        if (!(event.relatedTarget instanceof Node) || !panel.contains(event.relatedTarget)) paintPath(selectedStep);
+      });
+    });
+
+    showRole(0);
+    journey.dataset.journeyReady = '';
+    tablist.hidden = false;
+  }
+</script>

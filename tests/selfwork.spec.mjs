@@ -2,6 +2,53 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 
+test('role tabs and step progress work on desktop and 375px Editorial Print', async ({ page }) => {
+  await page.goto('/#how-it-works');
+  const section = page.locator('#how-it-works');
+  const dealers = section.getByRole('tab', { name: 'For Dealers', exact: false });
+  const players = section.getByRole('tab', { name: 'For Players', exact: false });
+  const dealerPanel = section.getByRole('tabpanel', { name: 'For Dealers', exact: false });
+  await expect(dealers).toHaveAttribute('aria-selected', 'true');
+  await expect(section.getByRole('tabpanel')).toHaveCount(1);
+  await expect(dealerPanel.getByRole('button')).toHaveCount(4);
+
+  const launch = dealerPanel.getByRole('button', { name: 'Launch the room' });
+  await launch.hover();
+  await expect(dealerPanel.locator('[data-past]')).toHaveCount(3);
+  await section.getByRole('heading', { level: 2 }).hover();
+  await expect(dealerPanel.locator('[data-past]')).toHaveCount(0);
+  await launch.click();
+  await expect(launch).toHaveAttribute('aria-pressed', 'true');
+  await section.getByRole('heading', { level: 2 }).hover();
+  await expect(dealerPanel.locator('[data-past]')).toHaveCount(3);
+
+  await dealers.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(players).toBeFocused();
+  await expect(players).toHaveAttribute('aria-selected', 'true');
+  await expect(dealerPanel).toBeHidden();
+  const playerPanel = section.getByRole('tabpanel', { name: 'For Players', exact: false });
+  await expect(playerPanel.getByRole('button')).toHaveCount(3);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 375, height: 850 });
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+  const verify = playerPanel.getByRole('button', { name: 'Play & verify' });
+  await verify.focus();
+  await page.keyboard.press('Enter');
+  await expect(verify).toHaveAttribute('aria-pressed', 'true');
+  await expect(playerPanel.locator('[data-past]')).toHaveCount(2);
+  await expect(playerPanel.locator('.journey-steps')).toHaveCSS('animation-name', 'none');
+  const geometry = await playerPanel.locator('.journey-step').first().evaluate((step) => {
+    const track = getComputedStyle(step, '::before');
+    return { trackWidth: track.width, trackHeight: parseFloat(track.height), viewport: document.documentElement.scrollWidth };
+  });
+  expect(geometry.trackWidth).toBe('1px');
+  expect(geometry.trackHeight).toBeGreaterThan(1);
+  expect(geometry.viewport).toBe(375);
+});
+
 test('trust panels preserve their layout and respect reduced motion', async ({ page }) => {
   await page.goto('/#security');
   const trust = page.locator('#security');

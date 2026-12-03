@@ -105,8 +105,8 @@
 @media (min-width: 828px) {
   .hero-grid { grid-template-columns: 1.03fr 1fr; }
   .hero-copy .editorial-display { font-size: clamp(3.8rem, 7.3vw, 7.7rem); }
-  .editorial-section-heading { display: grid; grid-template-columns: minmax(0, 1fr) 3fr; align-items: end; }
-  .editorial-section-heading .editorial-label { padding-bottom: .4rem; }
+  .editorial-section-heading:not(.editorial-section-heading-stacked) { grid-template-columns: minmax(0, 1fr) 3fr; align-items: end; }
+  .editorial-section-heading:not(.editorial-section-heading-stacked) .editorial-label { padding-bottom: .4rem; }
   .studio-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
   .studio-frame:first-child { grid-row: span 2; }
   .studio-frame:nth-child(n + 4) { grid-column: span 2; }

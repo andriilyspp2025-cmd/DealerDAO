@@ -43,40 +43,47 @@ export const HOME_PAGE_TEXT = {
   },
   howItWorks: {
     badge: 'How it works',
-    title: 'From calculator to live room',
-    subtitle: 'Two paths: a dealer launches their own room, a player bets inside verified streams.',
+    titleLead: 'From calculator to',
+    titleAccent: 'live room.',
     dealersTitle: 'For dealers',
     dealersSteps: [
       {
         title: 'Calculate your bankroll',
-        description: 'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.'
+        description: 'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.',
+        tag: 'Step · Calculator'
       },
       {
         title: 'Deposit into the vault',
-        description: 'Funds are locked in an isolated MPC vault by smart contract — only the room can access them.'
+        description: 'Funds are locked in an isolated MPC vault by smart contract — only the room can access them.',
+        tag: 'On-chain · MPC'
       },
       {
         title: 'Get verified',
-        description: 'Connect your stream and table: Computer Vision calibrates to your felt and starts recording every deal.'
+        description: 'Connect your stream and table: Computer Vision calibrates to your felt and starts recording every deal.',
+        tag: 'AI · 98% CV'
       },
       {
         title: 'Launch the room',
-        description: 'Your room appears in the catalogue and you earn from every verified hand.'
+        description: 'Your room appears in the catalogue and you earn from every verified hand.',
+        tag: 'Status · Live'
       }
     ],
     playersTitle: 'For players',
     playersSteps: [
       {
         title: 'Pick a room',
-        description: 'Filter by game, bet limits and the dealer’s bankroll health.'
+        description: 'Filter by game, bet limits and the dealer’s bankroll health.',
+        tag: 'Filter · Live'
       },
       {
         title: 'Top up your balance',
-        description: 'By card, Apple Pay or USDT — deposits land instantly, with no crypto barriers.'
+        description: 'By card, Apple Pay or USDT — deposits land instantly, with no crypto barriers.',
+        tag: 'Instant · Fiat/USDT'
       },
       {
         title: 'Play & verify',
-        description: 'Bet during the stream and verify any hand with its hash and CV log.'
+        description: 'Bet during the stream and verify any hand with its hash and CV log.',
+        tag: 'Verify · On-chain'
       }
     ]
   },
