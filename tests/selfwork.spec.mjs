@@ -10,6 +10,8 @@ test('trust panels preserve their layout and respect reduced motion', async ({ p
   expect(Math.abs(heading.x - label.x)).toBeLessThan(1);
   expect(heading.y).toBeGreaterThan(label.y);
   await expect(trust.locator('.vault-lane')).toHaveCount(3);
+  await expect(trust.locator('.vault-room-code')).toHaveText(['Room 01', 'Room 02', 'Room 03']);
+  await expect(trust.locator('.vault-room-game')).toHaveText(['Blackjack', 'Poker', 'Baccarat']);
   await expect(trust.getByText('A♠ · 98.7% conf', { exact: true })).toBeVisible();
   await expect(trust.locator('.aml-methods li')).toHaveCount(4);
 
@@ -28,6 +30,7 @@ test('trust panels preserve their layout and respect reduced motion', async ({ p
   const cards = await trust.locator('.trust-cards').boundingBox();
   const panels = await Promise.all((await trust.getByRole('article').all()).map((card) => card.boundingBox()));
   expect(panels.every((card) => Math.abs(card.x - cards.x) < 1 && card.width <= cards.width)).toBe(true);
+  expect(await trust.locator('.vault-diagram').evaluate((diagram) => diagram.scrollWidth <= diagram.clientWidth)).toBe(true);
   expect(await trust.locator('.vision-panel').evaluate((panel) => panel.scrollWidth <= panel.clientWidth)).toBe(true);
 });
 
