@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../lib/site-path';
   import { LIVE_ROOMS, HEALTH_STATUS_LABELS } from '../constants/liveRooms';
   import type { HealthStatus } from '../constants/liveRooms';
   import { t } from '../stores/langStore';
@@ -47,7 +48,7 @@
 </script>
 
 <div class="space-y-8">
- <nav aria-label="Game modes" class="flex gap-3"><a href="/live-rooms" class="btn-secondary" aria-current="page">Live Tables</a><a href="/tournaments" class="btn-gold">Tournaments</a></nav>
+ <nav aria-label="Game modes" class="flex gap-3"><a href={sitePath('/live-rooms')} class="btn-secondary" aria-current="page">Live Tables</a><a href={sitePath('/tournaments')} class="btn-gold">Tournaments</a></nav>
   <!-- Search + game type filters -->
   <div class="card-glass p-4 sm:p-5 space-y-4">
     <div class="relative">
@@ -137,7 +138,7 @@
             </div>
           </div>
 
-          <a href={`/room/${room.id}`} class="btn-gold w-full mt-5">
+          <a href={sitePath(`/room/${room.id}`)} class="btn-gold w-full mt-5">
             Watch live stream ↗
           </a>
         </div>

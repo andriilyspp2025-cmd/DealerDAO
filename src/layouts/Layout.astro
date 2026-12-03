@@ -1,8 +1,8 @@
 ---
+import { sitePath } from '../lib/site-path';
 import HeaderNav from '../components/HeaderNav.svelte';
 import Footer from '../components/Footer.astro';
-import AuthModal from '../components/AuthModal.svelte';
-import DepositModal from '../components/DepositModal.svelte';
+import GlobalDialogs from '../components/GlobalDialogs.svelte';
 import '../styles/app.css';
 
 interface Props {
@@ -17,15 +17,17 @@ const {
 ---
 
 <!doctype html>
-<html lang="uk" class="dark scroll-smooth">
+<html lang="en" class="dark scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/assets/Logo/logo-mini.svg" />
-    <link rel="icon" type="image/png" href="/assets/Logo/logo-mini.png" />
-    <link rel="stylesheet" href="/css/fonts.css" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site ?? Astro.url)} />
+    <link rel="icon" type="image/svg+xml" href={sitePath('/assets/Logo/logo-mini.svg')} />
+    <link rel="icon" type="image/png" href={sitePath('/assets/Logo/logo-mini.png')} />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href={sitePath('/fonts/manrope-xn7gYHE41ni1AdIRggexSg.woff2')} />
+    <link rel="stylesheet" href={sitePath('/css/fonts.css')} />
   </head>
   <body class="bg-background text-gray-200 min-h-screen flex flex-col font-sans antialiased">
     <!-- Reactive Svelte Header with dynamic player badge & language switcher -->
@@ -36,12 +38,9 @@ const {
       <slot />
     </main>
 
-    <!-- Global Footer with 4 columns and legal links -->
     <Footer />
 
-    <!-- Reactive Global Svelte Modals -->
-    <AuthModal client:load />
-    <DepositModal client:load />
+    <GlobalDialogs client:load />
 
     <!-- Client-side i18n: static content switches EN↔UA together with langStore -->
     <script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../../lib/site-path';
   import { t } from '../../stores/langStore';
 
   let { 
@@ -19,6 +20,6 @@
     {$t('dealerSuccessDesc', { name: dealerName, email: dealerEmail })}
   </p>
   <div class="pt-4">
-    <a href="/" class="btn-gold">{$t('dealerHomeButton')}</a>
+    <a href={sitePath('/')} class="btn-gold">{$t('dealerHomeButton')}</a>
   </div>
 </div>

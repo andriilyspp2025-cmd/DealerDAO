@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sitePath } from '../../lib/site-path';
   import { t, type TranslationKey } from '../../stores/langStore';
   import { MAIN_NAV_LINKS } from '../../constants/navigation';
 
@@ -13,7 +14,7 @@
 
 <nav class="hidden lg:flex items-center gap-3 xl:gap-6">
   {#each MAIN_NAV_LINKS as link}
-    <a href={link.href} class="nav-link {link.isSpecial ? 'text-gold' : ''}">
+    <a href={sitePath(link.href)} class="nav-link {link.isSpecial ? 'text-gold' : ''}">
       {keyByHref[link.href] ? $t(keyByHref[link.href]!) : link.label}
     </a>
   {/each}

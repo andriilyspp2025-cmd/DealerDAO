@@ -23,8 +23,7 @@ export const CONTACT_PAGE_TEXT = {
     ],
     messageLabel: "Message",
     messagePlaceholder: "Describe your question in detail...",
-    submitButton: "Send message →",
-    successAlert: "Message sent! Our team will get back to you shortly."
+    submitButton: "Validate form"
   },
   channels: {
     telegramLabel: "Telegram:",

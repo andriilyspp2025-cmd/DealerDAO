@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/site-path';
 // src/components/Footer.astro
 import { BRAND, FOOTER_SECTIONS } from '../constants';
 ---
@@ -8,9 +9,9 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-border">
       <!-- Brand column -->
       <div class="lg:col-span-1 space-y-4">
-        <a href="/" class="flex items-center gap-3">
-          <img src="/assets/Logo/logo-main.svg" alt="" class="w-8 h-8" />
-          <img src="/assets/Logo/logo-text.svg" alt={BRAND.name} class="h-5" />
+        <a href={sitePath('/')} class="flex items-center gap-3">
+          <img src={sitePath('/assets/Logo/logo-main.svg')} alt="" width="32" height="32" class="w-8 h-8" />
+          <img src={sitePath('/assets/Logo/logo-text.svg')} alt={BRAND.name} width="88" height="20" class="w-auto h-5" />
         </a>
         <p class="text-xs text-gray-400 leading-relaxed">
           {FOOTER_SECTIONS.brandDescription}
@@ -22,7 +23,7 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
         <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.platform.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.platform.links.map((link) => (
-            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
@@ -32,7 +33,7 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
         <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.company.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.company.links.map((link) => (
-            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
@@ -42,7 +43,7 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
         <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.resources.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.resources.links.map((link) => (
-            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
+            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
@@ -52,7 +53,7 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
         <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.legal.title}</h2>
         <ul class="space-y-2 text-xs text-gray-400">
           {FOOTER_SECTIONS.legal.links.map((link) => (
-            <li><a href={link.href} class="inline-flex min-h-11 items-center hover:text-gold transition-colors">{link.label}</a></li>
+            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-gold transition-colors">{link.label}</a></li>
           ))}
         </ul>
       </div>
@@ -64,7 +65,7 @@ import { BRAND, FOOTER_SECTIONS } from '../constants';
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-400">
         {FOOTER_SECTIONS.bottomLinks.map((link, idx) => (
           <>
-            <a href={link.href} class="inline-flex min-h-11 min-w-6 items-center px-1 hover:text-gold-cream underline underline-offset-4 transition-colors">{link.label}</a>
+            <a href={sitePath(link.href)} class="inline-flex min-h-11 min-w-6 items-center px-1 hover:text-gold-cream underline underline-offset-4 transition-colors">{link.label}</a>
             {idx < FOOTER_SECTIONS.bottomLinks.length - 1 && <span aria-hidden="true">·</span>}
           </>
         ))}

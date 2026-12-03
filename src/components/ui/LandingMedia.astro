@@ -1,0 +1,146 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const videoId = 'FJYwceleXjo';
+const campus = 'Lviv Polytechnic National University, 12 Stepan Bandera Street, Lviv, Ukraine';
+const campusQuery = encodeURIComponent(campus);
+---
+
+<section id="about" aria-labelledby="landing-about-title" class="border-t border-border bg-surface/20 py-14 sm:py-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="section-heading-wrapper">
+      <h2 id="landing-about-title" class="section-title">About DealerDAO</h2>
+      <p class="section-subtitle">
+        DealerDAO is a student project exploring live game interfaces, verifiable game results, and tools for estimating a dealer’s bankroll.
+      </p>
+      <a class="link-btn mt-4" href={`${base}/about`}>Learn about the project</a>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <figure class="card-glass min-w-0 space-y-3">
+        <figcaption>
+          <strong class="block text-white">Example poker broadcast</strong>
+          <span class="text-sm text-gray-300">PokerStars footage from EPT Barcelona 2026.</span>
+        </figcaption>
+        <details hidden data-landing-embed>
+          <summary class="cursor-pointer rounded-md py-2 text-sm font-semibold text-gold-cream">Load the video player</summary>
+          <div class="aspect-video overflow-hidden rounded-lg border border-border">
+            <!-- This external example is separate from the project's own footage. -->
+            <template>
+              <iframe
+                class="block h-full w-full"
+                src={`https://www.youtube-nocookie.com/embed/${videoId}`}
+                title="PokerStars tournament highlights player"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen
+              ></iframe>
+            </template>
+          </div>
+        </details>
+        <a class="link-btn" href={`https://www.youtube.com/watch?v=${videoId}`}>Watch on YouTube</a>
+      </figure>
+
+      <figure class="card-glass min-w-0 space-y-3">
+        <figcaption>
+          <strong class="block text-white">University campus</strong>
+          <span class="text-sm text-gray-300">Lviv Polytechnic National University, 12 Stepan Bandera Street, Lviv.</span>
+        </figcaption>
+        <details hidden data-landing-embed>
+          <summary class="cursor-pointer rounded-md py-2 text-sm font-semibold text-gold-cream">Load the campus map</summary>
+          <div class="aspect-video overflow-hidden rounded-lg border border-border">
+            <!-- The map marks the academic context of the project. -->
+            <template>
+              <iframe
+                class="block h-full w-full"
+                src={`https://maps.google.com/maps?q=${campusQuery}&output=embed`}
+                title="Map of the Lviv Polytechnic campus"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+              ></iframe>
+            </template>
+          </div>
+        </details>
+        <div class="flex flex-wrap gap-x-4 gap-y-2">
+          <a class="link-btn" href={`https://www.google.com/maps/search/?api=1&query=${campusQuery}`}>Open in Google Maps</a>
+          <a class="link-btn" href={`${base}/contact`}>Contact DealerDAO</a>
+        </div>
+      </figure>
+    </div>
+
+    <aside class="card-glass mt-6 space-y-2" aria-labelledby="exchange-rate-title" data-exchange-rate>
+      <h3 id="exchange-rate-title" class="text-lg font-bold text-white">USD to EUR reference rate</h3>
+      <p class="text-sm text-gray-300">The reference rate is informational.</p>
+      <div role="status" class="text-sm text-gray-200">
+        <p data-exchange-loading hidden>Loading the latest available rate…</p>
+        <p data-exchange-result hidden>
+          <strong class="text-gold-cream" data-exchange-value></strong>
+          <span class="text-gray-300"> · </span>
+          <span data-exchange-date></span>
+        </p>
+        <p data-exchange-error hidden>The exchange-rate service is currently unavailable.</p>
+      </div>
+      <a class="link-btn" href="https://frankfurter.dev/">Frankfurter data source</a>
+    </aside>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLDetailsElement>('[data-landing-embed]').forEach((details) => {
+    details.hidden = false;
+    details.addEventListener('toggle', () => {
+      const template = details.querySelector<HTMLTemplateElement>('template');
+      if (details.open && template) template.replaceWith(template.content);
+    });
+  });
+
+  async function loadExchangeRate(widget: HTMLElement) {
+    const loading = widget.querySelector<HTMLElement>('[data-exchange-loading]')!;
+    const result = widget.querySelector<HTMLElement>('[data-exchange-result]')!;
+    const value = widget.querySelector<HTMLElement>('[data-exchange-value]')!;
+    const date = widget.querySelector<HTMLElement>('[data-exchange-date]')!;
+    const error = widget.querySelector<HTMLElement>('[data-exchange-error]')!;
+
+    loading.hidden = false;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
+
+    try {
+      const response = await fetch('https://api.frankfurter.dev/v2/rate/USD/EUR', {
+        signal: controller.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+      if (!response.ok) throw new Error('Exchange-rate request failed');
+
+      const { date: day, rate } = await response.json();
+      if (typeof rate !== 'number' || !Number.isFinite(rate) || rate <= 0
+        || typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+        throw new Error('Unexpected exchange-rate response');
+      }
+
+      value.textContent = `1 USD = ${rate.toFixed(4)} EUR`;
+      date.textContent = day;
+      result.hidden = false;
+    } catch {
+      error.hidden = false;
+    } finally {
+      window.clearTimeout(timeout);
+      loading.hidden = true;
+    }
+  }
+
+  const widget = document.querySelector<HTMLElement>('[data-exchange-rate]');
+  if (widget) {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        void loadExchangeRate(widget);
+      });
+      observer.observe(widget);
+    } else {
+      void loadExchangeRate(widget);
+    }
+  }
+</script>

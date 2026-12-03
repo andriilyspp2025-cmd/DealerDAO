@@ -1,7 +1,7 @@
 ---
+import { sitePath } from '../lib/site-path';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
-import ContactReasonSelect from '../components/ContactReasonSelect.svelte';
 import { CONTACT_PAGE_TEXT } from '../constants';
 ---
 
@@ -15,32 +15,66 @@ import { CONTACT_PAGE_TEXT } from '../constants';
       />
 
       <div class="card-glass border-border-gold p-6 sm:p-8 space-y-6">
-        <form id="contact-form" class="space-y-4">
+        <form id="contact-form" class="space-y-4" aria-describedby="contact-demo-note" novalidate>
+          <p id="contact-demo-note" class="text-sm text-gray-300">
+            Demo form. Use email or Telegram below to contact the team.
+          </p>
+          <noscript><p class="text-sm text-gray-300">Enable JavaScript to try the demo form.</p></noscript>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="contact-name" class="form-label">{CONTACT_PAGE_TEXT.form.nameLabel}</label>
-              <input id="contact-name" type="text" required placeholder={CONTACT_PAGE_TEXT.form.namePlaceholder} class="input-base" />
+              <input id="contact-name" name="name" type="text" required minlength="2" autocomplete="name" aria-invalid="false" placeholder={CONTACT_PAGE_TEXT.form.namePlaceholder} class="input-base aria-[invalid=true]:border-red-400" />
+              <p id="contact-name-error" class="mt-1.5 text-sm text-red-300" hidden>Enter at least 2 characters.</p>
             </div>
             <div>
               <label for="contact-email" class="form-label">{CONTACT_PAGE_TEXT.form.emailLabel}</label>
-              <input id="contact-email" type="email" required placeholder={CONTACT_PAGE_TEXT.form.emailPlaceholder} class="input-base" />
+              <input id="contact-email" name="email" type="email" required autocomplete="email" aria-invalid="false" placeholder={CONTACT_PAGE_TEXT.form.emailPlaceholder} class="input-base aria-[invalid=true]:border-red-400" />
+              <p id="contact-email-error" class="mt-1.5 text-sm text-red-300" hidden>Enter a valid email address.</p>
             </div>
-          </div>
-
-          <div>
-            <label for="contact-reason" class="form-label">{CONTACT_PAGE_TEXT.form.reasonLabel}</label>
-            <ContactReasonSelect client:load />
+            <div>
+              <label for="contact-phone" class="form-label">Phone number</label>
+              <input id="contact-phone" name="phone" type="tel" required autocomplete="tel" aria-describedby="contact-phone-format" aria-invalid="false" placeholder="+380501234567" class="input-base aria-[invalid=true]:border-red-400" />
+              <p id="contact-phone-format" class="mt-1.5 text-xs text-gray-400">Example: +380501234567</p>
+              <p id="contact-phone-error" class="mt-1.5 text-sm text-red-300" hidden>Use +380 followed by 9 digits.</p>
+            </div>
+            <div>
+              <label for="contact-reason" class="form-label">{CONTACT_PAGE_TEXT.form.reasonLabel}</label>
+              <select id="contact-reason" name="reason" class="input-base">
+                <option value="">{CONTACT_PAGE_TEXT.form.reasonDefaultOption}</option>
+                {CONTACT_PAGE_TEXT.form.reasons.map(({ value, label }) => <option {value}>{label}</option>)}
+              </select>
+            </div>
           </div>
 
           <div>
             <label for="contact-msg" class="form-label">{CONTACT_PAGE_TEXT.form.messageLabel}</label>
-            <textarea id="contact-msg" rows="4" required placeholder={CONTACT_PAGE_TEXT.form.messagePlaceholder} class="input-base resize-none"></textarea>
+            <textarea id="contact-msg" name="message" rows="4" required minlength="10" aria-invalid="false" placeholder={CONTACT_PAGE_TEXT.form.messagePlaceholder} class="input-base resize-y aria-[invalid=true]:border-red-400"></textarea>
+            <p id="contact-msg-error" class="mt-1.5 text-sm text-red-300" hidden>Enter at least 10 characters.</p>
           </div>
 
-          <button type="submit" class="btn-gold w-full py-3">
+          <div>
+            <label for="contact-consent" class="flex min-h-11 items-center gap-3 text-sm text-gray-300">
+              <input id="contact-consent" name="consent" type="checkbox" required aria-invalid="false" class="size-5 shrink-0 accent-gold focus-visible:outline focus-visible:outline-offset-4 focus-visible:outline-gold aria-[invalid=true]:outline aria-[invalid=true]:outline-red-400" />
+              <span>I agree to the privacy policy.</span>
+            </label>
+            <p id="contact-consent-error" class="mt-1.5 text-sm text-red-300" hidden>Confirm that you agree to the privacy policy.</p>
+            <a href={sitePath('/privacy')} class="text-sm text-gold-cream underline">Read the privacy policy</a>
+          </div>
+
+          <button id="contact-submit" type="submit" class="btn-gold min-h-11 w-full py-3 disabled:opacity-60" disabled>
             {CONTACT_PAGE_TEXT.form.submitButton}
           </button>
         </form>
+
+        <dialog id="contact-success" aria-labelledby="contact-success-title" aria-describedby="contact-success-description" class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl border border-border bg-surface p-6 text-gray-200 shadow-gold backdrop:bg-black/70" closedby="any">
+          <h2 id="contact-success-title" class="text-xl font-bold text-white">Form validation passed</h2>
+          <p id="contact-success-description" class="mt-3 text-sm text-gray-300">
+            This demo validates your entries locally. No message was sent.
+          </p>
+          <form method="dialog" class="mt-5">
+            <button type="submit" class="btn-gold min-h-11" autofocus>Close confirmation</button>
+          </form>
+        </dialog>
 
         <div class="pt-6 border-t border-border flex flex-wrap justify-between items-center text-xs text-gray-400 gap-4">
           <div>
@@ -58,16 +92,51 @@ import { CONTACT_PAGE_TEXT } from '../constants';
 </Layout>
 
 <script>
-  import { translateToUa } from '../i18n/static';
+  import { getInvalidContactFields } from '../lib/contact-validation.mjs';
 
-  const successMessage = 'Message sent! Our team will get back to you shortly.';
+  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
+  const submit = document.querySelector<HTMLButtonElement>('#contact-submit')!;
+  const dialog = document.querySelector<HTMLDialogElement>('#contact-success')!;
+  const validationFields = Array.from(
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[aria-invalid]'),
+    (field) => ({
+      field,
+      hint: field.getAttribute('aria-describedby'),
+      error: document.getElementById(field.id + '-error')!,
+    })
+  );
+  let submitted = false;
 
-  document.addEventListener('submit', (e) => {
-    const form = e.target as HTMLFormElement;
-    if (form && form.id === 'contact-form') {
-      e.preventDefault();
-      const lang = localStorage.getItem('dealerdao_lang');
-      alert(lang === 'uk' ? translateToUa(successMessage) : successMessage);
+  function renderValidation() {
+    const invalid = new Set(getInvalidContactFields(new FormData(form)));
+    for (const { field, hint, error } of validationFields) {
+      const isInvalid = invalid.has(field.name);
+      field.setAttribute('aria-invalid', String(isInvalid));
+      error.hidden = !isInvalid;
+      const description = [hint, isInvalid ? error.id : null].filter(Boolean).join(' ');
+      if (description) field.setAttribute('aria-describedby', description);
+      else field.removeAttribute('aria-describedby');
     }
+    return validationFields.find(({ field }) => invalid.has(field.name))?.field;
+  }
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    submitted = true;
+    const firstInvalid = renderValidation();
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+
+    submitted = false;
+    form.reset();
+    if (!dialog.open) dialog.showModal();
   });
+
+  form.addEventListener('input', () => {
+    if (submitted) renderValidation();
+  });
+  dialog.addEventListener('close', () => submit.focus());
+  submit.disabled = false;
 </script>

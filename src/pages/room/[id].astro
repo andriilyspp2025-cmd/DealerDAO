@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../lib/site-path';
 import LiveRoomTable from '../../components/LiveRoomTable.svelte';
 import Layout from '../../layouts/Layout.astro';
 import PillarCard from '../../components/ui/PillarCard.astro';
@@ -40,9 +41,9 @@ function formatUsdt(value: number): string {
   <div class="border-b border-border">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
       <nav class="flex items-center gap-2 text-xs text-gray-400" aria-label="Breadcrumb">
-        <a href="/" class="hover:text-gold transition-colors">{t.breadcrumb.home}</a>
+        <a href={sitePath('/')} class="hover:text-gold transition-colors">{t.breadcrumb.home}</a>
         <span>›</span>
-        <a href="/live-rooms" class="hover:text-gold transition-colors">{t.breadcrumb.rooms}</a>
+        <a href={sitePath('/live-rooms')} class="hover:text-gold transition-colors">{t.breadcrumb.rooms}</a>
         <span>›</span>
         <span class="text-gray-300">{room.title}</span>
       </nav>
@@ -220,6 +221,6 @@ function formatUsdt(value: number): string {
   <CtaDualPanel dealing={HOME_PAGE_TEXT.ctaDual.dealing} playing={HOME_PAGE_TEXT.ctaDual.playing} />
 
   <div class="pb-10 text-center">
-    <a href="/live-rooms" class="link-btn">{t.backToRooms}</a>
+    <a href={sitePath('/live-rooms')} class="link-btn">{t.backToRooms}</a>
   </div>
 </Layout>
