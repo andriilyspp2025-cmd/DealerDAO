@@ -26,19 +26,16 @@ export const HOME_PAGE_TEXT = {
     pillars: [
       {
         number: '01',
-        iconUrl: '/assets/Icons/icon-mpc-vault.svg',
         title: 'Isolated MPC vaults',
         description: 'Each room has its own vault smart contract. Dealer funds are never mixed with the platform’s capital.'
       },
       {
         number: '02',
-        iconUrl: '/assets/Icons/icon-security.svg',
         title: 'Computer Vision & Provably Fair',
         description: 'A neural network reads the cards right on the table felt with a confidence score above 98%, and every deal result is recorded on-chain.'
       },
       {
         number: '03',
-        iconUrl: '/assets/Icons/icon-fiat-onramp.svg',
         title: 'AML screening & fiat gateway',
         description: 'Continuous on-chain monitoring protects the vaults from dirty funds, while the fiat gateway lets you play without crypto barriers.'
       }

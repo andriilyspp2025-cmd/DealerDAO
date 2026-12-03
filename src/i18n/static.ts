@@ -401,6 +401,18 @@ export const EN_UK: TextMap = {
   'AML screening & fiat gateway': 'AML-скринінг та фіатний шлюз',
   'Continuous on-chain monitoring protects the vaults from dirty funds, while the fiat gateway lets you play without crypto barriers.':
     'Постійний ончейн-моніторинг захищає ваулти від брудних коштів, а фіатний шлюз дозволяє грати без криптобарʼєрів.',
+  'Room': 'Кімната',
+  'Vault contract': 'Контракт ваулту',
+  'Segregated': 'Ізольовано',
+  'Platform Capital': 'Капітал платформи',
+  'Separate balance': 'Окремий баланс',
+  'Detected card': 'Розпізнана карта',
+  'A♠ · 98.7% conf': 'A♠ · 98,7% впевненості',
+  'on-chain hash:': 'Ончейн-хеш:',
+  'AML Check': 'Перевірка AML',
+  'Passed': 'Пройдено',
+  'Low Risk': 'Низький ризик',
+  'Illustrative verification data.': 'Демонстраційні дані перевірки.',
 
   // ── Головна: how it works ─────────────────────────────────────────
   'From calculator to live room': 'Від калькулятора до лайв-кімнати',

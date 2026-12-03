@@ -8,6 +8,7 @@ import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
 import TestimonialsSection from '../components/ui/TestimonialsSection.astro';
 import LandingMedia from '../components/ui/LandingMedia.astro';
 import DesignGallery from '../components/ui/DesignGallery.astro';
+import TrustSection from '../components/ui/TrustSection.astro';
 import { studioPhotos } from '../data/studio';
 import '../styles/editorial-home.css';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
@@ -89,25 +90,7 @@ const table = studioPhotos.table;
     </div>
   </section>
 
-  <section id="security" class="editorial-section" aria-labelledby="security-heading">
-    <div class="editorial-shell">
-      <div class="editorial-section-heading" data-scroll-reveal>
-        <p class="editorial-label">How verification works</p>
-        <h2 id="security-heading" class="editorial-display">Built for <em>trust.</em></h2>
-      </div>
-      <div class="editorial-benefits" data-scroll-reveal>
-        {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
-          <article>
-            <img class="editorial-benefit-icon" src={sitePath(pillar.iconUrl)} width="64" height="64" alt="" loading="lazy" />
-            <div>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.description}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <TrustSection />
 
   <!-- §5 HOW IT WORKS -->
   <section id="how-it-works" class="py-20 border-t border-border bg-surface/80" data-scroll-reveal>

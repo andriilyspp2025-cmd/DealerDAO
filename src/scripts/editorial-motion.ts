@@ -3,6 +3,7 @@ export function initEditorialMotion() {
   const finePointer = matchMedia('(pointer: fine)');
   const grid = document.querySelector<HTMLElement>('.ambient-grid');
   let previousRoom: HTMLElement | null = null;
+  let previousSpotlight: HTMLElement | null = null;
   let frame = 0;
   let pointer: PointerEvent;
 
@@ -16,6 +17,8 @@ export function initEditorialMotion() {
     frame = 0;
     grid?.removeAttribute('style');
     resetRoom();
+    previousSpotlight?.removeAttribute('data-spotlit');
+    previousSpotlight = null;
   }
 
   window.addEventListener('pointermove', (event) => {
@@ -31,7 +34,18 @@ export function initEditorialMotion() {
       grid?.style.setProperty('--grid-rx', 17 - y * 16 + 'deg');
       grid?.style.setProperty('--grid-ry', -12 + x * 22 + 'deg');
 
-      const room = pointer.target instanceof Element ? pointer.target.closest<HTMLElement>('[data-room-tilt]') : null;
+      const target = pointer.target instanceof Element ? pointer.target : null;
+      const spotlight = target?.closest<HTMLElement>('[data-trust-spotlight]') ?? null;
+      if (spotlight !== previousSpotlight) previousSpotlight?.removeAttribute('data-spotlit');
+      if (spotlight) {
+        const bounds = spotlight.getBoundingClientRect();
+        spotlight.style.setProperty('--trust-x', pointer.clientX - bounds.left + 'px');
+        spotlight.style.setProperty('--trust-y', pointer.clientY - bounds.top + 'px');
+        spotlight.dataset.spotlit = '';
+      }
+      previousSpotlight = spotlight;
+
+      const room = target?.closest<HTMLElement>('[data-room-tilt]') ?? null;
       if (room !== previousRoom) resetRoom();
       if (!room) return;
       const bounds = room.getBoundingClientRect();
@@ -48,6 +62,7 @@ export function initEditorialMotion() {
   document.documentElement.addEventListener('pointerleave', resetPointer);
   window.addEventListener('blur', resetPointer);
   reduced.addEventListener('change', resetPointer);
+  finePointer.addEventListener('change', resetPointer);
 
   if (!('IntersectionObserver' in window) || reduced.matches) return;
   const observer = new IntersectionObserver((entries) => {

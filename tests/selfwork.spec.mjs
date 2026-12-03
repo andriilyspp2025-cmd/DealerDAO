@@ -2,6 +2,35 @@ import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 
+test('trust panels preserve their layout and respect reduced motion', async ({ page }) => {
+  await page.goto('/#security');
+  const trust = page.locator('#security');
+  const heading = await trust.getByRole('heading', { level: 2 }).boundingBox();
+  const label = await trust.getByText('How verification works', { exact: true }).boundingBox();
+  expect(Math.abs(heading.x - label.x)).toBeLessThan(1);
+  expect(heading.y).toBeGreaterThan(label.y);
+  await expect(trust.locator('.vault-lane')).toHaveCount(3);
+  await expect(trust.getByText('A♠ · 98.7% conf', { exact: true })).toBeVisible();
+  await expect(trust.locator('.aml-methods li')).toHaveCount(4);
+
+  const vault = trust.getByRole('article', { name: 'Isolated MPC vaults' });
+  await expect(vault).toHaveCSS('backdrop-filter', 'blur(12px)');
+  await vault.hover();
+  await expect(vault).toHaveAttribute('data-spotlit', '');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(vault).not.toHaveAttribute('data-spotlit');
+  await expect(trust.locator('.vision-scan')).toHaveCSS('animation-name', 'none');
+
+  await page.getByRole('button', { name: 'Dark theme' }).click();
+  await expect(vault).toHaveCSS('backdrop-filter', 'none');
+  await expect(vault).toHaveCSS('border-top-width', '1px');
+  await page.setViewportSize({ width: 320, height: 800 });
+  const cards = await trust.locator('.trust-cards').boundingBox();
+  const panels = await Promise.all((await trust.getByRole('article').all()).map((card) => card.boundingBox()));
+  expect(panels.every((card) => Math.abs(card.x - cards.x) < 1 && card.width <= cards.width)).toBe(true);
+  expect(await trust.locator('.vision-panel').evaluate((panel) => panel.scrollWidth <= panel.clientWidth)).toBe(true);
+});
+
 test('theme fallback persists across pages and supports reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => { document.startViewTransition = undefined; });
