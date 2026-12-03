@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import axe from 'axe-core';
 
@@ -46,4 +47,35 @@ test('local JSON renders safely and photo links work without the CDN', async ({ 
   await expect(reviews.locator('blockquote')).toHaveText(Array(6).fill(text));
   await expect(reviews.locator('blockquote b')).toHaveCount(0);
   await expect(reviews.locator('[data-review-controls]')).toBeHidden();
+});
+
+test('review navigation stays in one row across viewport sizes', async ({ page }) => {
+  const swiperBundle = import.meta.resolve('swiper/bundle');
+  await page.route('https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.*', (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').at(-1);
+    return route.fulfill({
+      path: fileURLToPath(new URL(name, swiperBundle)),
+      headers: { 'access-control-allow-origin': '*' },
+    });
+  });
+  await page.goto('/');
+  const reviews = page.locator('#reviews');
+  await reviews.scrollIntoViewIfNeeded();
+  const controls = reviews.locator('[data-review-controls]');
+  await expect(controls).toBeVisible();
+
+  for (const [width, pages] of [[320, 6], [1013, 5], [1440, 4]]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(controls.locator('.swiper-pagination-bullet')).toHaveCount(pages);
+    const row = await controls.boundingBox();
+    const items = await Promise.all((await controls.locator(':scope > *').all()).map((item) => item.boundingBox()));
+    expect(items.every((item) => item && Math.abs(item.y - row.y) < 1)).toBe(true);
+    expect(Math.max(...items.map((item) => item.x + item.width))).toBeLessThanOrEqual(row.x + row.width + 1);
+  }
+
+  await controls.getByRole('button', { name: 'Next review' }).click();
+  await expect(controls.locator('.swiper-pagination-bullet-active')).toHaveAttribute('aria-current', 'true');
+  const autoplay = controls.getByRole('button', { name: 'Start autoplay' });
+  await autoplay.click();
+  await expect(controls.getByRole('button', { name: 'Pause autoplay' })).toHaveAttribute('data-playing', '');
 });

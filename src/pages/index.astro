@@ -98,7 +98,7 @@ const table = studioPhotos.table;
       <div class="editorial-benefits" data-scroll-reveal>
         {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
           <article>
-            <img src={sitePath(pillar.iconUrl)} width="48" height="48" alt="" loading="lazy" />
+            <img class="editorial-benefit-icon" src={sitePath(pillar.iconUrl)} width="64" height="64" alt="" loading="lazy" />
             <div>
               <h3>{pillar.title}</h3>
               <p>{pillar.description}</p>

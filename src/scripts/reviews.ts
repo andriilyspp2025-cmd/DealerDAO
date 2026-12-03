@@ -42,6 +42,7 @@ export async function enhanceReviews(root: HTMLElement) {
   const controls = root.querySelector<HTMLElement>('[data-review-controls]')!;
   const pagination = root.querySelector<HTMLElement>('[data-review-pagination]')!;
   const toggle = root.querySelector<HTMLButtonElement>('[data-review-autoplay]')!;
+  const toggleLabel = toggle.querySelector<HTMLElement>('[data-review-autoplay-label]')!;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const [ready] = await Promise.all([
@@ -73,7 +74,9 @@ export async function enhanceReviews(root: HTMLElement) {
   controls.hidden = false;
 
   const reflectAutoplay = () => {
-    toggle.textContent = swiper.autoplay.running ? 'Pause autoplay' : 'Start autoplay';
+    const playing = swiper.autoplay.running;
+    toggle.toggleAttribute('data-playing', playing);
+    toggleLabel.textContent = playing ? 'Pause autoplay' : 'Start autoplay';
     toggle.disabled = motion.matches;
   };
   if ('IntersectionObserver' in window && !motion.matches) {

@@ -27,7 +27,13 @@ import { sitePath } from '../../lib/site-path';
       <button type="button" aria-label="Previous review" data-review-prev>←</button>
       <div class="review-pagination" data-review-pagination></div>
       <button type="button" aria-label="Next review" data-review-next>→</button>
-      <button type="button" class="review-autoplay" data-review-autoplay>Pause autoplay</button>
+      <button type="button" class="review-autoplay" data-review-autoplay data-playing>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+          <path class="review-play-icon" d="m5 3 8 5-8 5Z" />
+          <path class="review-pause-icon" d="M6 4v8m4-8v8" />
+        </svg>
+        <span data-review-autoplay-label>Pause autoplay</span>
+      </button>
     </div>
   </div>
 </section>
@@ -54,17 +60,44 @@ import { sitePath } from '../../lib/site-path';
   .review-card blockquote { color: rgb(var(--color-text-primary)); font: 1.16rem/1.5 Georgia, serif; }
   .review-card figcaption { display: grid; gap: .2rem; padding-top: .85rem; border-top: 1px solid var(--editorial-rule); font-size: .8rem; }
   .review-card figcaption span { color: rgb(var(--color-text-muted)); }
-  .review-controls:not([hidden]) { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-top: .85rem; }
-  .review-controls > button { min-width: 44px; min-height: 44px; padding: .25rem .6rem; color: var(--editorial-ink); border: 1px solid var(--editorial-rule); }
-  .review-autoplay { font-size: .77rem; }
-  .review-pagination { width: auto; display: flex; align-items: center; }
+  .review-controls:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: clamp(.25rem, 1vw, .5rem);
+    margin-top: .85rem;
+  }
+  .review-controls > button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: .25rem .6rem;
+    color: var(--editorial-ink);
+    border: 1px solid var(--editorial-rule);
+  }
+  .review-autoplay { font-size: .77rem; white-space: nowrap; }
+  .review-autoplay:disabled { opacity: .6; }
+  .review-autoplay[data-playing] .review-play-icon,
+  .review-autoplay:not([data-playing]) .review-pause-icon { display: none; }
+  .review-controls > .review-pagination {
+    --swiper-pagination-bullet-horizontal-gap: 0px;
+    position: static;
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    width: auto;
+    min-width: 0;
+  }
   .review-pagination :global(.swiper-pagination-bullet) {
     display: inline-grid;
     place-items: center;
     background: transparent;
     opacity: 1;
     margin: 0;
-    width: 25px;
+    width: 24px;
     height: 44px;
   }
   .review-pagination :global(.swiper-pagination-bullet)::before {
@@ -75,6 +108,15 @@ import { sitePath } from '../../lib/site-path';
     border-radius: 50%;
   }
   .review-pagination :global(.swiper-pagination-bullet-active)::before { background: var(--editorial-ink); }
+  @media (max-width: 440px) {
+    .review-autoplay span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
 </style>
 
 <script>
