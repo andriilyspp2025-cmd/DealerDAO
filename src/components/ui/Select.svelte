@@ -138,7 +138,7 @@
     class:select-trigger-open={open}
     aria-haspopup="listbox"
     aria-expanded={open}
-    aria-label={label || selectedLabel}
+    aria-label={[label, selectedLabel].filter(Boolean).join(', ')}
     {disabled}
     onclick={toggle}
     onkeydown={onKeydown}
