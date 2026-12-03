@@ -9,7 +9,7 @@ test('theme fallback persists across pages and supports reduced motion', async (
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+  await expect(page.locator('html')).not.toHaveClass(/\b(dark|theme-changing)\b/);
   await page.addScriptTag({ content: axe.source });
   const contrastViolations = await page.evaluate(async () => {
     const result = await window.axe.run(document, { runOnly: ['color-contrast'] });

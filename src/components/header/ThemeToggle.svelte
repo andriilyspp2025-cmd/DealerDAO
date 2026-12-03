@@ -20,9 +20,11 @@
     const root = document.documentElement;
     const next = !root.classList.contains('dark');
     const apply = () => {
+      root.classList.add('theme-changing');
       root.classList.toggle('dark', next);
       isDark = next;
       try { localStorage.setItem('dealerdao-theme', next ? 'dark' : 'light'); } catch {}
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-changing')));
     };
 
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {

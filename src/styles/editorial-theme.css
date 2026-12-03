@@ -135,6 +135,8 @@ body { isolation: isolate; }
 }
 .skip-link:focus { transform: none; }
 
+.theme-changing :is(*, *::before, *::after) { transition: none !important; }
+
 .theme-rift::view-transition-old(root), .theme-rift::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .theme-rift::view-transition-new(root) { animation: theme-rift 520ms cubic-bezier(.21,.7,.23,1) both; }
 @keyframes theme-rift {
