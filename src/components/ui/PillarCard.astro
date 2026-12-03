@@ -8,9 +8,11 @@ interface Props {
   title: string;
   description: string;
   number?: string;
+  headingLevel?: 2 | 3;
 }
 
-const { icon, iconUrl, title, description, number } = Astro.props;
+const { icon, iconUrl, title, description, number, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}`;
 ---
 
 <div class="card-glass space-y-3 relative">
@@ -30,7 +32,7 @@ const { icon, iconUrl, title, description, number } = Astro.props;
       {icon}
     </div>
   )}
-  <h3 class="text-lg font-bold text-white">{title}</h3>
+  <Heading class="text-lg font-bold text-white">{title}</Heading>
   <p class="text-xs text-gray-300 leading-relaxed">
     {description}
   </p>

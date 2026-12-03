@@ -15,9 +15,9 @@ import { CONTACT_PAGE_TEXT } from '../constants';
       />
 
       <div class="card-glass border-border-gold p-6 sm:p-8 space-y-6">
-        <form id="contact-form" class="space-y-4" aria-describedby="contact-demo-note" novalidate>
-          <p id="contact-demo-note" class="text-sm text-gray-300">
-            Demo form. Use email or Telegram below to contact the team.
+        <form id="contact-form" class="space-y-4" aria-describedby="contact-form-note" novalidate>
+          <p id="contact-form-note" class="text-sm text-gray-300">
+            Validate your details here, then send your message from your email app.
           </p>
           <noscript><p class="text-sm text-gray-300">Enable JavaScript to try the demo form.</p></noscript>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -71,7 +71,8 @@ import { CONTACT_PAGE_TEXT } from '../constants';
           <p id="contact-success-description" class="mt-3 text-sm text-gray-300">
             This demo validates your entries locally. No message was sent.
           </p>
-          <form method="dialog" class="mt-5">
+          <form method="dialog" class="mt-5 flex flex-wrap gap-2">
+            <a id="contact-draft" href={`mailto:${CONTACT_PAGE_TEXT.channels.emailAddress}`} class="btn-secondary min-h-11">Open email draft</a>
             <button type="submit" class="btn-gold min-h-11" autofocus>Close confirmation</button>
           </form>
         </dialog>
@@ -89,14 +90,14 @@ import { CONTACT_PAGE_TEXT } from '../constants';
       </div>
     </div>
   </section>
-</Layout>
-
 <script>
   import { getInvalidContactFields } from '../lib/contact-validation.mjs';
 
   const form = document.querySelector<HTMLFormElement>('#contact-form')!;
   const submit = document.querySelector<HTMLButtonElement>('#contact-submit')!;
   const dialog = document.querySelector<HTMLDialogElement>('#contact-success')!;
+  const draft = document.querySelector<HTMLAnchorElement>('#contact-draft')!;
+  const emailAddress = draft.getAttribute('href')!;
   const validationFields = Array.from(
     form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[aria-invalid]'),
     (field) => ({
@@ -129,6 +130,18 @@ import { CONTACT_PAGE_TEXT } from '../constants';
       return;
     }
 
+    const data = new FormData(form);
+    const reason = form.querySelector<HTMLSelectElement>('#contact-reason')?.selectedOptions[0];
+    const subject = reason?.value ? `DealerDAO · ${reason.textContent?.trim()}` : 'DealerDAO';
+    const body = [
+      String(data.get('message')).trim(),
+      '',
+      String(data.get('name')).trim(),
+      String(data.get('email')).trim(),
+      String(data.get('phone')).trim(),
+    ].join('\r\n');
+    draft.href = `${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
     submitted = false;
     form.reset();
     if (!dialog.open) dialog.showModal();
@@ -140,3 +153,4 @@ import { CONTACT_PAGE_TEXT } from '../constants';
   dialog.addEventListener('close', () => submit.focus());
   submit.disabled = false;
 </script>
+</Layout>

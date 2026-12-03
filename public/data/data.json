@@ -1,0 +1,34 @@
+{
+  "reviews": [
+    {
+      "quote": "The health indicator gives me a quick way to compare rooms. I can also see the exact table limits before I open the stream.",
+      "author": "Room browsing",
+      "role": "Player scenario"
+    },
+    {
+      "quote": "I can change the risk profile in the calculator and see what happens to the recommended reserve before planning a table.",
+      "author": "Bankroll planning",
+      "role": "Dealer scenario"
+    },
+    {
+      "quote": "The room filters are more useful than a long list. I can search by dealer name or narrow the list down to one game.",
+      "author": "Finding a table",
+      "role": "Player scenario"
+    },
+    {
+      "quote": "The gallery gives me a sense of the planned studio. The captions help me tell the different tables and setups apart.",
+      "author": "Exploring the studio",
+      "role": "Visitor scenario"
+    },
+    {
+      "quote": "I prefer the paper theme in daylight. The calculator still has clear labels, and the theme stays the same when I open the room catalogue.",
+      "author": "Using the light theme",
+      "role": "Mobile scenario"
+    },
+    {
+      "quote": "The calculator separates the recommended bankroll from the risk estimate. I can compare figures without losing track of my inputs.",
+      "author": "Comparing estimates",
+      "role": "Dealer scenario"
+    }
+  ]
+}

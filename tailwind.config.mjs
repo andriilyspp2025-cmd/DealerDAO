@@ -5,23 +5,23 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#090909',
-        surface: '#111713',
-        'surface-elevated': '#18221B',
-        border: '#66756A',
-        'border-on-primary': '#8B9A8F',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        'surface-elevated': 'rgb(var(--color-surface-elevated) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        'border-on-primary': 'rgb(var(--color-border-on-primary) / <alpha-value>)',
         'border-gold': 'rgba(166, 130, 74, 0.35)',
         primary: '#004225',
         secondary: '#4A0000',
-        'text-primary': '#F5F1E8',
-        'text-muted': '#B7C0B8',
-        success: '#55B889',
-        warning: '#F2C66D',
-        error: '#FF8084',
+        'text-primary': 'rgb(var(--color-text-primary) / <alpha-value>)',
+        'text-muted': 'rgb(var(--color-text-muted) / <alpha-value>)',
+        success: 'rgb(var(--color-success) / <alpha-value>)',
+        warning: 'rgb(var(--color-warning) / <alpha-value>)',
+        error: 'rgb(var(--color-error) / <alpha-value>)',
         gold: {
-          DEFAULT: '#a6824a',
-          light: '#c5a065',
-          cream: '#E5C98A',
+          DEFAULT: 'rgb(var(--color-gold) / <alpha-value>)',
+          light: 'rgb(var(--color-gold-light) / <alpha-value>)',
+          cream: 'rgb(var(--color-gold-cream) / <alpha-value>)',
           dark: '#856434',
           glow: 'rgba(166, 130, 74, 0.3)'
         },
@@ -33,10 +33,10 @@ export default {
         },
         // Тепла кремово-зелена заміна нейтральних gray — брендовий підтінок
         gray: {
-          200: '#F5F1E8',
-          300: '#C9D2CA',
-          400: '#B7C0B8',
-          500: '#8E9A90'
+          200: 'rgb(var(--color-gray-200) / <alpha-value>)',
+          300: 'rgb(var(--color-gray-300) / <alpha-value>)',
+          400: 'rgb(var(--color-gray-400) / <alpha-value>)',
+          500: 'rgb(var(--color-gray-500) / <alpha-value>)'
         },
         amber: {
           300: '#F2C66D',

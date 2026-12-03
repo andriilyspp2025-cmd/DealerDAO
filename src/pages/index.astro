@@ -3,63 +3,55 @@ import { sitePath } from '../lib/site-path';
 import Layout from '../layouts/Layout.astro';
 import CoinFlipGame from '../components/CoinFlipGame.svelte';
 import Calculator from '../components/Calculator.svelte';
-import LiveRoomCard from '../components/ui/LiveRoomCard.astro';
-import PillarCard from '../components/ui/PillarCard.astro';
+import LiveRoomCard from '../components/ui/LiveRoomCard.svelte';
 import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
 import TestimonialsSection from '../components/ui/TestimonialsSection.astro';
 import LandingMedia from '../components/ui/LandingMedia.astro';
 import DesignGallery from '../components/ui/DesignGallery.astro';
-import IconShield from '../components/icons/IconShield.svelte';
+import { studioPhotos } from '../data/studio';
+import '../styles/editorial-home.css';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
 
 const hero = HOME_PAGE_TEXT.hero;
-const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
+const table = studioPhotos.table;
 ---
 
 <Layout title="DealerDAO — decentralized live-gaming platform">
-  <!-- §1 HERO: two columns — copy + live room preview -->
-  <section class="relative pt-16 pb-20 sm:pt-20 sm:pb-28 overflow-hidden border-b border-border">
-    <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_-20%,rgba(166,130,74,0.18),rgba(255,255,255,0))]"></div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-        <div class="text-center lg:text-left">
-          <div class="badge-gold mb-6 shadow-gold-sm">
-            <span><IconShield size={14} /></span>
-            <span>{hero.badge}</span>
-          </div>
-
-          <h1 class="text-4xl sm:text-6xl font-extrabold text-white tracking-tight leading-tight">
-            {hero.titlePrefix}<span class="bg-gradient-to-r from-gold via-[#c5a065] to-gold bg-clip-text text-transparent">{hero.titleHighlight}</span>
-          </h1>
-
-          <p class="mt-6 text-base sm:text-lg text-gray-300 leading-relaxed">
-            {hero.subtitle}
-          </p>
-
-          <div class="mt-10 flex flex-wrap items-center justify-center lg:justify-start gap-4">
-            <a href="#calculator" class="btn-gold px-6 py-3.5">
-              {hero.ctaPrimary}
-            </a>
-            <a href={sitePath('/live-rooms')} class="btn-secondary px-6 py-3.5">
-              {hero.ctaSecondary}
-            </a>
+  <section class="editorial-hero border-b" aria-labelledby="hero-title">
+    <div class="editorial-shell">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="editorial-label"><span></span>DealerDAO live studio</p>
+          <h1 id="hero-title" class="editorial-display">The live table,<br /><em>in full view.</em></h1>
+          <p class="hero-description">Live games with verifiable deals, dealer-funded tables and tools to plan your bankroll.</p>
+          <div class="hero-actions">
+            <a href={sitePath('/live-rooms')} class="editorial-button">{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></a>
+            <a href="#calculator" class="editorial-text-link">{hero.ctaPrimary} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
-        <div class="max-w-md w-full mx-auto lg:mx-0 lg:ml-auto">
-          <LiveRoomCard room={heroRoom} headingLevel={2} />
-        </div>
+        <figure class="hero-image">
+          <picture>
+            <source media="(max-width: 550px)" srcset={sitePath('/assets/studio/table-small.webp')} />
+            <img src={sitePath('/assets/studio/table.webp')} alt={table.alt} width={table.width} height={table.height} fetchpriority="high" />
+          </picture>
+          <figcaption><span>DealerDAO Studio</span><span>Blackjack · Roulette · Baccarat · Poker</span></figcaption>
+        </figure>
+      </div>
+      <div class="hero-index">
+        <a href="#design-gallery">Explore the studio <span aria-hidden="true">↓</span></a>
+        <span>Provably fair <span aria-hidden="true">/</span> Computer vision</span>
       </div>
     </div>
   </section>
 
   <!-- §2 LIVE ROOMS -->
-  <section id="live-rooms" class="py-20 bg-surface/20">
+  <section id="live-rooms" class="py-20" data-scroll-reveal>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
         <div>
           <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
-            <span>🔴</span> {HOME_PAGE_TEXT.liveRooms.title}
+            {HOME_PAGE_TEXT.liveRooms.title}
           </h2>
           <p class="text-sm text-gray-400 mt-1 max-w-xl">
             {HOME_PAGE_TEXT.liveRooms.subtitle}
@@ -83,7 +75,7 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
   <CoinFlipGame client:load />
 
   <!-- §3 CALCULATOR -->
-  <section id="calculator" class="py-24 border-t border-border relative bg-surface/80 backdrop-blur-sm">
+  <section id="calculator" class="py-24 border-t border-border relative bg-surface/80" data-scroll-reveal>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
         <span class="badge-gold mb-3">{CALCULATOR_TEXT.badge}</span>
@@ -97,25 +89,28 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
     </div>
   </section>
 
-  <!-- §4 SECURITY -->
-  <section id="security" class="py-20 border-t border-border bg-surface/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="section-heading-wrapper">
-        <span class="badge-gold mb-3">{HOME_PAGE_TEXT.security.badge}</span>
-        <h2 class="section-title">{HOME_PAGE_TEXT.security.title}</h2>
-        <p class="section-subtitle">{HOME_PAGE_TEXT.security.subtitle}</p>
+  <section id="security" class="editorial-section" aria-labelledby="security-heading">
+    <div class="editorial-shell">
+      <div class="editorial-section-heading" data-scroll-reveal>
+        <p class="editorial-label">How verification works</p>
+        <h2 id="security-heading" class="editorial-display">Built for <em>trust.</em></h2>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="editorial-benefits" data-scroll-reveal>
         {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
-          <PillarCard iconUrl={pillar.iconUrl} number={pillar.number} title={pillar.title} description={pillar.description} />
+          <article>
+            <img src={sitePath(pillar.iconUrl)} width="48" height="48" alt="" loading="lazy" />
+            <div>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.description}</p>
+            </div>
+          </article>
         ))}
       </div>
     </div>
   </section>
 
   <!-- §5 HOW IT WORKS -->
-  <section id="how-it-works" class="py-20 border-t border-border bg-surface/80 backdrop-blur-sm">
+  <section id="how-it-works" class="py-20 border-t border-border bg-surface/80" data-scroll-reveal>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
         <span class="badge-gold mb-3">{HOME_PAGE_TEXT.howItWorks.badge}</span>
@@ -147,8 +142,8 @@ const heroRoom = HOME_PAGE_TEXT.liveRooms.rooms[0];
     </div>
   </section>
 
-  <LandingMedia />
   <DesignGallery />
+  <LandingMedia />
 
   <!-- §6 TESTIMONIALS -->
   <TestimonialsSection />
