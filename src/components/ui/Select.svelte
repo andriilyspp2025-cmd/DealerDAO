@@ -17,7 +17,8 @@
     id = 'select-' + Math.random().toString(36).slice(2, 9),
     required = false,
     disabled = false,
-    label = ''
+    label = '',
+    includeSelectionInLabel = false
   }: {
     options: SelectOption[];
     value: string;
@@ -28,6 +29,7 @@
     required?: boolean;
     disabled?: boolean;
     label?: string;
+    includeSelectionInLabel?: boolean;
   } = $props();
 
   let open = $state(false);
@@ -138,7 +140,7 @@
     class:select-trigger-open={open}
     aria-haspopup="listbox"
     aria-expanded={open}
-    aria-label={[label, selectedLabel].filter(Boolean).join(', ')}
+    aria-label={includeSelectionInLabel ? [label, selectedLabel].filter(Boolean).join(', ') : label || selectedLabel}
     {disabled}
     onclick={toggle}
     onkeydown={onKeydown}

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import axe from 'axe-core';
 
 test('theme fallback persists across pages and supports reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -9,6 +10,12 @@ test('theme fallback persists across pages and supports reduced motion', async (
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('html')).not.toHaveClass(/\bdark\b/);
+  await page.addScriptTag({ content: axe.source });
+  const contrastViolations = await page.evaluate(async () => {
+    const result = await window.axe.run(document, { runOnly: ['color-contrast'] });
+    return result.violations.flatMap((violation) => violation.nodes.map((node) => node.target));
+  });
+  expect(contrastViolations).toEqual([]);
   await page.goto('/live-rooms');
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('[data-room-tilt] img')).toHaveCount(6);

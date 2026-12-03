@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  --color-white: 24 31 25;
   --color-background: 230 226 218;
   --color-surface: 242 238 229;
   --color-surface-elevated: 250 246 237;
@@ -29,6 +30,7 @@
 
 :root.dark {
   color-scheme: dark;
+  --color-white: 255 255 255;
   --color-background: 9 9 9;
   --color-surface: 17 23 19;
   --color-surface-elevated: 24 34 27;
@@ -93,7 +95,6 @@ body { isolation: isolate; }
 
 @keyframes ambient-drift { to { transform: translate3d(4%, -3%, 0) scale(1.06); } }
 
-:root:not(.dark) :is(.text-white, .hover\:text-white:hover) { color: rgb(var(--color-text-primary)); }
 :root:not(.dark) :is(.card-glass, .card-glass-interactive, .card-gold-glow, .modal-box, .btn-gold, .filter-pill-active, .chip-risk-active) {
   box-shadow: none;
   backdrop-filter: none;

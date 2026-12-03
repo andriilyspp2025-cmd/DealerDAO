@@ -5,6 +5,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        white: 'rgb(var(--color-white) / <alpha-value>)',
         background: 'rgb(var(--color-background) / <alpha-value>)',
         surface: 'rgb(var(--color-surface) / <alpha-value>)',
         'surface-elevated': 'rgb(var(--color-surface-elevated) / <alpha-value>)',
@@ -26,9 +27,9 @@ export default {
           glow: 'rgba(166, 130, 74, 0.3)'
         },
         accent: {
-          green: '#55B889',
-          red: '#FF8084',
-          amber: '#F2C66D',
+          green: 'rgb(var(--color-success) / <alpha-value>)',
+          red: 'rgb(var(--color-error) / <alpha-value>)',
+          amber: 'rgb(var(--color-warning) / <alpha-value>)',
           blue: '#3b82f6'
         },
         // Тепла кремово-зелена заміна нейтральних gray — брендовий підтінок
@@ -39,7 +40,7 @@ export default {
           500: 'rgb(var(--color-gray-500) / <alpha-value>)'
         },
         amber: {
-          300: '#F2C66D',
+          300: 'rgb(var(--color-warning) / <alpha-value>)',
           400: '#E9B45C'
         }
       },
