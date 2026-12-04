@@ -1,9 +1,11 @@
 export function initEditorialMotion(signal: AbortSignal) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const desktop = matchMedia('(min-width: 1024px)');
   const grid = document.querySelector<HTMLElement>('.ambient-grid');
   const progress = document.querySelector<HTMLElement>('[data-scroll-progress]');
-  let progressFrame = 0;
+  const collage = document.querySelector<HTMLElement>('[data-gallery-parallax]');
+  let scrollFrame = 0;
   let magnetic: HTMLElement | null = null;
   let galleryPhoto: HTMLElement | null = null;
   let previousRoom: HTMLElement | null = null;
@@ -11,23 +13,34 @@ export function initEditorialMotion(signal: AbortSignal) {
   let frame = 0;
   let pointer: PointerEvent;
 
-  function updateProgress() {
-    progressFrame = 0;
-    if (!progress) return;
+  function updateScrollMotion() {
+    scrollFrame = 0;
     const max = document.documentElement.scrollHeight - innerHeight;
-    const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, scrollY / max));
-    progress.style.setProperty('--scroll-progress', String(ratio));
+    const bounds = collage && desktop.matches && finePointer.matches && !reduced.matches
+      ? collage.getBoundingClientRect()
+      : null;
+
+    if (progress) {
+      const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, scrollY / max));
+      progress.style.setProperty('--scroll-progress', String(ratio));
+    }
+    if (bounds && bounds.top < innerHeight && bounds.bottom > 0) {
+      const travel = (innerHeight - bounds.top) / (innerHeight + bounds.height);
+      collage?.style.setProperty('--studio-shift', `${(travel * 2 - 1) * 22}px`);
+    }
   }
 
-  function queueProgress() {
-    if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+  function queueScrollMotion() {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScrollMotion);
   }
 
-  const pageSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queueProgress);
+  const pageSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queueScrollMotion);
   pageSize?.observe(document.body);
-  window.addEventListener('scroll', queueProgress, { passive: true, signal });
-  window.addEventListener('resize', queueProgress, { passive: true, signal });
-  updateProgress();
+  window.addEventListener('scroll', queueScrollMotion, { passive: true, signal });
+  window.addEventListener('resize', queueScrollMotion, { passive: true, signal });
+  reduced.addEventListener('change', queueScrollMotion, { signal });
+  finePointer.addEventListener('change', queueScrollMotion, { signal });
+  updateScrollMotion();
 
   function clearPosition(element: HTMLElement | null, x: string, y: string) {
     element?.style.removeProperty(x);
@@ -118,7 +131,7 @@ export function initEditorialMotion(signal: AbortSignal) {
   finePointer.addEventListener('change', resetPointer, { signal });
   signal.addEventListener('abort', () => {
     resetPointer();
-    cancelAnimationFrame(progressFrame);
+    cancelAnimationFrame(scrollFrame);
     pageSize?.disconnect();
   }, { once: true });
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t, type TranslationKey } from '../../stores/langStore';
-  import { stakeLimits, type StakeError } from '../../lib/bankroll-calculator.mjs';
+  import { stakeLimits, type RiskProfile, type StakeError } from '../../lib/bankroll-calculator.mjs';
+  import { riskProfileKeys } from '../../constants/calculator';
   import Select from '../ui/Select.svelte';
   import type { SelectOption } from '../ui/Select.svelte';
 
@@ -8,13 +9,13 @@
     game = $bindable('blackjack'),
     minBet = $bindable(),
     maxBet = $bindable(),
-    riskProfile = $bindable<'conservative' | 'balanced' | 'aggressive'>('balanced'),
+    riskProfile = $bindable<RiskProfile>('balanced'),
     errors
   }: {
     game: string;
     minBet: number | null | undefined;
     maxBet: number | null | undefined;
-    riskProfile: 'conservative' | 'balanced' | 'aggressive';
+    riskProfile: RiskProfile;
     errors: Record<keyof typeof stakeLimits, StakeError | null>;
   } = $props();
 
@@ -25,11 +26,7 @@
     { value: 'poker', label: $t('calcGamePoker') }
   ]);
 
-  const riskProfiles: Array<{ id: 'conservative' | 'balanced' | 'aggressive'; key: 'calcRiskConservative' | 'calcRiskBalanced' | 'calcRiskAggressive' }> = [
-    { id: 'conservative', key: 'calcRiskConservative' },
-    { id: 'balanced', key: 'calcRiskBalanced' },
-    { id: 'aggressive', key: 'calcRiskAggressive' }
-  ];
+  const riskProfiles = Object.keys(riskProfileKeys) as RiskProfile[];
 
   const errorKeys: Record<StakeError, TranslationKey> = {
     required: 'calcStakeRequired',
@@ -91,13 +88,13 @@
   <div>
     <span class="form-label">{$t('calcRiskProfileLabel')}</span>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-      {#each riskProfiles as p}
+      {#each riskProfiles as id (id)}
         <button
           type="button"
-          class={riskProfile === p.id ? 'chip-risk-active' : 'chip-risk-inactive'}
-          aria-pressed={riskProfile === p.id}
-          onclick={() => riskProfile = p.id}
-        >{riskProfile === p.id ? `✓ ${$t(p.key)}` : $t(p.key)}</button>
+          class={riskProfile === id ? 'chip-risk-active' : 'chip-risk-inactive'}
+          aria-pressed={riskProfile === id}
+          onclick={() => riskProfile = id}
+        >{riskProfile === id ? '✓ ' : ''}{$t(riskProfileKeys[id])}</button>
       {/each}
     </div>
   </div>

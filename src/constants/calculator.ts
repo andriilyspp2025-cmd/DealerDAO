@@ -1,3 +1,9 @@
+export const riskProfileKeys = {
+  conservative: 'calcRiskConservative',
+  balanced: 'calcRiskBalanced',
+  aggressive: 'calcRiskAggressive',
+} as const;
+
 export const CALCULATOR_TEXT = {
   badge: "Interactive estimate",
   title: "Streamer deposit calculator",

@@ -10,12 +10,18 @@ import LandingMedia from '../components/ui/LandingMedia.astro';
 import DesignGallery from '../components/ui/DesignGallery.astro';
 import TrustSection from '../components/ui/TrustSection.astro';
 import HowItWorks from '../components/ui/HowItWorks.astro';
+import FairTicker from '../components/ui/FairTicker.astro';
 import { studioPhotos } from '../data/studio';
 import '../styles/editorial-home.css';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
 
 const hero = HOME_PAGE_TEXT.hero;
 const table = studioPhotos.table;
+const descriptionLines = [
+  'Live games with verifiable deals,',
+  'dealer-funded tables and tools',
+  'to plan your bankroll.',
+];
 ---
 
 <Layout title="DealerDAO — decentralized live-gaming platform">
@@ -24,8 +30,15 @@ const table = studioPhotos.table;
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="editorial-label"><span></span>DealerDAO live studio</p>
-          <h1 id="hero-title" class="editorial-display">The live table,<br /><em>in full view.</em></h1>
-          <p class="hero-description">Live games with verifiable deals, dealer-funded tables and tools to plan your bankroll.</p>
+          <h1 id="hero-title" class="editorial-display">
+            <span class="hero-line"><span>The live table,</span></span>
+            <span class="hero-line"><em>in full view.</em></span>
+          </h1>
+          <p class="hero-description">
+            {descriptionLines.map((line, index) => (
+              <span class="hero-line" style={`--hero-delay: ${(index + 2) * 52}ms`}><span>{line + ' '}</span></span>
+            ))}
+          </p>
           <div class="hero-actions">
             <a href={sitePath('/live-rooms')} class="editorial-button" data-magnetic>{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></a>
             <a href="#calculator" class="editorial-text-link" data-magnetic>{hero.ctaPrimary} <span aria-hidden="true">↓</span></a>
@@ -46,6 +59,8 @@ const table = studioPhotos.table;
       </div>
     </div>
   </section>
+
+  <FairTicker />
 
   <!-- §2 LIVE ROOMS -->
   <section id="live-rooms" class="py-20" data-scroll-reveal>
