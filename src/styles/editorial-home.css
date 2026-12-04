@@ -92,23 +92,7 @@
 .editorial-section { scroll-margin-top: 72px; border-top: 1px solid var(--editorial-rule); padding: clamp(3.3rem, 9vw, 7.4rem) 0; }
 .editorial-section-heading { display: grid; gap: .85rem; margin-bottom: clamp(1.7rem, 4vw, 3.5rem); }
 .editorial-section-heading .editorial-display { font-size: clamp(2.9rem, 7vw, 6.25rem); }
-.editorial-benefits, .studio-collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-.editorial-benefits article {
-  background: var(--editorial-paper);
-  border: 1px solid var(--editorial-rule);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 1.25rem;
-  padding: clamp(1.05rem, 3vw, 2.15rem);
-}
-.editorial-benefits article:first-child { grid-column: span 2; }
-.editorial-benefits h3 {
-  color: rgb(var(--color-text-primary));
-  font: 400 clamp(1.35rem, 3vw, 2.8rem)/1.05 Georgia, serif;
-  letter-spacing: -.04em;
-}
-.editorial-benefits p { margin-top: .7rem; color: rgb(var(--color-text-muted)); line-height: 1.65; max-width: 31rem; }
+.studio-collage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .studio-frame { display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 1px solid var(--editorial-rule); min-width: 0; background: var(--editorial-paper); }
 .studio-frame:first-child { grid-column: span 2; }
 .studio-photo { position: relative; overflow: hidden; background: #18221b; min-height: clamp(7.5rem, 26vw, 15rem); }
@@ -121,12 +105,9 @@
 @media (min-width: 828px) {
   .hero-grid { grid-template-columns: 1.03fr 1fr; }
   .hero-copy .editorial-display { font-size: clamp(3.8rem, 7.3vw, 7.7rem); }
-  .editorial-section-heading { display: grid; grid-template-columns: minmax(0, 1fr) 3fr; align-items: end; }
-  .editorial-section-heading .editorial-label { padding-bottom: .4rem; }
-  .editorial-benefits, .studio-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
-  .editorial-benefits article { min-height: 17rem; }
-  .editorial-benefits article:first-child { grid-row: span 2; }
-  .editorial-benefits article:nth-child(2), .editorial-benefits article:nth-child(3) { grid-column: span 2; }
+  .editorial-section-heading:not(.editorial-section-heading-stacked) { grid-template-columns: minmax(0, 1fr) 3fr; align-items: end; }
+  .editorial-section-heading:not(.editorial-section-heading-stacked) .editorial-label { padding-bottom: .4rem; }
+  .studio-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .7rem; }
   .studio-frame:first-child { grid-row: span 2; }
   .studio-frame:nth-child(n + 4) { grid-column: span 2; }
 }

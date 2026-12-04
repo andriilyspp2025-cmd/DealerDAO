@@ -101,7 +101,7 @@
     <button type="button" class="btn-secondary text-xs" onclick={onOpenAuth}>{$t('navSignIn')}</button>
   {/if}
 
-  <button type="button" class="btn-gold text-xs px-4 py-2" onclick={onOpenDeposit}>
+  <button type="button" class="btn-gold text-xs px-4 py-2" data-magnetic onclick={onOpenDeposit}>
     <IconDeposit size={14} />
     <span>{session ? formatBalance() : $t('navDeposit')}</span>
   </button>

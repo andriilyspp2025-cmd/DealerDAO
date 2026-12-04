@@ -8,6 +8,8 @@ import CtaDualPanel from '../components/ui/CtaDualPanel.astro';
 import TestimonialsSection from '../components/ui/TestimonialsSection.astro';
 import LandingMedia from '../components/ui/LandingMedia.astro';
 import DesignGallery from '../components/ui/DesignGallery.astro';
+import TrustSection from '../components/ui/TrustSection.astro';
+import HowItWorks from '../components/ui/HowItWorks.astro';
 import { studioPhotos } from '../data/studio';
 import '../styles/editorial-home.css';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
@@ -25,8 +27,8 @@ const table = studioPhotos.table;
           <h1 id="hero-title" class="editorial-display">The live table,<br /><em>in full view.</em></h1>
           <p class="hero-description">Live games with verifiable deals, dealer-funded tables and tools to plan your bankroll.</p>
           <div class="hero-actions">
-            <a href={sitePath('/live-rooms')} class="editorial-button">{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></a>
-            <a href="#calculator" class="editorial-text-link">{hero.ctaPrimary} <span aria-hidden="true">↓</span></a>
+            <a href={sitePath('/live-rooms')} class="editorial-button" data-magnetic>{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></a>
+            <a href="#calculator" class="editorial-text-link" data-magnetic>{hero.ctaPrimary} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
@@ -89,58 +91,9 @@ const table = studioPhotos.table;
     </div>
   </section>
 
-  <section id="security" class="editorial-section" aria-labelledby="security-heading">
-    <div class="editorial-shell">
-      <div class="editorial-section-heading" data-scroll-reveal>
-        <p class="editorial-label">How verification works</p>
-        <h2 id="security-heading" class="editorial-display">Built for <em>trust.</em></h2>
-      </div>
-      <div class="editorial-benefits" data-scroll-reveal>
-        {HOME_PAGE_TEXT.security.pillars.map((pillar) => (
-          <article>
-            <img src={sitePath(pillar.iconUrl)} width="48" height="48" alt="" loading="lazy" />
-            <div>
-              <h3>{pillar.title}</h3>
-              <p>{pillar.description}</p>
-            </div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
+  <TrustSection />
 
-  <!-- §5 HOW IT WORKS -->
-  <section id="how-it-works" class="py-20 border-t border-border bg-surface/80" data-scroll-reveal>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="section-heading-wrapper">
-        <span class="badge-gold mb-3">{HOME_PAGE_TEXT.howItWorks.badge}</span>
-        <h2 class="section-title">{HOME_PAGE_TEXT.howItWorks.title}</h2>
-        <p class="section-subtitle">{HOME_PAGE_TEXT.howItWorks.subtitle}</p>
-      </div>
-
-      <h3 class="text-base sm:text-lg font-bold text-gold uppercase tracking-wider mb-6">{HOME_PAGE_TEXT.howItWorks.dealersTitle}</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16">
-        {HOME_PAGE_TEXT.howItWorks.dealersSteps.map((step, i) => (
-          <div class="card-glass space-y-3">
-            <span class="step-circle-badge">{i + 1}</span>
-            <h4 class="text-base font-bold text-white">{step.title}</h4>
-            <p class="text-xs text-gray-300 leading-relaxed">{step.description}</p>
-          </div>
-        ))}
-      </div>
-
-      <h3 class="text-base sm:text-lg font-bold text-gold uppercase tracking-wider mb-6">{HOME_PAGE_TEXT.howItWorks.playersTitle}</h3>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {HOME_PAGE_TEXT.howItWorks.playersSteps.map((step, i) => (
-          <div class="card-glass space-y-3">
-            <span class="step-circle-badge">{i + 1}</span>
-            <h4 class="text-base font-bold text-white">{step.title}</h4>
-            <p class="text-xs text-gray-300 leading-relaxed">{step.description}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
+  <HowItWorks />
 
   <DesignGallery />
   <LandingMedia />

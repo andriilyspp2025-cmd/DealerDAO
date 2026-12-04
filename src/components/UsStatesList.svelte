@@ -2,11 +2,8 @@
   import { currentLang, t } from '../stores/langStore';
   import { ALLOWED_STATES, NOT_ALLOWED_STATES, US_STATES_LAST_VERIFIED } from '../data/us-states';
 
-  let lang = $state<'uk' | 'en'>('en');
-  currentLang.subscribe((v) => (lang = v));
-
-  const name = (s: { name_en: string; name_ua: string }) => (lang === 'uk' ? s.name_ua : s.name_en);
-  const note = (s: { note_en?: string; note_ua?: string }) => (lang === 'uk' ? s.note_ua : s.note_en);
+  const name = (s: { name_en: string; name_ua: string }) => ($currentLang === 'uk' ? s.name_ua : s.name_en);
+  const note = (s: { note_en?: string; note_ua?: string }) => ($currentLang === 'uk' ? s.note_ua : s.note_en);
 </script>
 
 <div class="space-y-10 max-w-3xl mx-auto">

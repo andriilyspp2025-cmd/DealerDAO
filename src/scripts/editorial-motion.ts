@@ -1,10 +1,38 @@
-export function initEditorialMotion() {
+export function initEditorialMotion(signal: AbortSignal) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = matchMedia('(pointer: fine)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const grid = document.querySelector<HTMLElement>('.ambient-grid');
+  const progress = document.querySelector<HTMLElement>('[data-scroll-progress]');
+  let progressFrame = 0;
+  let magnetic: HTMLElement | null = null;
+  let galleryPhoto: HTMLElement | null = null;
   let previousRoom: HTMLElement | null = null;
+  let previousSpotlight: HTMLElement | null = null;
   let frame = 0;
   let pointer: PointerEvent;
+
+  function updateProgress() {
+    progressFrame = 0;
+    if (!progress) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    const ratio = max <= 0 ? 0 : Math.min(1, Math.max(0, scrollY / max));
+    progress.style.setProperty('--scroll-progress', String(ratio));
+  }
+
+  function queueProgress() {
+    if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+  }
+
+  const pageSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queueProgress);
+  pageSize?.observe(document.body);
+  window.addEventListener('scroll', queueProgress, { passive: true, signal });
+  window.addEventListener('resize', queueProgress, { passive: true, signal });
+  updateProgress();
+
+  function clearPosition(element: HTMLElement | null, x: string, y: string) {
+    element?.style.removeProperty(x);
+    element?.style.removeProperty(y);
+  }
 
   function resetRoom() {
     previousRoom?.removeAttribute('data-tilting');
@@ -16,6 +44,12 @@ export function initEditorialMotion() {
     frame = 0;
     grid?.removeAttribute('style');
     resetRoom();
+    previousSpotlight?.removeAttribute('data-spotlit');
+    previousSpotlight = null;
+    clearPosition(magnetic, '--magnet-x', '--magnet-y');
+    magnetic = null;
+    clearPosition(galleryPhoto, '--studio-view-x', '--studio-view-y');
+    galleryPhoto = null;
   }
 
   window.addEventListener('pointermove', (event) => {
@@ -31,7 +65,40 @@ export function initEditorialMotion() {
       grid?.style.setProperty('--grid-rx', 17 - y * 16 + 'deg');
       grid?.style.setProperty('--grid-ry', -12 + x * 22 + 'deg');
 
-      const room = pointer.target instanceof Element ? pointer.target.closest<HTMLElement>('[data-room-tilt]') : null;
+      const target = pointer.target instanceof Element ? pointer.target : null;
+      const button = target?.closest<HTMLElement>('[data-magnetic]:not(:disabled)') ?? null;
+      if (button !== magnetic) clearPosition(magnetic, '--magnet-x', '--magnet-y');
+      if (button) {
+        const bounds = button.getBoundingClientRect();
+        const relativeX = (pointer.clientX - bounds.left) / bounds.width - .5;
+        const relativeY = (pointer.clientY - bounds.top) / bounds.height - .5;
+        const distance = Math.hypot(relativeX, relativeY);
+        const scale = distance ? Math.min(12, 6 / distance) : 0;
+        button.style.setProperty('--magnet-x', relativeX * scale + 'px');
+        button.style.setProperty('--magnet-y', relativeY * scale + 'px');
+      }
+      magnetic = button;
+
+      const photo = target?.closest<HTMLElement>('[data-gallery-preview]') ?? null;
+      if (photo !== galleryPhoto) clearPosition(galleryPhoto, '--studio-view-x', '--studio-view-y');
+      if (photo) {
+        const bounds = photo.getBoundingClientRect();
+        photo.style.setProperty('--studio-view-x', pointer.clientX - bounds.left + 'px');
+        photo.style.setProperty('--studio-view-y', pointer.clientY - bounds.top + 'px');
+      }
+      galleryPhoto = photo;
+
+      const spotlight = target?.closest<HTMLElement>('[data-trust-spotlight]') ?? null;
+      if (spotlight !== previousSpotlight) previousSpotlight?.removeAttribute('data-spotlit');
+      if (spotlight) {
+        const bounds = spotlight.getBoundingClientRect();
+        spotlight.style.setProperty('--trust-x', pointer.clientX - bounds.left + 'px');
+        spotlight.style.setProperty('--trust-y', pointer.clientY - bounds.top + 'px');
+        spotlight.dataset.spotlit = '';
+      }
+      previousSpotlight = spotlight;
+
+      const room = target?.closest<HTMLElement>('[data-room-tilt]') ?? null;
       if (room !== previousRoom) resetRoom();
       if (!room) return;
       const bounds = room.getBoundingClientRect();
@@ -44,10 +111,16 @@ export function initEditorialMotion() {
       room.dataset.tilting = '';
       previousRoom = room;
     });
-  }, { passive: true });
-  document.documentElement.addEventListener('pointerleave', resetPointer);
-  window.addEventListener('blur', resetPointer);
-  reduced.addEventListener('change', resetPointer);
+  }, { passive: true, signal });
+  document.documentElement.addEventListener('pointerleave', resetPointer, { signal });
+  window.addEventListener('blur', resetPointer, { signal });
+  reduced.addEventListener('change', resetPointer, { signal });
+  finePointer.addEventListener('change', resetPointer, { signal });
+  signal.addEventListener('abort', () => {
+    resetPointer();
+    cancelAnimationFrame(progressFrame);
+    pageSize?.disconnect();
+  }, { once: true });
 
   if (!('IntersectionObserver' in window) || reduced.matches) return;
   const observer = new IntersectionObserver((entries) => {
@@ -58,4 +131,5 @@ export function initEditorialMotion() {
     }
   }, { threshold: .14 });
   document.querySelectorAll('[data-scroll-reveal]').forEach((element) => observer.observe(element));
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }

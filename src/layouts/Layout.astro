@@ -1,10 +1,12 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import { sitePath } from '../lib/site-path';
 import HeaderNav from '../components/HeaderNav.svelte';
 import Footer from '../components/Footer.astro';
 import GlobalDialogs from '../components/GlobalDialogs.svelte';
 import '../styles/app.css';
 import '../styles/editorial-theme.css';
+import '../styles/micro-interactions.css';
 
 interface Props {
   title?: string;
@@ -43,6 +45,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
         document.documentElement.classList.toggle('dark', localStorage.getItem('dealerdao-theme') !== 'light');
       } catch {}
     </script>
+    <ClientRouter />
     {analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
     <link rel="icon" type="image/svg+xml" href={sitePath('/assets/Logo/logo-mini.svg')} />
     <link rel="icon" type="image/png" href={sitePath('/assets/Logo/logo-mini.png')} />
@@ -65,12 +68,26 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
 
     <GlobalDialogs client:load />
 
-    <!-- Client-side i18n: static content switches EN↔UA together with langStore -->
     <script>
+      import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
       import { initStaticI18n } from '../i18n/static';
-      initStaticI18n();
       import { initEditorialMotion } from '../scripts/editorial-motion';
-      initEditorialMotion();
+      import { initScramble } from '../scripts/scramble';
+      import { onPageLoad } from '../scripts/page-lifecycle';
+      import { modalStore } from '../stores/modalStore';
+
+      document.addEventListener('astro:before-swap', (event) => {
+        const next = (event as TransitionBeforeSwapEvent).newDocument.documentElement;
+        next.classList.toggle('dark', document.documentElement.classList.contains('dark'));
+        next.lang = document.documentElement.lang;
+        modalStore.close();
+      });
+
+      onPageLoad((signal) => {
+        initStaticI18n(signal);
+        initEditorialMotion(signal);
+        initScramble(signal);
+      });
     </script>
   </body>
 </html>

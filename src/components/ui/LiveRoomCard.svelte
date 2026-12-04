@@ -34,7 +34,7 @@ function formatUsdt(value: number): string {
 <article class="room-tilt card-glass-interactive flex flex-col" data-room-tilt>
   <div class="flex items-center justify-between">
     <span class="badge-live live-label">Live</span>
-    <span class="badge-verified">✓ {room.cvScore}</span>
+    <span class="badge-verified">✓ <span data-scramble>{room.cvScore}</span></span>
   </div>
 
   <div class="room-preview mt-4 aspect-video rounded-md border border-border">
@@ -69,7 +69,7 @@ function formatUsdt(value: number): string {
 
     <div class="flex justify-between items-center text-xs">
       <span class="text-gray-400 uppercase tracking-wider font-semibold">Bankroll</span>
-      <span class="font-mono font-bold text-white">{formatUsdt(room.bankrollUsdt)} USDT</span>
+      <span class="font-mono font-bold text-white" data-scramble>{formatUsdt(room.bankrollUsdt)} USDT</span>
     </div>
 
     <div class="flex justify-between items-center text-xs">

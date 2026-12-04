@@ -4,15 +4,27 @@
 
   let isDark = $state(true);
   let transitioning = false;
+  let activeTransition: ViewTransition | undefined;
   const label = $derived($currentLang === 'uk' ? 'Темна тема' : 'Dark theme');
 
   onMount(() => {
     const root = document.documentElement;
     const sync = () => { isDark = root.classList.contains('dark'); };
     const observer = new MutationObserver(sync);
+    const finishRift = () => {
+      activeTransition?.skipTransition();
+      root.classList.remove('theme-rift');
+    };
     sync();
     observer.observe(root, { attributeFilter: ['class'] });
-    return () => observer.disconnect();
+    document.addEventListener('astro:before-preparation', finishRift);
+    document.addEventListener('astro:after-preparation', finishRift);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('astro:before-preparation', finishRift);
+      document.removeEventListener('astro:after-preparation', finishRift);
+      activeTransition?.skipTransition();
+    };
   });
 
   async function toggle(event: MouseEvent) {
@@ -27,7 +39,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-changing')));
     };
 
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.startViewTransition || root.hasAttribute('data-astro-transition') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       apply();
       return;
     }
@@ -42,11 +54,13 @@
     transitioning = true;
     root.classList.add('theme-rift');
     try {
-      await document.startViewTransition(apply).finished;
+      activeTransition = document.startViewTransition(apply);
+      await activeTransition.finished;
     } catch {
       apply();
     } finally {
       root.classList.remove('theme-rift');
+      activeTransition = undefined;
       transitioning = false;
     }
   }

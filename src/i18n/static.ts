@@ -401,11 +401,30 @@ export const EN_UK: TextMap = {
   'AML screening & fiat gateway': 'AML-скринінг та фіатний шлюз',
   'Continuous on-chain monitoring protects the vaults from dirty funds, while the fiat gateway lets you play without crypto barriers.':
     'Постійний ончейн-моніторинг захищає ваулти від брудних коштів, а фіатний шлюз дозволяє грати без криптобарʼєрів.',
+  'Room': 'Кімната',
+  'Vault contract': 'Контракт ваулту',
+  'Segregated': 'Ізольовано',
+  'Platform Capital': 'Капітал платформи',
+  'Separate balance': 'Окремий баланс',
+  'Detected card': 'Розпізнана карта',
+  'A♠ · 98.7% conf': 'A♠ · 98,7% впевненості',
+  'on-chain hash:': 'Ончейн-хеш:',
+  'AML Check': 'Перевірка AML',
+  'Passed': 'Пройдено',
+  'Low Risk': 'Низький ризик',
+  'Illustrative verification data.': 'Демонстраційні дані перевірки.',
 
   // ── Головна: how it works ─────────────────────────────────────────
-  'From calculator to live room': 'Від калькулятора до лайв-кімнати',
-  'Two paths: a dealer launches their own room, a player bets inside verified streams.':
-    'Два шляхи: дилер запускає власну кімнату, гравець робить ставки у верифікованих стрімах.',
+  'From calculator to': 'Від калькулятора до',
+  'live room.': 'лайв-кімнати.',
+  'Choose a role': 'Оберіть роль',
+  'Step · Calculator': 'Крок · Калькулятор',
+  'On-chain · MPC': 'Ончейн · MPC',
+  'AI · 98% CV': 'ШІ · 98% CV',
+  'Status · Live': 'Статус · Ефір',
+  'Filter · Live': 'Фільтр · Ефір',
+  'Instant · Fiat/USDT': 'Миттєво · Фіат/USDT',
+  'Verify · On-chain': 'Перевірка · Ончейн',
   'Calculate your bankroll': 'Розрахуйте банкрол',
   'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.':
     'Калькулятор порахує рекомендований депозит, буфер ризику та точку беззбитковості вашої кімнати.',
@@ -925,26 +944,14 @@ function walkAttributes(map: TextMap | null) {
 
 function apply(lang: 'uk' | 'en') {
   currentLang = lang;
+  document.documentElement.lang = lang;
   const map = lang === 'uk' ? EN_UK : null;
   walkTextNodes(document.body, map);
   walkAttributes(map);
 
   // <title> та meta description
   const titleEl = document.querySelector('title');
-  if (titleEl && titleEl.textContent) {
-    if (map) {
-      const translated = translateNode(titleEl.textContent, map);
-      if (translated !== titleEl.textContent) {
-        if (!originalTexts.has(titleEl.firstChild as Text)) {
-          originalTexts.set(titleEl.firstChild as Text, titleEl.textContent);
-        }
-        titleEl.textContent = translated;
-      }
-    } else {
-      const original = originalTexts.get(titleEl.firstChild as Text);
-      if (original !== undefined) titleEl.textContent = original;
-    }
-  }
+  if (titleEl) walkTextNodes(titleEl, map);
   const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (metaDesc) {
     const original = originalAttrs.get(metaDesc)?.content ?? metaDesc.content;
@@ -966,16 +973,17 @@ export function translateToUa(text: string): string {
   return text.replace(key, EN_UK[key] ?? key);
 }
 
-export function initStaticI18n() {
+export function initStaticI18n(signal: AbortSignal) {
   if (typeof window === 'undefined' || observer) return;
 
   const saved: 'uk' | 'en' = localStorage.getItem('dealerdao_lang') === 'uk' ? 'uk' : 'en';
-  document.documentElement.lang = saved === 'en' ? 'en' : 'uk';
-  if (saved === 'uk') apply('uk');
+  currentLang = saved;
+  document.documentElement.lang = saved;
+  if (saved === 'uk') apply(saved);
 
   window.addEventListener('dealerdao:langchange', (event) => {
     apply((event as CustomEvent<'uk' | 'en'>).detail === 'uk' ? 'uk' : 'en');
-  });
+  }, { signal });
 
   // Динамічний контент (модалки, Svelte-остріви, фільтри) — підхоплюємо після змін DOM
   observer = new MutationObserver(() => {
@@ -987,4 +995,10 @@ export function initStaticI18n() {
     }, 120);
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  signal.addEventListener('abort', () => {
+    observer?.disconnect();
+    observer = null;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }, { once: true });
 }
