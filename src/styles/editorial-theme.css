@@ -66,12 +66,10 @@ body { isolation: isolate; }
   pointer-events: none;
 }
 
-.ambient::before {
-  content: "";
+.ambient-glow {
   position: absolute;
   inset: -12%;
   background: var(--ambient-glow);
-  animation: ambient-drift 22s ease-in-out infinite alternate;
 }
 
 .ambient-grid {
@@ -92,8 +90,6 @@ body { isolation: isolate; }
   opacity: .22;
   mix-blend-mode: multiply;
 }
-
-@keyframes ambient-drift { to { transform: translate3d(4%, -3%, 0) scale(1.06); } }
 
 :root:not(.dark) :is(.card-glass, .card-glass-interactive, .card-gold-glow, .modal-box, .btn-gold, .filter-pill-active, .chip-risk-active) {
   box-shadow: none;
@@ -175,7 +171,6 @@ body { isolation: isolate; }
 
 @media (prefers-reduced-motion: reduce) {
   html.scroll-smooth { scroll-behavior: auto; }
-  .ambient::before { animation: none; }
   .ambient-grid, .room-tilt::after { transition: none; }
   .theme-rift::view-transition-new(root) { animation: none; }
 }

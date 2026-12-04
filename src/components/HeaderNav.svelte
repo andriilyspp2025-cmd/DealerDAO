@@ -5,6 +5,7 @@
   import { session, balance } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
   import { initSupabaseAuthListener } from '../lib/api/auth';
+  import { MOBILE_DRAWER_LINKS } from '../constants/navigation';
   import IconMenu from './icons/IconMenu.svelte';
   import DesktopNavLinks from './header/DesktopNavLinks.svelte';
   import UserNavActions from './header/UserNavActions.svelte';
@@ -12,10 +13,44 @@
   import MobileDrawer from './header/MobileDrawer.svelte';
 
   let isMobileMenuOpen = $state(false);
+  let currentHref = $state('');
   let menuButton: HTMLButtonElement;
 
   onMount(() => {
     initSupabaseAuthListener();
+
+    const base = sitePath('/').slice(0, -1);
+    const links = new Set(MOBILE_DRAWER_LINKS.map(({ href }) => href));
+    const controller = new AbortController();
+    const options = { signal: controller.signal };
+    let frame = 0;
+
+    const syncCurrentLink = () => {
+      const path = location.pathname.slice(base.length).replace(/\/$/, '') || '/';
+      const section = path === '/' ? '/' + location.hash : '';
+      if (links.has(section)) currentHref = section;
+      else if (path.startsWith('/room/')) currentHref = '/live-rooms';
+      else if (path === '/dealer-application') currentHref = '/dealer';
+      else currentHref = links.has(path) ? path : '';
+    };
+
+    syncCurrentLink();
+    document.addEventListener('astro:after-swap', () => {
+      isMobileMenuOpen = false;
+      syncCurrentLink();
+    }, options);
+    window.addEventListener('hashchange', syncCurrentLink, options);
+    document.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest('a[href]');
+      if (!(link instanceof HTMLAnchorElement) || !link.hash || link.origin !== location.origin) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(syncCurrentLink);
+    }, options);
+    return () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+    };
   });
 
   let currentSession = $derived($session);
@@ -52,7 +87,7 @@
       <span>Dealer<span>DAO</span></span>
     </a>
 
-    <DesktopNavLinks />
+    <DesktopNavLinks {currentHref} />
 
     <div class="flex items-center gap-1 sm:gap-2 lg:hidden">
       <ThemeToggle />
@@ -79,6 +114,6 @@
     </div>
   </div>
 
-  <MobileDrawer bind:isOpen={isMobileMenuOpen} session={currentSession} onOpenAuth={openAuthModal} />
+  <MobileDrawer bind:isOpen={isMobileMenuOpen} session={currentSession} {currentHref} onOpenAuth={openAuthModal} />
   <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 </header>

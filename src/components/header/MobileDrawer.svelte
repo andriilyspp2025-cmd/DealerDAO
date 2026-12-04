@@ -11,10 +11,12 @@
   let {
     isOpen = $bindable(false),
     session,
+    currentHref,
     onOpenAuth
   }: {
     isOpen: boolean;
     session: PlayerSession | null;
+    currentHref: string;
     onOpenAuth: () => void;
   } = $props();
 
@@ -33,7 +35,7 @@
 <div id="mobile-navigation" class="mobile-drawer-panel" hidden={!isOpen}>
   <nav aria-label={$playerText("Menu")} class="flex flex-col space-y-3">
     {#each MOBILE_DRAWER_LINKS as link}
-      <a href={sitePath(link.href)} class="nav-link text-base py-1 {link.isSpecial ? 'text-gold' : ''}" onclick={close}>
+      <a href={sitePath(link.href)} class="nav-link text-base py-1 {link.isSpecial ? 'text-gold' : ''}" aria-current={currentHref === link.href ? (link.href.includes('#') ? 'location' : 'page') : undefined} onclick={close}>
         {$playerText(link.label)}
       </a>
     {/each}

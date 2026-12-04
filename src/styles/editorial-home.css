@@ -121,6 +121,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-line > * { animation: hero-line-reveal 460ms cubic-bezier(.22,.75,.3,1) var(--hero-delay, 0ms) both; }
+  [data-hero-pending] .hero-line > * { animation-play-state: paused; }
   [data-scroll-reveal].is-revealed:not(.studio-frame) { animation: editorial-arrive 550ms both cubic-bezier(.2,.7,.2,1); }
   .studio-frame.is-revealed [data-dot-reveal]::after {
     content: "";

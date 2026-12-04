@@ -36,21 +36,19 @@ const hands = [
       })}
     </div>
   </div>
-  <div class="ticker-toast" data-ticker-toast role="status" aria-atomic="true"></div>
 </section>
 
 <script>
   import { translateToUa } from '../../i18n/static';
   import { onPageLoad } from '../../scripts/page-lifecycle';
+  import { showToast } from '../../scripts/toast';
 
   onPageLoad((signal) => {
     const ticker = document.querySelector('[data-fair-ticker]');
     const strip = ticker?.querySelector<HTMLElement>('[data-ticker-strip]');
-    const toast = ticker?.querySelector('[data-ticker-toast]');
-    if (!ticker || !strip || !toast) return;
+    if (!ticker || !strip) return;
 
     const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    let timeout: number | undefined;
 
     const updateMotion = () => {
       ticker.toggleAttribute('data-running', motion.matches);
@@ -79,15 +77,11 @@ const hands = [
       } catch {
         message = 'Could not copy the hash';
       }
-      if (signal.aborted) return;
-      clearTimeout(timeout);
-      toast.replaceChildren(document.documentElement.lang === 'uk' ? translateToUa(message) : message);
-      timeout = window.setTimeout(() => toast.replaceChildren(), 2600);
+      showToast(document.documentElement.lang === 'uk' ? translateToUa(message) : message);
     }, { signal });
 
     signal.addEventListener('abort', () => {
       visibility?.disconnect();
-      clearTimeout(timeout);
     }, { once: true });
   });
 </script>
@@ -133,22 +127,6 @@ const hands = [
     text-underline-offset: .25em;
   }
   .ticker-hash:focus-visible { outline-offset: -2px; }
-  .ticker-toast {
-    position: fixed;
-    z-index: 45;
-    left: 50%;
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    translate: -50% 0;
-    pointer-events: none;
-    max-width: calc(100% - 2rem);
-    width: max-content;
-    color: var(--editorial-ink);
-  }
-  .ticker-toast:not(:empty) {
-    border: 1px solid var(--editorial-rule);
-    padding: .8rem 1.05rem;
-    background: var(--editorial-paper);
-  }
   @media (max-width: 480px) {
     .ticker-record { padding-inline: .5rem; gap: .3rem; }
     .ticker-record > span:nth-child(2)::before,
@@ -162,11 +140,9 @@ const hands = [
       animation-play-state: var(--ticker-play-state, running);
     }
     [data-offscreen] { --ticker-play-state: paused; }
-    .ticker-toast:not(:empty) { animation: ticker-toast-enter 170ms ease-out both; }
   }
   @media (hover: hover) {
     .fair-ticker:hover { --ticker-play-state: paused; }
   }
   @keyframes fair-ticker-loop { to { transform: translate3d(-50%, 0, 0); } }
-  @keyframes ticker-toast-enter { from { opacity: 0; transform: translateY(5px); } }
 </style>

@@ -7,7 +7,7 @@ test('the hand ticker pauses, copies full hashes and initializes after Astro nav
   const ticker = page.getByRole('region', { name: 'Provably Fair', exact: true });
   const track = ticker.locator('.ticker-track');
   const hashes = ticker.getByRole('button', { name: /Copy hash/ });
-  const toast = ticker.getByRole('status');
+  const toast = page.locator('[data-toast]');
   await expect(hashes).toHaveCount(7);
   await ticker.scrollIntoViewIfNeeded();
   await expect(track).toHaveCSS('animation-play-state', 'running');
@@ -26,6 +26,7 @@ test('the hand ticker pauses, copies full hashes and initializes after Astro nav
   await page.evaluate(() => { window.__tickerNavigation = true; });
   await page.locator('.site-header a[href="/live-rooms"]').first().click();
   await expect(page).toHaveURL(/\/live-rooms\/?$/);
+  await expect(toast).toHaveText('Hash copied to clipboard');
   await page.goBack();
   expect(await page.evaluate(() => window.__tickerNavigation)).toBe(true);
   await expect(track).toHaveCSS('animation-name', 'fair-ticker-loop');

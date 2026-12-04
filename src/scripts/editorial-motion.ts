@@ -1,10 +1,11 @@
-export function initEditorialMotion(signal: AbortSignal) {
+export function initEditorialMotion() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   const desktop = matchMedia('(min-width: 1024px)');
+  const glow = document.querySelector('.ambient-glow');
   const grid = document.querySelector<HTMLElement>('.ambient-grid');
   const progress = document.querySelector<HTMLElement>('[data-scroll-progress]');
-  const collage = document.querySelector<HTMLElement>('[data-gallery-parallax]');
+  let collage: HTMLElement | null;
   let scrollFrame = 0;
   let magnetic: HTMLElement | null = null;
   let galleryPhoto: HTMLElement | null = null;
@@ -12,6 +13,19 @@ export function initEditorialMotion(signal: AbortSignal) {
   let previousSpotlight: HTMLElement | null = null;
   let frame = 0;
   let pointer: PointerEvent;
+  let drift: Animation | undefined;
+
+  const updateAmbientMotion = () => {
+    drift?.cancel();
+    drift = reduced.matches ? undefined : glow?.animate?.([
+      { transform: 'none' },
+      { transform: 'translate3d(4%, -3%, 0) scale(1.06)' },
+    ], {
+      id: 'ambient-drift', duration: 22_000, easing: 'ease-in-out', iterations: Infinity, direction: 'alternate',
+    });
+  };
+  reduced.addEventListener('change', updateAmbientMotion);
+  updateAmbientMotion();
 
   function updateScrollMotion() {
     scrollFrame = 0;
@@ -35,12 +49,19 @@ export function initEditorialMotion(signal: AbortSignal) {
   }
 
   const pageSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(queueScrollMotion);
-  pageSize?.observe(document.body);
-  window.addEventListener('scroll', queueScrollMotion, { passive: true, signal });
-  window.addEventListener('resize', queueScrollMotion, { passive: true, signal });
-  reduced.addEventListener('change', queueScrollMotion, { signal });
-  finePointer.addEventListener('change', queueScrollMotion, { signal });
-  updateScrollMotion();
+  const updatePage = () => {
+    collage = document.querySelector<HTMLElement>('[data-gallery-parallax]');
+    pageSize?.disconnect();
+    pageSize?.observe(document.body);
+    cancelAnimationFrame(scrollFrame);
+    updateScrollMotion();
+  };
+  window.addEventListener('scroll', queueScrollMotion, { passive: true });
+  window.addEventListener('resize', queueScrollMotion, { passive: true });
+  reduced.addEventListener('change', queueScrollMotion);
+  finePointer.addEventListener('change', queueScrollMotion);
+  document.addEventListener('astro:after-swap', updatePage);
+  updatePage();
 
   function clearPosition(element: HTMLElement | null, x: string, y: string) {
     element?.style.removeProperty(x);
@@ -52,10 +73,9 @@ export function initEditorialMotion(signal: AbortSignal) {
     previousRoom = null;
   }
 
-  function resetPointer() {
+  function resetPageTargets() {
     cancelAnimationFrame(frame);
     frame = 0;
-    grid?.removeAttribute('style');
     resetRoom();
     previousSpotlight?.removeAttribute('data-spotlit');
     previousSpotlight = null;
@@ -63,6 +83,11 @@ export function initEditorialMotion(signal: AbortSignal) {
     magnetic = null;
     clearPosition(galleryPhoto, '--studio-view-x', '--studio-view-y');
     galleryPhoto = null;
+  }
+
+  function resetPointer() {
+    resetPageTargets();
+    grid?.removeAttribute('style');
   }
 
   window.addEventListener('pointermove', (event) => {
@@ -124,18 +149,16 @@ export function initEditorialMotion(signal: AbortSignal) {
       room.dataset.tilting = '';
       previousRoom = room;
     });
-  }, { passive: true, signal });
-  document.documentElement.addEventListener('pointerleave', resetPointer, { signal });
-  window.addEventListener('blur', resetPointer, { signal });
-  reduced.addEventListener('change', resetPointer, { signal });
-  finePointer.addEventListener('change', resetPointer, { signal });
-  signal.addEventListener('abort', () => {
-    resetPointer();
-    cancelAnimationFrame(scrollFrame);
-    pageSize?.disconnect();
-  }, { once: true });
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', resetPointer);
+  window.addEventListener('blur', resetPointer);
+  reduced.addEventListener('change', resetPointer);
+  finePointer.addEventListener('change', resetPointer);
+  document.addEventListener('astro:before-swap', resetPageTargets);
+}
 
-  if (!('IntersectionObserver' in window) || reduced.matches) return;
+export function initEditorialReveals(signal: AbortSignal) {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;

@@ -39,7 +39,7 @@
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-changing')));
     };
 
-    if (!document.startViewTransition || root.hasAttribute('data-astro-transition') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!document.startViewTransition || root.hasAttribute('data-astro-transition') || root.hasAttribute('data-route-phase') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       apply();
       return;
     }
