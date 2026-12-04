@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { t } from '../../stores/langStore';
   import { signInWithOAuth } from '../../lib/api/auth';
   import { isOAuthEnabled } from '../../config/auth';
@@ -49,7 +50,7 @@
 
   <button type="button" class="action-tile" disabled>
     <div class="flex items-center gap-2 text-gold font-semibold text-xs mb-1">
-      <span aria-hidden="true">⛓</span>
+      <EditorialIcon name="link" size={20} />
       <span>{$t('authWeb3')}</span>
     </div>
     <span class="text-[11px] text-gray-500">{$t('authComingSoon')}</span>

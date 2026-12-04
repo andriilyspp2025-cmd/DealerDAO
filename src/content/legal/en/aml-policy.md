@@ -25,7 +25,7 @@ The Dealer bears responsibility for conducting games fairly. The Platform provid
 
 ## 4. Progressive three-level verification
 
-### 🔹 Level 1 — Basic verification (mandatory for withdrawals)
+### Level 1 — Basic verification (mandatory for withdrawals)
 **When required:** before the first withdrawal of any amount
 
 **What you need to provide:**
@@ -39,7 +39,7 @@ The Dealer bears responsibility for conducting games fairly. The Platform provid
 - Withdrawal: up to $500 per day
 - Deposit: unlimited
 
-### 🔹 Level 2 — Identity verification (KYC)
+### Level 2 — Identity verification (KYC)
 **When required (any condition):**
 - Deposit over $2,000
 - Withdrawal over $500
@@ -59,7 +59,7 @@ The Dealer bears responsibility for conducting games fairly. The Platform provid
 **Limits after Level 2:**
 - Withdrawal: up to $5,000 per day
 
-### 🔹 Level 3 — Source of Funds (SoF)
+### Level 3 — Source of Funds (SoF)
 **When required (any condition):**
 - Deposit over $5,000
 - Withdrawal over $5,000
@@ -80,16 +80,16 @@ The Dealer bears responsibility for conducting games fairly. The Platform provid
 
 ## 5. Country risk management
 
-### 🟢 Region 1 — Low risk
+### Region 1 — Low risk
 Standard three-level verification (as described above).
 
-### 🟡 Region 2 — Medium risk
+### Region 2 — Medium risk
 Lowered verification thresholds:
 - Level 2: deposit/withdrawal from $1,000, transfers from $500
 - Level 3: deposit/withdrawal from $2,500, transfers from $1,000
 - Crypto → fiat conversion automatically places you in this category
 
-### 🔴 Region 3 — High risk
+### Region 3 — High risk
 Registration is fully prohibited. The list is updated regularly.
 
 ## 6. Dealer-specific requirements

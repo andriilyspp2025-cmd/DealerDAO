@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { AUTH_TEXT, RANDOM_NICKNAMES } from '../../constants/auth';
 
   let { nickname = $bindable('') }: { nickname: string } = $props();
@@ -33,6 +34,6 @@
       class="absolute right-2 text-lg hover:scale-110 active:scale-95 transition-transform"
       onclick={randomize}
       title={AUTH_TEXT.guest.nicknameRandomizeTitle}
-    >🎲</button>
+    ><EditorialIcon name="dice" size={24} /></button>
   </div>
 </div>

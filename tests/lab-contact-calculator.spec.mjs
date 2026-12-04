@@ -2,6 +2,11 @@ import { expect, test } from '@playwright/test';
 
 test('contact demo blocks incomplete data, validates, resets and restores focus', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 900 });
+  const polygonRpc = 'https://polygon-bor-rpc.publicnode.com/';
+  await page.route(polygonRpc, (route) => route.fulfill({
+    json: { jsonrpc: '2.0', id: 1, result: '0x89' },
+    headers: { 'access-control-allow-origin': '*' },
+  }));
   await page.goto('/contact');
   const submit = page.getByRole('button', { name: 'Validate form' });
   const name = page.getByLabel('Your name');
@@ -14,7 +19,9 @@ test('contact demo blocks incomplete data, validates, resets and restores focus'
   const formRequests = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   page.on('request', (request) => {
-    if (!['GET', 'HEAD'].includes(request.method())) formRequests.push(request.url());
+    const isStatusProbe = request.url() === polygonRpc && request.method() === 'POST'
+      && request.postData() === '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}';
+    if (!isStatusProbe && !['GET', 'HEAD'].includes(request.method())) formRequests.push(request.url());
   });
 
   await submit.press('Enter');

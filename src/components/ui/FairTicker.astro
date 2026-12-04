@@ -16,16 +16,7 @@ const hands = [
 ---
 
 <section class="fair-ticker" aria-labelledby="fair-ticker-title" data-fair-ticker>
-  <div class="ticker-label">
-    <div>
-      <h2 id="fair-ticker-title">Provably Fair</h2>
-      <p>Demo hands</p>
-    </div>
-    <button type="button" class="ticker-toggle" data-ticker-toggle aria-label="Pause ticker" aria-pressed="false" hidden>
-      <svg class="ticker-pause" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2v8m4-8v8" /></svg>
-      <svg class="ticker-play" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m4 2 6 4-6 4z" /></svg>
-    </button>
-  </div>
+  <h2 id="fair-ticker-title" class="sr-only">Provably Fair</h2>
   <div class="ticker-strip" data-ticker-strip>
     <div class="ticker-track">
       {[false, true].map((repeat) => {
@@ -34,7 +25,7 @@ const hands = [
           <ul class:list={['ticker-list', { 'ticker-repeat': repeat }]} aria-hidden={repeat ? 'true' : undefined}>
             {hands.map(({ id, cards, confidence, hash, shortHash }) => (
               <li class="ticker-record">
-                <span><span class="ticker-hand-label">HAND </span>#{id}</span><span>{cards}</span><span>CV {confidence}%</span>
+                <span><span class="ticker-hand-label">Demo</span> #{id}</span><span>{cards}</span><span>CV {confidence}%</span>
                 <Hash type={repeat ? undefined : 'button'} class="ticker-hash" data-copy-hash={hash}>
                   {!repeat && <span class="sr-only">Copy hash </span>}<code>{shortHash}</code>
                 </Hash>
@@ -55,26 +46,18 @@ const hands = [
   onPageLoad((signal) => {
     const ticker = document.querySelector('[data-fair-ticker]');
     const strip = ticker?.querySelector<HTMLElement>('[data-ticker-strip]');
-    const toggle = ticker?.querySelector<HTMLButtonElement>('[data-ticker-toggle]');
     const toast = ticker?.querySelector('[data-ticker-toast]');
-    if (!ticker || !strip || !toggle || !toast) return;
+    if (!ticker || !strip || !toast) return;
 
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = false;
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     let timeout: number | undefined;
 
     const updateMotion = () => {
-      toggle.hidden = reduced.matches;
-      toggle.setAttribute('aria-pressed', String(paused));
-      ticker.toggleAttribute('data-running', !reduced.matches && !paused);
-      if (!reduced.matches && !paused) strip.scrollLeft = 0;
+      ticker.toggleAttribute('data-running', motion.matches);
+      if (motion.matches) strip.scrollLeft = 0;
     };
 
-    toggle.addEventListener('click', () => {
-      paused = !paused;
-      updateMotion();
-    }, { signal });
-    reduced.addEventListener('change', updateMotion, { signal });
+    motion.addEventListener('change', updateMotion, { signal });
     updateMotion();
 
     const visibility = 'IntersectionObserver' in window
@@ -82,7 +65,7 @@ const hands = [
       : null;
     visibility?.observe(ticker);
     strip.addEventListener('focusout', (event) => {
-      if (!paused && !reduced.matches && !strip.contains(event.relatedTarget as Node | null)) strip.scrollLeft = 0;
+      if (motion.matches && !strip.contains(event.relatedTarget as Node | null)) strip.scrollLeft = 0;
     }, { signal });
 
     ticker.addEventListener('click', async (event) => {
@@ -111,34 +94,17 @@ const hands = [
 
 <style>
   .fair-ticker {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: stretch;
     border-block: 1px solid var(--editorial-rule);
     background: var(--editorial-paper);
     color: rgb(var(--color-text-muted));
     font: 600 .7rem/1.35 ui-monospace, monospace;
   }
-  .ticker-label {
-    display: flex;
-    align-items: center;
-    gap: clamp(.25rem, 1vw, .75rem);
-    padding-inline: max(.65rem, calc((100vw - 78rem) / 2)) .25rem;
-    border-inline-end: 1px solid var(--editorial-rule);
+  .ticker-strip { min-width: 0; overflow-x: auto; scrollbar-width: thin; --ticker-fade: .75rem; }
+  .ticker-strip:not(:has(.ticker-hash:focus-visible)) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--ticker-fade), #000 calc(100% - var(--ticker-fade)), transparent);
   }
-  .ticker-label h2 { color: var(--editorial-ink); font-weight: 700; }
-  .ticker-label p { font-size: .65rem; }
-  .ticker-toggle {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--editorial-ink);
-  }
-  .ticker-toggle:focus-visible { outline-offset: -3px; }
-  .ticker-toggle[hidden], .ticker-toggle[aria-pressed="true"] .ticker-pause,
-  .ticker-toggle[aria-pressed="false"] .ticker-play { display: none; }
-  .ticker-strip { min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+  [data-running] .ticker-strip { --ticker-fade: clamp(1rem, 5vw, 5rem); }
+  .fair-ticker:not([data-running]) .ticker-list { padding-inline: var(--ticker-fade); }
   .ticker-track, .ticker-list { display: flex; width: max-content; }
   .ticker-repeat { display: none; }
   .ticker-record {
@@ -152,6 +118,7 @@ const hands = [
     border-inline-end: 1px solid var(--editorial-rule);
   }
   .ticker-record > span:nth-child(2) { color: rgb(var(--color-text-primary)); }
+  .ticker-hand-label { text-transform: uppercase; }
   .ticker-record > span:nth-child(2)::before,
   .ticker-record > span:nth-child(3)::before { content: "·" / ""; margin-inline-end: .5rem; }
   .ticker-record .ticker-hash {
@@ -183,7 +150,6 @@ const hands = [
     background: var(--editorial-paper);
   }
   @media (max-width: 480px) {
-    .ticker-hand-label { display: none; }
     .ticker-record { padding-inline: .5rem; gap: .3rem; }
     .ticker-record > span:nth-child(2)::before,
     .ticker-record > span:nth-child(3)::before { margin-inline-end: .3rem; }

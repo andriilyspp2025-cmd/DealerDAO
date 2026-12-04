@@ -1,75 +1,189 @@
 ---
 import { sitePath } from '../lib/site-path';
-// src/components/Footer.astro
 import { BRAND, FOOTER_SECTIONS } from '../constants';
+
+const sections = [
+  FOOTER_SECTIONS.platform,
+  FOOTER_SECTIONS.company,
+  FOOTER_SECTIONS.resources,
+  FOOTER_SECTIONS.legal,
+];
 ---
 
-<footer class="bg-background/95 border-t border-border mt-auto pt-16 pb-8">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-border">
-      <!-- Brand column -->
-      <div class="lg:col-span-1 space-y-4">
+<footer class="editorial-footer">
+  <div class="footer-shell">
+    <div class="footer-strip">
+      <ul class="footer-systems">
+        <li><span class="system-dot" data-polygon-dot aria-hidden="true"></span><span>Polygon RPC</span><strong data-polygon-state aria-live="polite">Not checked</strong></li>
+        <li><span>CV Engine</span><strong>Demo telemetry</strong></li>
+      </ul>
+      <a href="#top" class="footer-back">
+        Back to top
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3m-4 4 4-4 4 4" /></svg>
+      </a>
+    </div>
+
+    <div class="footer-grid">
+      <div class="footer-column footer-brand">
         <a href={sitePath('/')} class="brand-mark flex items-center gap-2">
-          <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" loading="lazy" class="w-8 h-8" />
+          <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" loading="lazy" />
           <span>Dealer<span>DAO</span></span>
         </a>
-        <p class="text-xs text-gray-400 leading-relaxed">
-          {FOOTER_SECTIONS.brandDescription}
-        </p>
+        <p>{FOOTER_SECTIONS.brandDescription}</p>
       </div>
 
-      <!-- Col 1: Platform -->
-      <div class="space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.platform.title}</h2>
-        <ul class="space-y-2 text-xs text-gray-400">
-          {FOOTER_SECTIONS.platform.links.map((link) => (
-            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
-          ))}
-        </ul>
-      </div>
-
-      <!-- Col 2: Company -->
-      <div class="space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.company.title}</h2>
-        <ul class="space-y-2 text-xs text-gray-400">
-          {FOOTER_SECTIONS.company.links.map((link) => (
-            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
-          ))}
-        </ul>
-      </div>
-
-      <!-- Col 3: Resources -->
-      <div class="space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.resources.title}</h2>
-        <ul class="space-y-2 text-xs text-gray-400">
-          {FOOTER_SECTIONS.resources.links.map((link) => (
-            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-white transition-colors">{link.label}</a></li>
-          ))}
-        </ul>
-      </div>
-
-      <!-- Col 4: Legal & Trust -->
-      <div class="space-y-3">
-        <h2 class="text-xs font-bold uppercase tracking-wider text-gold">{FOOTER_SECTIONS.legal.title}</h2>
-        <ul class="space-y-2 text-xs text-gray-400">
-          {FOOTER_SECTIONS.legal.links.map((link) => (
-            <li><a href={sitePath(link.href)} class="inline-flex min-h-11 items-center hover:text-gold transition-colors">{link.label}</a></li>
-          ))}
-        </ul>
-      </div>
+      {sections.map(({ title, links }) => (
+        <div class="footer-column">
+          <h2>{title}</h2>
+          <ul>
+            {links.map(({ href, label }) => <li><a href={sitePath(href)}>{label}</a></li>)}
+          </ul>
+        </div>
+      ))}
     </div>
 
-    <!-- Bottom Bar with clickable legal links -->
-    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-      <small>{BRAND.copyright}</small>
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-400">
-        {FOOTER_SECTIONS.bottomLinks.map((link, idx) => (
-          <>
-            <a href={sitePath(link.href)} class="inline-flex min-h-11 min-w-6 items-center px-1 hover:text-gold-cream underline underline-offset-4 transition-colors">{link.label}</a>
-            {idx < FOOTER_SECTIONS.bottomLinks.length - 1 && <span aria-hidden="true">·</span>}
-          </>
-        ))}
-      </div>
-    </div>
+    <div class="footer-base"><small>{BRAND.copyright}</small></div>
+    <svg class="footer-wordmark" viewBox="0 0 1000 120" aria-hidden="true" focusable="false" fill="currentColor">
+      <text x="1" y="108" textLength="998" lengthAdjust="spacingAndGlyphs">DEALERDAO</text>
+    </svg>
   </div>
 </footer>
+
+<script>
+  import { onPageLoad } from '../scripts/page-lifecycle';
+
+  onPageLoad((signal) => {
+    const status = document.querySelector<HTMLElement>('[data-polygon-state]');
+    const dot = document.querySelector('[data-polygon-dot]');
+    if (!status || !dot) return;
+
+    let visible = false;
+    let checking = false;
+    let timer: number | undefined;
+    let lastCheck = -Infinity;
+    const refreshInterval = 60_000;
+
+    const report = (state: 'checking' | 'operational' | 'unavailable') => {
+      if (signal.aborted || status.dataset.state === state) return;
+      status.dataset.state = state;
+      dot.classList.toggle('is-operational', state === 'operational');
+      status.textContent = { checking: 'Checking', operational: 'Operational', unavailable: 'Unavailable' }[state];
+    };
+
+    const checkPolygon = async () => {
+      if (!visible || checking || signal.aborted) return;
+      const now = performance.now();
+      const wait = refreshInterval - (now - lastCheck);
+      if (wait > 0) {
+        timer = window.setTimeout(checkPolygon, wait);
+        return;
+      }
+      lastCheck = now;
+      checking = true;
+      const request = new AbortController();
+      const cancel = () => request.abort();
+      signal.addEventListener('abort', cancel, { once: true });
+      const timeout = window.setTimeout(cancel, 4000);
+      if (!status.dataset.state) report('checking');
+      try {
+        const response = await fetch('https://polygon-bor-rpc.publicnode.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_chainId', params: [], id: 1 }),
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: request.signal,
+        });
+        if (!response.ok) throw new Error('Polygon RPC returned an error');
+        const { result } = await response.json();
+        report(result === '0x89' ? 'operational' : 'unavailable');
+      } catch {
+        report('unavailable');
+      } finally {
+        clearTimeout(timeout);
+        signal.removeEventListener('abort', cancel);
+        checking = false;
+        if (visible && !signal.aborted) timer = window.setTimeout(checkPolygon, refreshInterval);
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      clearTimeout(timer);
+      if (visible) void checkPolygon();
+    });
+    observer.observe(status);
+    signal.addEventListener('abort', () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .editorial-footer {
+    margin-top: auto;
+    background: var(--editorial-paper);
+    border-top: 1px solid var(--editorial-rule);
+    color: rgb(var(--color-text-muted));
+  }
+  .footer-shell { max-width: 78rem; width: calc(100% - 2rem); margin-inline: auto; }
+  .footer-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .25rem 1.5rem;
+    padding-block: .75rem;
+  }
+  .footer-systems, .footer-systems li, .footer-back {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .footer-systems { flex-wrap: wrap; gap: .35rem 1.5rem; font: 500 .72rem/1.45 ui-monospace, monospace; }
+  .footer-systems li { flex-wrap: wrap; }
+  .footer-systems li > strong { color: rgb(var(--color-text-primary)); }
+  .system-dot { width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
+  .system-dot.is-operational { border-color: rgb(var(--color-success)); background: rgb(var(--color-success)); }
+  .footer-back {
+    min-height: 44px;
+    color: var(--editorial-ink);
+    font-size: .8rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--editorial-rule);
+    background: var(--editorial-rule);
+  }
+  .footer-column { min-width: 0; padding: clamp(.9rem, 2.3vw, 1.75rem); background: var(--editorial-paper); }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand p { max-width: 27ch; margin-top: 1rem; font-size: .8rem; line-height: 1.6; }
+  .footer-column h2 { color: var(--editorial-ink); font: 700 .7rem/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .footer-column ul { margin-top: .55rem; }
+  .footer-column li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    font-size: .8rem;
+    overflow-wrap: anywhere;
+  }
+  .footer-column li > a:hover, .footer-column li > a:focus-visible { color: var(--editorial-ink); text-decoration: underline; text-underline-offset: .2em; }
+  .footer-base { padding-block: 1rem .45rem; font-size: .8rem; }
+  .footer-wordmark { display: block; width: 100%; height: auto; color: var(--editorial-ink); opacity: .13; pointer-events: none; }
+  .footer-wordmark text { font: 400 145px Georgia, 'Times New Roman', serif; }
+  @media (max-width: 639px) { .footer-column li > a { min-height: 44px; } }
+  @media (min-width: 960px) {
+    .footer-grid { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); }
+    .footer-brand { grid-column: auto; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .footer-back svg { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+    .footer-back:is(:hover, :focus-visible) svg { transform: translateY(-3px); }
+  }
+</style>

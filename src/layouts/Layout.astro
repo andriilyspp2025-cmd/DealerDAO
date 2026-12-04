@@ -52,7 +52,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
     {Astro.url.pathname !== sitePath('/') && <link rel="preload" as="font" type="font/woff2" crossorigin href={sitePath('/fonts/manrope-xn7gYHE41ni1AdIRggexSg.woff2')} />}
     <link rel="stylesheet" href={sitePath('/css/fonts.css')} />
   </head>
-  <body class="text-gray-200 min-h-screen flex flex-col font-sans antialiased">
+  <body id="top" class="text-gray-200 min-h-screen flex flex-col font-sans antialiased">
     <div class="ambient" aria-hidden="true"><div class="ambient-grid"></div></div>
 
     <!-- Reactive Svelte Header with dynamic player badge & language switcher -->
@@ -72,6 +72,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
       import type { TransitionBeforeSwapEvent } from 'astro:transitions/client';
       import { initStaticI18n } from '../i18n/static';
       import { initEditorialMotion } from '../scripts/editorial-motion';
+      import { initAnchorFocus } from '../scripts/anchor-focus';
       import { initScramble } from '../scripts/scramble';
       import { onPageLoad } from '../scripts/page-lifecycle';
       import { modalStore } from '../stores/modalStore';
@@ -86,6 +87,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
       onPageLoad((signal) => {
         initStaticI18n(signal);
         initEditorialMotion(signal);
+        initAnchorFocus(signal);
         initScramble(signal);
       });
     </script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { playerText } from "../../i18n/player";
   import IconShield from '../icons/IconShield.svelte';
   import type { PlayerSession } from '../../stores/authStore';
@@ -76,7 +77,7 @@
         <button type="button" class="fixed inset-0 z-40 cursor-default" aria-label={$playerText("Close menu")} onclick={() => isProfileOpen = false}></button>
         <div class="absolute right-0 top-full mt-2 w-64 z-50 rounded-xl bg-surface-elevated border border-border shadow-2xl p-4 space-y-3 animate-in" role="menu">
           <div class="flex items-center gap-3">
-            <div class="avatar-circle !w-10 !h-10 text-base">👤</div>
+            <EditorialIcon name="user" size={38} />
             <div class="min-w-0">
               <div class="text-sm font-bold text-white truncate">{session.nickname}</div>
               <div class="text-[11px] text-gray-400 truncate">{$playerText(session.tierLabel)}</div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 import { sitePath } from '../../lib/site-path';
 import type { LiveRoom, HealthStatus } from '../../constants/liveRooms';
-import { roomPhotos, studioPhotos } from '../../data/studio';
 import { HEALTH_STATUS_LABELS } from '../../constants/liveRooms';
+import RoomMedia from './RoomMedia.svelte';
 
 interface Props {
   room: LiveRoom;
@@ -11,8 +11,6 @@ interface Props {
 
 let { room, headingLevel = 3 }: Props = $props();
 const heading = $derived(`h${headingLevel}`);
-const photoId = $derived(roomPhotos[room.gameType]);
-const photo = $derived(studioPhotos[photoId]);
 
 const healthFillClass: Record<HealthStatus, string> = {
   healthy: 'health-fill-healthy',
@@ -32,18 +30,12 @@ function formatUsdt(value: number): string {
 </script>
 
 <article class="room-tilt card-glass-interactive flex flex-col" data-room-tilt>
-  <div class="flex items-center justify-between">
-    <span class="badge-live live-label">Live</span>
-    <span class="badge-verified">✓ <span data-scramble>{room.cvScore}</span></span>
-  </div>
-
-  <div class="room-preview mt-4 aspect-video rounded-md border border-border">
-    <img src={sitePath(`/assets/studio/${photoId}-small.webp`)} alt={photo.alt} width="384" height="384" loading="lazy" decoding="async" />
-  </div>
+  <p class="room-meta mb-3"><span>{room.tableCode}</span><span aria-hidden="true">·</span><span>{room.gameLabel}</span></p>
+  <RoomMedia game={room.gameType} score={room.cvScore} />
 
   <div class="mt-4">
     <svelte:element this={heading} class="text-base sm:text-lg font-bold text-white">{room.title}</svelte:element>
-    <span class="text-xs text-gray-400">{room.dealerName} · {room.gameLabel}</span>
+    <span class="text-xs text-gray-400">{room.dealerName}</span>
   </div>
 
   <div class="mt-4 space-y-3 flex-1">

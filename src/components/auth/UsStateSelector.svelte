@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { AUTH_TEXT } from '../../constants/auth';
   import { US_STATES } from '../../data/us-states';
   import { t } from '../../stores/langStore';
@@ -42,7 +43,7 @@
   {#if usState}
     {#if isRestricted}
       <div class="alert-error">
-        ❌ <strong>{AUTH_TEXT.guest.usStateRestrictedAlert}</strong> ({usState})
+        <EditorialIcon name="alert" size={20} /> <strong>{AUTH_TEXT.guest.usStateRestrictedAlert}</strong> ({usState})
       </div>
     {:else}
       <div class="alert-success">

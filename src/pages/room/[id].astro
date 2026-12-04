@@ -3,6 +3,7 @@ import { sitePath } from '../../lib/site-path';
 import LiveRoomTable from '../../components/LiveRoomTable.svelte';
 import Layout from '../../layouts/Layout.astro';
 import PillarCard from '../../components/ui/PillarCard.astro';
+import RoomMedia from '../../components/ui/RoomMedia.svelte';
 import TestimonialsSection from '../../components/ui/TestimonialsSection.astro';
 import CtaDualPanel from '../../components/ui/CtaDualPanel.astro';
 import { LIVE_ROOMS, ROOM_DETAIL_TEXT, HOME_PAGE_TEXT } from '../../constants';
@@ -56,10 +57,7 @@ function formatUsdt(value: number): string {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div class="text-center lg:text-left">
-          <div class="flex items-center justify-center lg:justify-start gap-3 mb-5">
-            <span class="badge-live">🔴 {t.hero.liveBadge}</span>
-            <span class="badge-verified">✓ {room.cvScore}</span>
-          </div>
+          <p class="room-meta justify-center lg:justify-start mb-5"><span>{room.tableCode}</span><span aria-hidden="true">·</span><span>{room.gameLabel}</span></p>
 
           <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
             {room.title}
@@ -77,22 +75,19 @@ function formatUsdt(value: number): string {
             </div>
             <div class="panel-dark text-center">
               <div class="text-xs text-gray-400 uppercase tracking-wider font-semibold mb-1">{t.hero.stats.cv}</div>
-              <div class="font-mono font-bold text-white text-sm sm:text-base">{room.cvScore.replace('CV ', '')}%</div>
+              <div class="font-mono font-bold text-white text-sm sm:text-base">{room.cvScore.replace('CV ', '')}</div>
             </div>
           </div>
 
           <div class="mt-8 flex flex-wrap items-center justify-center lg:justify-start gap-4">
             <a href="#live-table" class="btn-gold px-6 py-3">{t.hero.ctaPrimary}</a>
-            <a href="#live-table" class="btn-secondary px-6 py-3">{t.hero.ctaSecondary}</a>
+            <a href="#verified-hand" class="btn-secondary px-6 py-3">{t.hero.ctaSecondary}</a>
           </div>
         </div>
 
         <!-- Room preview card -->
         <div class="card-glass space-y-4 max-w-md w-full mx-auto lg:mx-0 lg:ml-auto">
-          <div class="aspect-video bg-black/70 rounded-lg flex flex-col items-center justify-center border border-border select-none">
-            <span class="text-6xl mb-2">{room.icon}</span>
-            <span class="text-xs font-bold uppercase tracking-widest text-gray-500">{t.liveTable.streamPlaceholder}</span>
-          </div>
+          <RoomMedia game={room.gameType} score={room.cvScore} caption={t.liveTable.streamPlaceholder} />
 
           <div>
             <h2 class="text-base font-bold text-white">{room.title}</h2>
@@ -124,7 +119,7 @@ function formatUsdt(value: number): string {
   </section>
 
   <!-- LIVE TABLE: stream + last verified hand -->
-  <section id="live-table" class="py-20 bg-surface/20">
+  <section id="live-table" class="py-20 bg-surface/20" data-anchor-target>
     <div class="max-w-5xl mx-auto px-4 mb-12"><LiveRoomTable roomId={room.id} client:load /></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
@@ -136,16 +131,11 @@ function formatUsdt(value: number): string {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <!-- Video stream -->
         <div class="lg:col-span-2 card-glass p-4 sm:p-5">
-          <div class="relative aspect-video bg-black rounded-lg border border-border flex flex-col items-center justify-center overflow-hidden select-none">
-            <span class="absolute top-4 left-4 badge-live">🔴 Live</span>
-            <span class="absolute top-4 right-4 badge-verified">✓ {room.cvScore}</span>
-            <span class="text-7xl mb-3">{room.icon}</span>
-            <span class="text-xs font-bold uppercase tracking-widest text-gray-500">{t.liveTable.streamPlaceholder}</span>
-          </div>
+          <RoomMedia game={room.gameType} score={room.cvScore} caption={t.liveTable.streamPlaceholder} />
         </div>
 
         <!-- Last verified hand -->
-        <div class="card-gold-glow space-y-4">
+        <div id="verified-hand" class="card-gold-glow space-y-4" data-anchor-target>
           <h3 class="text-base font-bold text-white">{t.liveTable.lastHandTitle}</h3>
 
           <div class="space-y-3 text-xs">
@@ -189,7 +179,7 @@ function formatUsdt(value: number): string {
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
         {t.verified.pillars.map((pillar) => (
-          <PillarCard iconUrl={pillar.iconUrl} title={pillar.title} description={pillar.description} />
+          <PillarCard icon={pillar.icon} title={pillar.title} description={pillar.description} />
         ))}
       </div>
     </div>

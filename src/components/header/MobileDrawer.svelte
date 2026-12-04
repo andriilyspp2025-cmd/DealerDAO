@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { sitePath } from '../../lib/site-path';
   import { playerText } from "../../i18n/player";
   import IconShield from '../icons/IconShield.svelte';
@@ -45,7 +46,7 @@
         class="btn-secondary w-full justify-between"
         onclick={() => { onOpenAuth(); close(); }}
       >
-        <span>👤 {session.nickname} ({session.tierLabel.split(':')[0]})</span>
+        <span class="flex items-center gap-2"><EditorialIcon name="user" size={20} /> {session.nickname} ({session.tierLabel.split(':')[0]})</span>
         <span class="text-gold font-bold flex items-center gap-1.5"><IconShield size={14} /> {$t('mobileLimits')}</span>
       </button>
       <button

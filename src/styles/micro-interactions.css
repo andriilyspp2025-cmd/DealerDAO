@@ -1,9 +1,21 @@
+:root { scroll-padding-top: 5.25rem; }
 :root[data-astro-transition] { scroll-behavior: auto; }
+[data-anchor-target]:focus:not(:focus-visible) { outline: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-astro-transition]::view-transition-group(root) { animation-duration: 230ms; }
-  :root[data-astro-transition-fallback="old"] { animation: route-fade-out 120ms ease both; }
-  :root[data-astro-transition-fallback="new"] { animation: route-fade-in 180ms ease both; }
+  :root[data-astro-transition]:not(.theme-rift)::view-transition { background: #013220; }
+  :root[data-astro-transition]:not(.theme-rift)::view-transition-group(root) { animation: none; }
+  :root[data-astro-transition]:not(.theme-rift)::view-transition-image-pair(root) { isolation: isolate; }
+  :root[data-astro-transition]:not(.theme-rift)::view-transition-old(root) {
+    mix-blend-mode: normal;
+    animation: editorial-route-leave 320ms ease-out both;
+  }
+  :root[data-astro-transition]:not(.theme-rift)::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: editorial-route-enter 350ms cubic-bezier(.22,1,.36,1) both;
+  }
+  :root[data-astro-transition-fallback="old"] body { animation: editorial-route-leave 110ms ease-out both; }
+  :root[data-astro-transition-fallback="new"] body { animation: editorial-route-enter 320ms cubic-bezier(.22,1,.36,1) both; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -12,8 +24,13 @@
   :root[data-astro-transition]::view-transition-new(root) { animation: none; }
 }
 
-@keyframes route-fade-out { to { opacity: 0; } }
-@keyframes route-fade-in { from { opacity: 0; } }
+@keyframes editorial-route-leave {
+  to { opacity: .65; transform: scale(.995); }
+}
+@keyframes editorial-route-enter {
+  from { opacity: .55; transform: translateY(16px) scale(.995); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
 
 .scroll-progress {
   position: absolute;
