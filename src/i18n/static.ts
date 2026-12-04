@@ -944,26 +944,14 @@ function walkAttributes(map: TextMap | null) {
 
 function apply(lang: 'uk' | 'en') {
   currentLang = lang;
+  document.documentElement.lang = lang;
   const map = lang === 'uk' ? EN_UK : null;
   walkTextNodes(document.body, map);
   walkAttributes(map);
 
   // <title> та meta description
   const titleEl = document.querySelector('title');
-  if (titleEl && titleEl.textContent) {
-    if (map) {
-      const translated = translateNode(titleEl.textContent, map);
-      if (translated !== titleEl.textContent) {
-        if (!originalTexts.has(titleEl.firstChild as Text)) {
-          originalTexts.set(titleEl.firstChild as Text, titleEl.textContent);
-        }
-        titleEl.textContent = translated;
-      }
-    } else {
-      const original = originalTexts.get(titleEl.firstChild as Text);
-      if (original !== undefined) titleEl.textContent = original;
-    }
-  }
+  if (titleEl) walkTextNodes(titleEl, map);
   const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
   if (metaDesc) {
     const original = originalAttrs.get(metaDesc)?.content ?? metaDesc.content;
@@ -985,16 +973,17 @@ export function translateToUa(text: string): string {
   return text.replace(key, EN_UK[key] ?? key);
 }
 
-export function initStaticI18n() {
+export function initStaticI18n(signal: AbortSignal) {
   if (typeof window === 'undefined' || observer) return;
 
   const saved: 'uk' | 'en' = localStorage.getItem('dealerdao_lang') === 'uk' ? 'uk' : 'en';
-  document.documentElement.lang = saved === 'en' ? 'en' : 'uk';
-  if (saved === 'uk') apply('uk');
+  currentLang = saved;
+  document.documentElement.lang = saved;
+  if (saved === 'uk') apply(saved);
 
   window.addEventListener('dealerdao:langchange', (event) => {
     apply((event as CustomEvent<'uk' | 'en'>).detail === 'uk' ? 'uk' : 'en');
-  });
+  }, { signal });
 
   // Динамічний контент (модалки, Svelte-остріви, фільтри) — підхоплюємо після змін DOM
   observer = new MutationObserver(() => {
@@ -1006,4 +995,10 @@ export function initStaticI18n() {
     }, 120);
   });
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  signal.addEventListener('abort', () => {
+    observer?.disconnect();
+    observer = null;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = null;
+  }, { once: true });
 }

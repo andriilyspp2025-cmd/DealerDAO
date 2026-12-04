@@ -93,64 +93,69 @@ import { CONTACT_PAGE_TEXT } from '../constants';
 <script>
   import { getInvalidContactFields } from '../lib/contact-validation.mjs';
 
-  const form = document.querySelector<HTMLFormElement>('#contact-form')!;
-  const submit = document.querySelector<HTMLButtonElement>('#contact-submit')!;
-  const dialog = document.querySelector<HTMLDialogElement>('#contact-success')!;
-  const draft = document.querySelector<HTMLAnchorElement>('#contact-draft')!;
-  const emailAddress = draft.getAttribute('href')!;
-  const validationFields = Array.from(
-    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[aria-invalid]'),
-    (field) => ({
-      field,
-      hint: field.getAttribute('aria-describedby'),
-      error: document.getElementById(field.id + '-error')!,
-    })
-  );
-  let submitted = false;
+  import { onPageLoad } from '../scripts/page-lifecycle';
 
-  function renderValidation() {
-    const invalid = new Set(getInvalidContactFields(new FormData(form)));
-    for (const { field, hint, error } of validationFields) {
-      const isInvalid = invalid.has(field.name);
-      field.setAttribute('aria-invalid', String(isInvalid));
-      error.hidden = !isInvalid;
-      const description = [hint, isInvalid ? error.id : null].filter(Boolean).join(' ');
-      if (description) field.setAttribute('aria-describedby', description);
-      else field.removeAttribute('aria-describedby');
-    }
-    return validationFields.find(({ field }) => invalid.has(field.name))?.field;
-  }
+  onPageLoad(() => {
+    const form = document.querySelector<HTMLFormElement>('#contact-form');
+    if (!form) return;
+    const submit = document.querySelector<HTMLButtonElement>('#contact-submit')!;
+    const dialog = document.querySelector<HTMLDialogElement>('#contact-success')!;
+    const draft = document.querySelector<HTMLAnchorElement>('#contact-draft')!;
+    const emailAddress = draft.getAttribute('href')!;
+    const validationFields = Array.from(
+      form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[aria-invalid]'),
+      (field) => ({
+        field,
+        hint: field.getAttribute('aria-describedby'),
+        error: document.getElementById(field.id + '-error')!,
+      })
+    );
+    let submitted = false;
 
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    submitted = true;
-    const firstInvalid = renderValidation();
-    if (firstInvalid) {
-      firstInvalid.focus();
-      return;
+    function renderValidation() {
+      const invalid = new Set(getInvalidContactFields(new FormData(form)));
+      for (const { field, hint, error } of validationFields) {
+        const isInvalid = invalid.has(field.name);
+        field.setAttribute('aria-invalid', String(isInvalid));
+        error.hidden = !isInvalid;
+        const description = [hint, isInvalid ? error.id : null].filter(Boolean).join(' ');
+        if (description) field.setAttribute('aria-describedby', description);
+        else field.removeAttribute('aria-describedby');
+      }
+      return validationFields.find(({ field }) => invalid.has(field.name))?.field;
     }
 
-    const data = new FormData(form);
-    const reason = form.querySelector<HTMLSelectElement>('#contact-reason')?.selectedOptions[0];
-    const subject = reason?.value ? `DealerDAO · ${reason.textContent?.trim()}` : 'DealerDAO';
-    const body = [
-      String(data.get('message')).trim(),
-      '',
-      String(data.get('name')).trim(),
-      String(data.get('email')).trim(),
-      String(data.get('phone')).trim(),
-    ].join('\r\n');
-    draft.href = `${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      submitted = true;
+      const firstInvalid = renderValidation();
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
 
-    submitted = false;
-    form.reset();
-    if (!dialog.open) dialog.showModal();
-  });
+      const data = new FormData(form);
+      const reason = form.querySelector<HTMLSelectElement>('#contact-reason')?.selectedOptions[0];
+      const subject = reason?.value ? `DealerDAO · ${reason.textContent?.trim()}` : 'DealerDAO';
+      const body = [
+        String(data.get('message')).trim(),
+        '',
+        String(data.get('name')).trim(),
+        String(data.get('email')).trim(),
+        String(data.get('phone')).trim(),
+      ].join('\r\n');
+      draft.href = `${emailAddress}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-  form.addEventListener('input', () => {
-    if (submitted) renderValidation();
+      submitted = false;
+      form.reset();
+      if (!dialog.open) dialog.showModal();
+    });
+
+    form.addEventListener('input', () => {
+      if (submitted) renderValidation();
+    });
+    dialog.addEventListener('close', () => submit.focus());
+    submit.disabled = false;
   });
-  dialog.addEventListener('close', () => submit.focus());
-  submit.disabled = false;
 </script>
 </Layout>

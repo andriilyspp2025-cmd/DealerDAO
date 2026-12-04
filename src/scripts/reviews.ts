@@ -10,14 +10,16 @@ function isReview(review: unknown): review is Review {
     });
 }
 
-async function loadReviews(list: HTMLElement, source: string) {
+async function loadReviews(list: HTMLElement, source: string, signal: AbortSignal) {
   const timeout = new AbortController();
-  const timer = window.setTimeout(() => timeout.abort(), 6000);
+  const abort = () => timeout.abort();
+  const timer = window.setTimeout(abort, 6000);
+  signal.addEventListener('abort', abort, { once: true });
   try {
     const response = await fetch(source, { signal: timeout.signal });
     if (!response.ok) return;
     const { reviews } = await response.json();
-    if (!Array.isArray(reviews) || reviews.length < 6 || reviews.length > 8 || !reviews.every(isReview)) return;
+    if (signal.aborted || !Array.isArray(reviews) || reviews.length < 6 || reviews.length > 8 || !reviews.every(isReview)) return;
     const template = list.firstElementChild;
     if (!template) return;
 
@@ -33,10 +35,11 @@ async function loadReviews(list: HTMLElement, source: string) {
     // The server-rendered copy remains available if the JSON cannot be loaded.
   } finally {
     clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
   }
 }
 
-export async function enhanceReviews(root: HTMLElement) {
+export async function enhanceReviews(root: HTMLElement, signal: AbortSignal) {
   const slider = root.querySelector<HTMLElement>('[data-review-slider]')!;
   const list = root.querySelector<HTMLElement>('[data-review-list]')!;
   const controls = root.querySelector<HTMLElement>('[data-review-controls]')!;
@@ -47,10 +50,10 @@ export async function enhanceReviews(root: HTMLElement) {
 
   const [ready] = await Promise.all([
     loadLibrary('swiper'),
-    loadReviews(list, root.dataset.source!),
+    loadReviews(list, root.dataset.source!, signal),
   ]);
   const Swiper = (window as Window & { Swiper?: typeof import('swiper').default }).Swiper;
-  if (!ready || !Swiper) return;
+  if (!ready || signal.aborted || !Swiper) return;
 
   root.dataset.enhanced = '';
   const swiper = new Swiper(slider, {
@@ -86,6 +89,7 @@ export async function enhanceReviews(root: HTMLElement) {
       else swiper.autoplay.pause();
     });
     visibility.observe(slider);
+    signal.addEventListener('abort', () => visibility.disconnect(), { once: true });
     swiper.autoplay.pause();
   }
   swiper.on('autoplayStart autoplayStop', reflectAutoplay);
@@ -95,13 +99,14 @@ export async function enhanceReviews(root: HTMLElement) {
   toggle.addEventListener('click', () => {
     if (swiper.autoplay.running) swiper.autoplay.stop();
     else if (!motion.matches) swiper.autoplay.start();
-  });
+  }, { signal });
   root.addEventListener('focusin', (event) => {
     if (event.target !== toggle && swiper.autoplay.running) swiper.autoplay.stop();
-  });
+  }, { signal });
   motion.addEventListener('change', ({ matches }) => {
     swiper.params.speed = matches ? 0 : 380;
     if (matches) swiper.autoplay.stop();
     reflectAutoplay();
-  });
+  }, { signal });
+  signal.addEventListener('abort', () => swiper.destroy(true, true), { once: true });
 }

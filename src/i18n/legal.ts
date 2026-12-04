@@ -1,3 +1,7 @@
+import { onPageLoad } from '../scripts/page-lifecycle';
+
+let initialized = false;
+
 /**
  * Legal document language switcher.
  *
@@ -8,23 +12,23 @@
  * data-i18n-ignore, so the general static-content walker skips them.
  */
 export function initLegalDocSwitcher() {
-  if (typeof window === 'undefined') return;
+  if (initialized) return;
+  initialized = true;
 
-  const containers = document.querySelectorAll<HTMLElement>('[data-legal-switcher]');
-  if (containers.length === 0) return;
+  onPageLoad((signal) => {
+    const containers = document.querySelectorAll<HTMLElement>('[data-legal-switcher]');
+    if (!containers.length) return;
 
-  const apply = () => {
-    const lang = localStorage.getItem('dealerdao_lang') === 'uk' ? 'uk' : 'en';
-    containers.forEach((container) => {
-      container.querySelectorAll<HTMLElement>('[data-legal-version]').forEach((article) => {
-        article.hidden = article.getAttribute('data-legal-version') !== lang;
+    const apply = () => {
+      const lang = localStorage.getItem('dealerdao_lang') === 'uk' ? 'uk' : 'en';
+      containers.forEach((container) => {
+        container.querySelectorAll<HTMLElement>('[data-legal-version]').forEach((article) => {
+          article.hidden = article.getAttribute('data-legal-version') !== lang;
+        });
       });
-    });
-  };
+    };
 
-  apply();
-
-  window.addEventListener('dealerdao:langchange', () => {
     apply();
+    window.addEventListener('dealerdao:langchange', apply, { signal });
   });
 }

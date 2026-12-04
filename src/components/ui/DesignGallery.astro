@@ -13,8 +13,8 @@ const images = Object.entries(studioPhotos);
     </div>
     <div class="studio-collage">
       {images.map(([id, photo]) => (
-        <a href={sitePath(`/assets/studio/${id}.webp`)} class="studio-frame" data-fancybox="dealerdao-studio" data-scroll-reveal>
-          <div class="studio-photo" data-dot-reveal>
+        <a href={sitePath(`/assets/studio/${id}.webp`)} class="studio-frame" data-astro-reload data-fancybox="dealerdao-studio" data-scroll-reveal>
+          <div class="studio-photo" data-dot-reveal data-gallery-preview>
             <img
               src={sitePath(`/assets/studio/${id}-small.webp`)}
               srcset={`${sitePath(`/assets/studio/${id}-small.webp`)} 384w, ${sitePath(`/assets/studio/${id}.webp`)} 512w`}
@@ -25,6 +25,7 @@ const images = Object.entries(studioPhotos);
               loading="lazy"
               decoding="async"
             />
+            <span class="studio-view" aria-hidden="true">VIEW</span>
           </div>
           <span class="studio-caption"><span data-gallery-caption>{photo.title}</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></span>
         </a>
@@ -37,6 +38,10 @@ const images = Object.entries(studioPhotos);
 <script>
   import { enhanceDesignGallery, whenNear } from '../../scripts/design-gallery.js';
 
-  const gallery = document.querySelector('[data-design-gallery]');
-  if (gallery) whenNear(gallery, () => enhanceDesignGallery(gallery));
+  import { onPageLoad } from '../../scripts/page-lifecycle';
+
+  onPageLoad((signal) => {
+    const gallery = document.querySelector<HTMLElement>('[data-design-gallery]');
+    if (gallery) whenNear(gallery, () => enhanceDesignGallery(gallery, signal), signal);
+  });
 </script>

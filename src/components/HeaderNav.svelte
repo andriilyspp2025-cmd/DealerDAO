@@ -56,7 +56,7 @@
 
     <div class="flex items-center gap-1 sm:gap-2 lg:hidden">
       <ThemeToggle />
-      <button type="button" class="btn-gold min-h-11 text-xs px-3 py-1.5" onclick={openDepositModal}>
+      <button type="button" class="btn-gold min-h-11 text-xs px-3 py-1.5" data-magnetic onclick={openDepositModal}>
         <span>{$playerText(currentSession ? '$' + $balance.toFixed(2) + ' USDT' : '+ Deposit')}</span>
       </button>
 
@@ -80,4 +80,5 @@
   </div>
 
   <MobileDrawer bind:isOpen={isMobileMenuOpen} session={currentSession} onOpenAuth={openAuthModal} />
+  <div class="scroll-progress" data-scroll-progress aria-hidden="true"></div>
 </header>

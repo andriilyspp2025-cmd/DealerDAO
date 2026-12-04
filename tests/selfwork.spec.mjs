@@ -157,4 +157,13 @@ test('review navigation stays in one row across viewport sizes', async ({ page }
   const autoplay = controls.getByRole('button', { name: 'Start autoplay' });
   await autoplay.click();
   await expect(controls.getByRole('button', { name: 'Pause autoplay' })).toHaveAttribute('data-playing', '');
+  await page.evaluate(() => { window.__previousSwiper = document.querySelector('[data-review-slider]').swiper; });
+  await page.locator('.site-header a[href="/live-rooms"]').first().click();
+  await expect(page).toHaveURL(/\/live-rooms\/?$/);
+  expect(await page.evaluate(() => window.__previousSwiper.destroyed)).toBe(true);
+  await page.goBack();
+  await reviews.scrollIntoViewIfNeeded();
+  await expect(controls.getByRole('button', { name: 'Next review' })).toBeVisible();
+  await controls.getByRole('button', { name: 'Next review' }).click();
+  await expect(controls.locator('.swiper-pagination-bullet-active')).toHaveAttribute('aria-current', 'true');
 });

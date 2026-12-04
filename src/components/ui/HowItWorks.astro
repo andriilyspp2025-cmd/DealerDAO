@@ -226,71 +226,75 @@ const roles = [
 </style>
 
 <script>
-  for (const journey of document.querySelectorAll<HTMLElement>('[data-journey]')) {
-    const tablist = journey.querySelector<HTMLElement>('[data-journey-tabs]')!;
-    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const panels = [...journey.querySelectorAll<HTMLElement>('[data-journey-panel]')];
+  import { onPageLoad } from '../../scripts/page-lifecycle';
 
-    function showRole(activeIndex: number) {
-      tabs.forEach((tab, index) => {
-        tab.setAttribute('aria-selected', String(index === activeIndex));
-        tab.tabIndex = index === activeIndex ? 0 : -1;
-        panels[index].hidden = index !== activeIndex;
-      });
-    }
+  onPageLoad(() => {
+    for (const journey of document.querySelectorAll<HTMLElement>('[data-journey]')) {
+      const tablist = journey.querySelector<HTMLElement>('[data-journey-tabs]')!;
+      const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const panels = [...journey.querySelectorAll<HTMLElement>('[data-journey-panel]')];
 
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => showRole(index));
-      tab.addEventListener('keydown', (event) => {
-        let next: number;
-        switch (event.key) {
-          case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
-          case 'ArrowRight': next = (index + 1) % tabs.length; break;
-          case 'Home': next = 0; break;
-          case 'End': next = tabs.length - 1; break;
-          default: return;
-        }
-        event.preventDefault();
-        showRole(next);
-        tabs[next].focus();
-      });
-
-      const panel = panels[index];
-      const steps = [...panel.querySelectorAll<HTMLElement>('.journey-step')];
-      const cards = steps.map((step) => step.querySelector<HTMLButtonElement>('.journey-card')!);
-      let selectedStep = 0;
-
-      function paintPath(target: number) {
-        steps.forEach((step, stepIndex) => {
-          step.toggleAttribute('data-active', stepIndex === target);
-          step.toggleAttribute('data-reached', stepIndex <= target);
-          step.toggleAttribute('data-past', stepIndex < target);
+      function showRole(activeIndex: number) {
+        tabs.forEach((tab, index) => {
+          tab.setAttribute('aria-selected', String(index === activeIndex));
+          tab.tabIndex = index === activeIndex ? 0 : -1;
+          panels[index].hidden = index !== activeIndex;
         });
       }
 
-      cards.forEach((card, stepIndex) => {
-        card.disabled = false;
-        card.addEventListener('pointerenter', (event) => {
-          if (event.pointerType === 'mouse') paintPath(stepIndex);
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => showRole(index));
+        tab.addEventListener('keydown', (event) => {
+          let next: number;
+          switch (event.key) {
+            case 'ArrowLeft': next = (index + tabs.length - 1) % tabs.length; break;
+            case 'ArrowRight': next = (index + 1) % tabs.length; break;
+            case 'Home': next = 0; break;
+            case 'End': next = tabs.length - 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          showRole(next);
+          tabs[next].focus();
         });
-        card.addEventListener('focus', () => paintPath(stepIndex));
-        card.addEventListener('click', () => {
-          selectedStep = stepIndex;
-          cards.forEach((button, buttonIndex) => {
-            button.setAttribute('aria-pressed', String(buttonIndex === selectedStep));
+
+        const panel = panels[index];
+        const steps = [...panel.querySelectorAll<HTMLElement>('.journey-step')];
+        const cards = steps.map((step) => step.querySelector<HTMLButtonElement>('.journey-card')!);
+        let selectedStep = 0;
+
+        function paintPath(target: number) {
+          steps.forEach((step, stepIndex) => {
+            step.toggleAttribute('data-active', stepIndex === target);
+            step.toggleAttribute('data-reached', stepIndex <= target);
+            step.toggleAttribute('data-past', stepIndex < target);
           });
-          paintPath(selectedStep);
+        }
+
+        cards.forEach((card, stepIndex) => {
+          card.disabled = false;
+          card.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') paintPath(stepIndex);
+          });
+          card.addEventListener('focus', () => paintPath(stepIndex));
+          card.addEventListener('click', () => {
+            selectedStep = stepIndex;
+            cards.forEach((button, buttonIndex) => {
+              button.setAttribute('aria-pressed', String(buttonIndex === selectedStep));
+            });
+            paintPath(selectedStep);
+          });
+        });
+
+        panel.addEventListener('pointerleave', () => paintPath(selectedStep));
+        panel.addEventListener('focusout', (event) => {
+          if (!(event.relatedTarget instanceof Node) || !panel.contains(event.relatedTarget)) paintPath(selectedStep);
         });
       });
 
-      panel.addEventListener('pointerleave', () => paintPath(selectedStep));
-      panel.addEventListener('focusout', (event) => {
-        if (!(event.relatedTarget instanceof Node) || !panel.contains(event.relatedTarget)) paintPath(selectedStep);
-      });
-    });
-
-    showRole(0);
-    journey.dataset.journeyReady = '';
-    tablist.hidden = false;
-  }
+      showRole(0);
+      journey.dataset.journeyReady = '';
+      tablist.hidden = false;
+    }
+  });
 </script>

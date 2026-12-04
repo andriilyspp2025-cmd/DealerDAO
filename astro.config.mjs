@@ -42,6 +42,7 @@ export default defineConfig({
   // Канонічний URL сайту — береться з env (Netlify надає `URL`, локально `SITE_URL`)
   site: process.env.URL || process.env.SITE_URL || 'https://dealerdao.netlify.app',
   base,
+  prefetch: { prefetchAll: false },
   markdown: { rehypePlugins: pathPrefix ? [rebaseMarkdownLinks] : [] },
   integrations: [
     svelte(),

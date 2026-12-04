@@ -1,9 +1,11 @@
 const libraries = {
   swiper: {
+    global: 'Swiper',
     style: 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.css',
     script: 'https://cdn.jsdelivr.net/npm/swiper@11.2.10/swiper-bundle.min.js',
   },
   fancybox: {
+    global: 'Fancybox',
     style: 'https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.css',
     script: 'https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0.36/dist/fancybox/fancybox.umd.js',
   },
@@ -25,33 +27,46 @@ function loadAsset(element, container) {
   });
 }
 
+const loadedScripts = new Map();
+
+function libraryScript(name, source, global) {
+  if (window[global]) return Promise.resolve(true);
+  const pending = loadedScripts.get(name);
+  if (pending?.element.isConnected) return pending.ready;
+
+  const element = document.createElement('script');
+  element.src = source;
+  const ready = loadAsset(element, document.head);
+  loadedScripts.set(name, { element, ready });
+  return ready;
+}
+
 export async function loadLibrary(name) {
-  const { style, script } = libraries[name];
+  const { style, script, global } = libraries[name];
   const stylesheet = document.createElement('link');
   stylesheet.rel = 'stylesheet';
   stylesheet.href = style;
 
-  const scriptTag = document.createElement('script');
-  scriptTag.src = script;
-  const results = await Promise.all([loadAsset(stylesheet, document.head), loadAsset(scriptTag, document.body)]);
+  const results = await Promise.all([loadAsset(stylesheet, document.head), libraryScript(name, script, global)]);
   return results.every(Boolean);
 }
 
-export function whenNear(element, enhance) {
+export function whenNear(element, enhance, signal, rootMargin = '320px') {
   if (!('IntersectionObserver' in window)) {
     void enhance();
     return;
   }
   const observer = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
+    if (signal.aborted || !entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
     void enhance();
-  }, { rootMargin: '320px' });
+  }, { rootMargin });
   observer.observe(element);
+  signal.addEventListener('abort', () => observer.disconnect(), { once: true });
 }
 
-export async function enhanceDesignGallery(gallery) {
-  if (!(await loadLibrary('fancybox')) || !window.Fancybox) return;
+export async function enhanceDesignGallery(gallery, signal) {
+  if (!(await loadLibrary('fancybox')) || signal.aborted || !window.Fancybox) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const selector = 'a[data-fancybox]';
 
@@ -68,7 +83,7 @@ export async function enhanceDesignGallery(gallery) {
       on: {
         destroy(instance) {
           const trigger = instance.option('triggerEl');
-          if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+          if (!signal.aborted && trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
         },
       },
       Toolbar: {
@@ -79,6 +94,11 @@ export async function enhanceDesignGallery(gallery) {
   }
 
   bindGallery();
-  motion.addEventListener('change', bindGallery);
+  motion.addEventListener('change', bindGallery, { signal });
+  signal.addEventListener('abort', () => {
+    window.Fancybox.unbind(gallery, selector);
+    const instance = window.Fancybox.getInstance();
+    if (instance && gallery.contains(instance.option('triggerEl'))) instance.destroy();
+  }, { once: true });
   gallery.dataset.enhanced = '';
 }

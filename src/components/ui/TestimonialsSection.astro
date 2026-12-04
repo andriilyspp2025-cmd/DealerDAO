@@ -123,6 +123,10 @@ import { sitePath } from '../../lib/site-path';
   import { whenNear } from '../../scripts/design-gallery.js';
   import { enhanceReviews } from '../../scripts/reviews';
 
-  const section = document.querySelector<HTMLElement>('[data-reviews]');
-  if (section) whenNear(section, () => enhanceReviews(section));
+  import { onPageLoad } from '../../scripts/page-lifecycle';
+
+  onPageLoad((signal) => {
+    const section = document.querySelector<HTMLElement>('[data-reviews]');
+    if (section) whenNear(section, () => enhanceReviews(section, signal), signal);
+  });
 </script>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import CalcInputs from './calculator/CalcInputs.svelte';
   import CalcResults from './calculator/CalcResults.svelte';
   import { calculateBankroll } from '../lib/bankroll-calculator.mjs';
@@ -7,13 +8,18 @@
   let minBet = $state<number | null | undefined>(10);
   let maxBet = $state<number | null | undefined>(100);
   let riskProfile = $state<'conservative' | 'balanced' | 'aggressive'>('balanced');
+  let ready = $state(false);
+
+  onMount(() => { ready = true; });
 
   let calculation = $derived(calculateBankroll(game, minBet, maxBet, riskProfile));
 </script>
 
 <div class="card-glass border-border-gold shadow-gold max-w-4xl mx-auto" data-i18n-ignore>
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <CalcInputs bind:game bind:minBet bind:maxBet bind:riskProfile errors={calculation.errors} />
-    <CalcResults result={calculation.result} />
-  </div>
+  <fieldset class="min-w-0 border-0 p-0" disabled={!ready}>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <CalcInputs bind:game bind:minBet bind:maxBet bind:riskProfile errors={calculation.errors} />
+      <CalcResults result={calculation.result} />
+    </div>
+  </fieldset>
 </div>
