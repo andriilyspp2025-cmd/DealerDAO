@@ -15,8 +15,6 @@
 type TextMap = Record<string, string>;
 
 export const EN_UK: TextMap = {
-  "The live table,": "Гра наживо.",
-  "in full view.": "Усе прозоро.",
   "DealerDAO live studio": "Студія DealerDAO",
   "DealerDAO Studio": "Студія DealerDAO",
   "Live games with verifiable deals,": "Прямі трансляції та перевірка роздач.",

@@ -90,31 +90,36 @@ test('Ukrainian Hero and footer fit at desktop and mobile widths in both themes'
     const title = hero.getByRole('heading', { level: 1 });
     const footer = page.getByRole('contentinfo');
     for (const theme of ['dark', 'light']) {
-      await expect(title).toHaveText('Гра наживо. Усе прозоро.');
+      await expect(title).toHaveAccessibleName('Живий стіл, кожна карта на виду.');
       expect(await page.locator('html').getAttribute('class')).toMatch(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/);
       const layout = await hero.evaluate(async (section) => {
         const title = section.querySelector('h1');
-        const italic = title.querySelector('em');
+        const headline = title.querySelector('.hero-headline[lang="uk"]');
+        const italic = headline.querySelector('em .sr-only');
         const fonts = await Promise.all([
-          document.fonts.load('600 48px "Cormorant Garamond"', title.textContent),
+          document.fonts.load('600 48px "Cormorant Garamond"', headline.querySelector('.hero-line').textContent),
           document.fonts.load('italic 600 48px "Cormorant Garamond"', italic.textContent),
           document.fonts.load('400 16px Inter', 'Кімната Ґ Ї Є І'),
         ]);
-        const lines = [...title.querySelectorAll('.hero-line > *')].reduce((total, element) => {
+        const rows = [...headline.querySelectorAll('.hero-line > *, .hero-accent > [aria-hidden]')];
+        const bounds = headline.getBoundingClientRect();
+        const rowsFit = rows.every(element => {
           const range = document.createRange();
           range.selectNodeContents(element);
-          return total + range.getClientRects().length;
-        }, 0);
+          const text = range.getBoundingClientRect();
+          return text.width > 0 && text.right <= bounds.right;
+        });
         const actions = section.querySelector('.hero-actions').getBoundingClientRect();
         return {
           font: getComputedStyle(title).fontFamily,
           loaded: fonts.every((faces) => faces.length && faces.every((face) => face.status === 'loaded')),
-          lines,
+          rows: rows.length,
+          rowsFit,
           actionsFit: actions.top >= 73 && actions.bottom <= innerHeight,
           pageWidth: document.documentElement.scrollWidth,
         };
       });
-      expect(layout).toMatchObject({ font: '"Cormorant Garamond", serif', loaded: true, lines: 2, actionsFit: true, pageWidth: width });
+      expect(layout).toMatchObject({ font: '"Cormorant Garamond", serif', loaded: true, rows: 3, rowsFit: true, actionsFit: true, pageWidth: width });
       await expect(hero.getByRole('link', { name: 'Обрати кімнату' })).toBeVisible();
       await expect(hero.getByRole('link', { name: 'Розрахувати депозит' })).toBeVisible();
       await expect(footer.getByRole('link', { name: 'DealerDAO', exact: true })).toBeVisible();
@@ -127,6 +132,60 @@ test('Ukrainian Hero and footer fit at desktop and mobile widths in both themes'
       await page.getByRole('button', { name: 'Темна тема' }).click();
     }
   }
+});
+
+test('Hero type-in restarts with the language, keeps its layout and respects reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const heading = page.locator('#hero-title');
+  const english = heading.locator('[lang="en"] .hero-letter');
+  const ukrainian = heading.locator('[lang="uk"] .hero-letter');
+  await expect(heading).toHaveAccessibleName('The live table, in full view.');
+  await expect(english.first()).toHaveCSS('animation-delay', '0.4s');
+  await page.evaluate(() => document.fonts.ready);
+  const englishHeight = (await heading.boundingBox()).height;
+
+  const result = await heading.evaluate((title) => {
+    const first = title.querySelector('[lang="en"] .hero-letter');
+    const last = title.querySelector('[lang="en"] .hero-letter:last-child');
+    const animations = title.getAnimations({ subtree: true });
+    const elements = [title, ...document.querySelectorAll('.hero-description, .hero-actions')];
+    function sample(time) {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+      return {
+        first: Number(getComputedStyle(first).opacity),
+        last: Number(getComputedStyle(last).opacity),
+        caret: Number(getComputedStyle(last, '::after').opacity),
+        layout: elements.map(element => element.getBoundingClientRect().toJSON()),
+      };
+    }
+    const end = parseFloat(getComputedStyle(last).getPropertyValue('--letter-start'));
+    return [sample(0), sample(510), sample(end + 300), sample(end + 800), sample(end + 910)];
+  });
+  const [start, typing, typed, fading, finished] = result;
+  expect(start).toMatchObject({ first: 0, last: 0, caret: 0 });
+  expect(typing).toMatchObject({ first: 1, last: 0 });
+  expect(typed).toMatchObject({ first: 1, last: 1, caret: 1 });
+  expect(fading.caret).toBeGreaterThan(0);
+  expect(fading.caret).toBeLessThan(1);
+  expect(finished.caret).toBe(0);
+  for (const frame of result) expect(frame.layout).toEqual(start.layout);
+
+  const nav = page.locator('.site-header');
+  await nav.getByRole('button', { name: 'UA', exact: true }).click();
+  await expect(heading).toHaveAccessibleName('Живий стіл, кожна карта на виду.');
+  await expect(ukrainian.first()).toHaveCSS('animation-name', 'hero-letter-in');
+  await expect(ukrainian.first()).toHaveCSS('animation-play-state', 'running');
+  expect((await heading.boundingBox()).height).toBe(englishHeight);
+  await nav.getByRole('button', { name: 'EN', exact: true }).click();
+  await expect(heading).toHaveAccessibleName('The live table, in full view.');
+  await expect(english.first()).toHaveCSS('animation-play-state', 'running');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(english.first()).toHaveCSS('animation-name', 'none');
+  await expect(english.last()).toHaveCSS('opacity', '1');
+  await expect(heading.locator('[lang="en"]')).toBeVisible();
 });
 
 test('Lenis eases desktop wheel scrolling and releases native anchors, Astro swaps and reduced motion', async ({ page }) => {
@@ -157,9 +216,8 @@ test('bankroll interpolates and the gallery stays within its frames with motion 
   await page.goto('/live-rooms/');
   await page.locator('.site-header .brand-mark').click();
   await expect(page).toHaveURL('/');
-  const heroLine = page.locator('#hero-title .hero-line > em');
+  const heroLine = page.locator('#hero-title .hero-line:visible').first().locator('span');
   await expect(heroLine).toHaveCSS('animation-name', 'hero-line-reveal');
-  await expect(heroLine).toHaveCSS('animation-delay', '0.052s');
 
   const calculator = page.locator('#calculator');
   const recommended = calculator.locator('.calc-number').first();

@@ -17,6 +17,11 @@ import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
 
 const hero = HOME_PAGE_TEXT.hero;
 const table = studioPhotos.table;
+const headlines = [
+  { lang: 'en', lines: ['The live', 'table,'], accent: 'in full view.' },
+  { lang: 'uk', lines: ['Живий стіл,', 'кожна карта'], accent: 'на виду.' },
+];
+const letterIntervals = [64, 72, 56, 68, 59, 75, 62];
 const descriptionLines = [
   'Live games with verifiable deals,',
   'dealer-funded tables and tools',
@@ -30,9 +35,24 @@ const descriptionLines = [
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="editorial-label"><span></span>DealerDAO live studio</p>
-          <h1 id="hero-title" class="editorial-display">
-            <span class="hero-line"><span>The live table,</span></span>
-            <span class="hero-line"><em>in full view.</em></span>
+          <h1 id="hero-title" class="editorial-display" data-i18n-ignore>
+            {headlines.map(({ lang, lines, accent }) => {
+              let delay = 400;
+              return (
+                <span class="hero-headline" lang={lang}>
+                  {lines.map((line) => <span class="hero-line"><span>{line}</span></span>)}
+                  <em class="hero-accent">
+                    <span class="sr-only">{accent}</span>
+                    <span aria-hidden="true">{Array.from(accent, (letter, index) => {
+                      const interval = letterIntervals[index % letterIntervals.length];
+                      const timing = `--letter-start: ${delay}ms; --letter-interval: ${interval}ms`;
+                      delay += interval;
+                      return <span class="hero-letter" style={timing}>{letter}</span>;
+                    })}</span>
+                  </em>
+                </span>
+              );
+            })}
           </h1>
           <p class="hero-description">
             {descriptionLines.map((line, index) => (

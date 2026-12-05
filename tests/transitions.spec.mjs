@@ -54,14 +54,14 @@ test('the curtain covers the scroll reset while the common layers stay live', as
 
   await page.evaluate(() => {
     document.addEventListener('astro:after-swap', () => {
-      const heroLine = document.querySelector('.hero-line > em');
+      const heroLine = document.querySelector('.hero-headline[lang="en"] .hero-letter');
       window.__heroPausedOnSwap = !!heroLine && getComputedStyle(heroLine).animationPlayState === 'paused';
     }, { once: true });
   });
   await header.locator('.brand-mark').click();
   await expect(page).toHaveURL('/');
   expect(await page.evaluate(() => window.__heroPausedOnSwap)).toBe(true);
-  await expect(page.locator('.hero-line > em')).toHaveCSS('animation-play-state', 'running');
+  await expect(page.locator('.hero-letter:visible').first()).toHaveCSS('animation-play-state', 'running');
   await expect(root).not.toHaveAttribute('data-route-phase');
   const security = header.getByRole('link', { name: 'Security' });
   await security.click();
@@ -107,7 +107,7 @@ test('the light curtain has a fallback and a motion preference change releases a
   await expect(page).toHaveURL('/');
   await expect.poll(() => page.evaluate(() => window.__reducedArrival)).toEqual(['route-fade']);
   await expect(panel).toBeHidden();
-  await expect(page.locator('.hero-line > em')).toHaveCSS('animation-name', 'none');
+  await expect(page.locator('.hero-letter:visible').first()).toHaveCSS('animation-name', 'none');
 });
 
 test('client navigation preserves the palette and remounts the journey controls', async ({ page }) => {
