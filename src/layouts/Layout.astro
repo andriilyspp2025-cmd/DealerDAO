@@ -42,14 +42,20 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       try {
+        const url = new URL(location.href);
+        if (url.searchParams.get('lang') === 'uk') {
+          localStorage.setItem('dealerdao_lang', 'uk');
+          url.searchParams.delete('lang');
+          history.replaceState(history.state, '', url);
+        }
         document.documentElement.classList.toggle('dark', localStorage.getItem('dealerdao-theme') !== 'light');
+        document.documentElement.lang = localStorage.getItem('dealerdao_lang') === 'uk' ? 'uk' : 'en';
       } catch {}
     </script>
     <ClientRouter fallback="swap" />
     {analytics && <script is:inline defer src="/_vercel/insights/script.js"></script>}
     <link rel="icon" type="image/svg+xml" href={sitePath('/assets/Logo/logo-mini.svg')} />
     <link rel="icon" type="image/png" href={sitePath('/assets/Logo/logo-mini.png')} />
-    {Astro.url.pathname !== sitePath('/') && <link rel="preload" as="font" type="font/woff2" crossorigin href={sitePath('/fonts/manrope-xn7gYHE41ni1AdIRggexSg.woff2')} />}
     <link rel="stylesheet" href={sitePath('/css/fonts.css')} />
   </head>
   <body id="top" class="text-gray-200 min-h-screen flex flex-col font-sans antialiased">
@@ -84,6 +90,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
       import { initAnchorFocus } from '../scripts/anchor-focus';
       import { initRouteTransitions } from '../scripts/route-transitions';
       import { initScramble } from '../scripts/scramble';
+      import { initSmoothScroll } from '../scripts/smooth-scroll';
       import { onPageLoad } from '../scripts/page-lifecycle';
       initRouteTransitions();
       document.addEventListener('astro:page-load', initEditorialMotion, { once: true });
@@ -92,6 +99,7 @@ const analytics = import.meta.env.PUBLIC_VERCEL_ANALYTICS === '1';
         initStaticI18n(signal);
         initEditorialReveals(signal);
         initAnchorFocus(signal);
+        initSmoothScroll(signal);
         initScramble(signal);
       });
     </script>

@@ -3,12 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  :root { --font-editorial: 'Cormorant Garamond', serif; }
+
   body {
     @apply text-gray-200 font-sans antialiased selection:bg-gold selection:text-black min-h-screen flex flex-col;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply text-white font-bold tracking-tight font-heading;
+  h1, h2 {
+    @apply text-white font-semibold font-heading;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+  }
+
+  h3, h4, h5, h6 {
+    @apply text-white font-semibold font-sans;
   }
 }
 
@@ -163,7 +171,7 @@
   }
 
   .section-title {
-    @apply text-3xl sm:text-4xl font-extrabold text-white;
+    @apply text-3xl sm:text-4xl text-white;
   }
 
   .section-subtitle {
@@ -324,11 +332,11 @@
   }
 
   .legal-doc h1 {
-    @apply text-2xl sm:text-3xl font-extrabold text-white mb-6;
+    @apply text-2xl sm:text-3xl text-white mb-6;
   }
 
   .legal-doc h2 {
-    @apply text-lg sm:text-xl font-bold text-white mt-8 mb-3;
+    @apply text-lg sm:text-xl text-white mt-8 mb-3;
   }
 
   .legal-doc h3 {

@@ -4,9 +4,11 @@
   export type FaqCategory = 'all' | 'players' | 'dealers' | 'security' | 'payments';
 
   let {
-    activeCategory = $bindable<FaqCategory>('all')
+    activeCategory = $bindable<FaqCategory>('all'),
+    localize
   }: {
     activeCategory: FaqCategory;
+    localize: (text: string) => string;
   } = $props();
 
   const categories = FAQ_PAGE_TEXT.categories;
@@ -19,7 +21,7 @@
       class={activeCategory === cat.id ? 'filter-pill-active' : 'filter-pill-inactive'}
       onclick={() => activeCategory = cat.id}
     >
-      {cat.label}
+      {localize(cat.label)}
     </button>
   {/each}
 </div>

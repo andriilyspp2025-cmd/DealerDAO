@@ -46,7 +46,7 @@ export default {
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        heading: ['Manrope', 'Inter', 'system-ui', 'sans-serif'],
+        heading: ['var(--font-editorial)'],
         mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
       },
       borderRadius: {

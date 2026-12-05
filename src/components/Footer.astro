@@ -8,28 +8,37 @@ const sections = [
   FOOTER_SECTIONS.resources,
   FOOTER_SECTIONS.legal,
 ];
+const socials = [
+  { label: 'X', href: 'https://x.com/DealerDAO_Off', icon: 'M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.7 5.6 22H2.4l7.3-8.4L2 2h6.5l4.5 6.7L18.9 2Zm-1.1 18h1.7L7.6 3.9H5.8L17.8 20Z' },
+  { label: 'Telegram', href: BRAND.telegramUrl, icon: 'M21.9 4.2 18.6 20c-.2 1.1-.9 1.4-1.9.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1L18 6.6c.4-.4-.1-.6-.6-.3L6 13.5l-4.9-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.7.2 1.4 1.2Z' },
+  { label: 'GitHub', href: 'https://github.com/andriilyspp2025-cmd/DealerDAO', icon: 'M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.9c-2.8.6-3.4-1.2-3.4-1.2-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.5-1.1-4.5-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z' },
+] as const;
 ---
 
 <footer class="editorial-footer" transition:persist="dealer-footer">
   <div class="footer-shell">
-    <div class="footer-strip">
-      <ul class="footer-systems">
-        <li><span class="system-dot" data-polygon-dot aria-hidden="true"></span><span>Polygon RPC</span><strong data-polygon-state aria-live="polite">Not checked</strong></li>
-        <li><span>CV Engine</span><strong>Demo telemetry</strong></li>
-      </ul>
-      <a href="#top" class="footer-back">
-        Back to top
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3m-4 4 4-4 4 4" /></svg>
-      </a>
-    </div>
-
     <div class="footer-grid">
       <div class="footer-column footer-brand">
-        <a href={sitePath('/')} class="brand-mark flex items-center gap-2">
-          <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" loading="lazy" />
-          <span>Dealer<span>DAO</span></span>
-        </a>
-        <p>{FOOTER_SECTIONS.brandDescription}</p>
+        <div>
+          <a href={sitePath('/')} class="brand-mark flex items-center gap-2" translate="no">
+            <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" loading="lazy" />
+            <span>Dealer<span>DAO</span></span>
+          </a>
+          <p>{FOOTER_SECTIONS.brandDescription}</p>
+        </div>
+        <div class="footer-actions">
+          <a href={sitePath('/dealer-application')} class="footer-launch">
+            <span>Launch a room</span>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8M5 4h7v7"/></svg>
+          </a>
+          <div class="footer-socials">
+            {socials.map(({ label, href, icon }) => (
+              <a href={href} aria-label={label} translate="no" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d={icon}/></svg>
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
 
       {sections.map(({ title, links }) => (
@@ -42,74 +51,18 @@ const sections = [
       ))}
     </div>
 
-    <div class="footer-base"><small>{BRAND.copyright}</small></div>
+    <div class="footer-base">
+      <small>{BRAND.copyright}</small>
+      <a href="#top" class="footer-back">
+        <span>Back to top</span>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3m-4 4 4-4 4 4" /></svg>
+      </a>
+    </div>
     <svg class="footer-wordmark" viewBox="0 0 1000 120" aria-hidden="true" focusable="false" fill="currentColor">
       <text x="1" y="108" textLength="998" lengthAdjust="spacingAndGlyphs">DEALERDAO</text>
     </svg>
   </div>
 </footer>
-
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const status = document.querySelector<HTMLElement>('[data-polygon-state]');
-    const dot = document.querySelector('[data-polygon-dot]');
-    if (!status || !dot) return;
-
-    let visible = false;
-    let checking = false;
-    let timer: number | undefined;
-    let lastCheck = -Infinity;
-    const refreshInterval = 60_000;
-
-    const report = (state: 'checking' | 'operational' | 'unavailable') => {
-      if (status.dataset.state === state) return;
-      status.dataset.state = state;
-      dot.classList.toggle('is-operational', state === 'operational');
-      status.textContent = { checking: 'Checking', operational: 'Operational', unavailable: 'Unavailable' }[state];
-    };
-
-    const checkPolygon = async () => {
-      if (!visible || checking) return;
-      const now = performance.now();
-      const wait = refreshInterval - (now - lastCheck);
-      if (wait > 0) {
-        timer = window.setTimeout(checkPolygon, wait);
-        return;
-      }
-      lastCheck = now;
-      checking = true;
-      const request = new AbortController();
-      const timeout = window.setTimeout(() => request.abort(), 4000);
-      if (!status.dataset.state) report('checking');
-      try {
-        const response = await fetch('https://polygon-bor-rpc.publicnode.com', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ jsonrpc: '2.0', method: 'eth_chainId', params: [], id: 1 }),
-          credentials: 'omit',
-          referrerPolicy: 'no-referrer',
-          signal: request.signal,
-        });
-        if (!response.ok) throw new Error('Polygon RPC returned an error');
-        const { result } = await response.json();
-        report(result === '0x89' ? 'operational' : 'unavailable');
-      } catch {
-        report('unavailable');
-      } finally {
-        clearTimeout(timeout);
-        checking = false;
-        if (visible) timer = window.setTimeout(checkPolygon, refreshInterval);
-      }
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      clearTimeout(timer);
-      if (visible) void checkPolygon();
-    });
-    observer.observe(status);
-  }, { once: true });
-</script>
 
 <style>
   .editorial-footer {
@@ -119,25 +72,10 @@ const sections = [
     color: rgb(var(--color-text-muted));
   }
   .footer-shell { max-width: 78rem; width: calc(100% - 2rem); margin-inline: auto; }
-  .footer-strip {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: .25rem 1.5rem;
-    padding-block: .75rem;
-  }
-  .footer-systems, .footer-systems li, .footer-back {
-    display: flex;
+  .footer-back, .footer-launch {
+    display: inline-flex;
     align-items: center;
     gap: .5rem;
-  }
-  .footer-systems { flex-wrap: wrap; gap: .35rem 1.5rem; font: 500 .72rem/1.45 ui-monospace, monospace; }
-  .footer-systems li { flex-wrap: wrap; }
-  .footer-systems li > strong { color: rgb(var(--color-text-primary)); }
-  .system-dot { width: 6px; height: 6px; border: 1px solid currentColor; border-radius: 50%; }
-  .system-dot.is-operational { border-color: rgb(var(--color-success)); background: rgb(var(--color-success)); }
-  .footer-back {
     min-height: 44px;
     color: var(--editorial-ink);
     font-size: .8rem;
@@ -145,6 +83,8 @@ const sections = [
     text-decoration: underline;
     text-underline-offset: .25em;
   }
+  .footer-back { flex: none; margin-inline-start: auto; }
+  .footer-back svg, .footer-launch svg { flex: none; }
   .footer-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -153,9 +93,20 @@ const sections = [
     background: var(--editorial-rule);
   }
   .footer-column { min-width: 0; padding: clamp(.9rem, 2.3vw, 1.75rem); background: var(--editorial-paper); }
-  .footer-brand { grid-column: 1 / -1; }
+  .footer-brand { grid-column: 1 / -1; display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem; }
   .footer-brand p { max-width: 27ch; margin-top: 1rem; font-size: .8rem; line-height: 1.6; }
-  .footer-column h2 { color: var(--editorial-ink); font: 700 .7rem/1.4 ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .footer-actions { display: grid; justify-items: start; gap: .3rem; }
+  .footer-socials { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .footer-socials a {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--editorial-rule);
+    color: rgb(var(--color-text-muted));
+  }
+  .footer-socials a:is(:hover, :focus-visible) { border-color: rgb(var(--color-gold)); color: rgb(var(--color-gold)); }
+  .footer-column h2 { color: var(--editorial-ink); font: 600 .8rem/1.4 var(--font-editorial); letter-spacing: .08em; text-transform: uppercase; }
   .footer-column ul { margin-top: .55rem; }
   .footer-column li > a {
     display: inline-flex;
@@ -165,16 +116,21 @@ const sections = [
     overflow-wrap: anywhere;
   }
   .footer-column li > a:hover, .footer-column li > a:focus-visible { color: var(--editorial-ink); text-decoration: underline; text-underline-offset: .2em; }
-  .footer-base { padding-block: 1rem .45rem; font-size: .8rem; }
+  .footer-base { display: flex; align-items: center; gap: .7rem; padding-block: .4rem; font-size: .8rem; }
   .footer-wordmark { display: block; width: 100%; height: auto; color: var(--editorial-ink); opacity: .13; pointer-events: none; }
-  .footer-wordmark text { font: 400 145px Georgia, 'Times New Roman', serif; }
-  @media (max-width: 639px) { .footer-column li > a { min-height: 44px; } }
+  .footer-wordmark text { font: 600 145px var(--font-editorial); }
+  @media (max-width: 639px) {
+    .footer-column li > a, .footer-socials a { min-height: 44px; }
+    .footer-socials a { width: 44px; }
+  }
   @media (min-width: 960px) {
     .footer-grid { grid-template-columns: minmax(0, 1.2fr) repeat(4, minmax(0, 1fr)); }
     .footer-brand { grid-column: auto; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .footer-back svg { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
+    .footer-back svg, .footer-launch svg { transition: transform 220ms cubic-bezier(.22,1,.36,1); }
     .footer-back:is(:hover, :focus-visible) svg { transform: translateY(-3px); }
+    .footer-launch:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+    .footer-socials a { transition: border-color 180ms, color 180ms; }
   }
 </style>

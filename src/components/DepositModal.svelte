@@ -375,7 +375,7 @@
       <ModalCloseButton onClose={closeModal} />
       <div class="modal-scroll space-y-4">
         <div class="text-center">
-          <h2 class="text-xl font-bold text-white mb-1">
+          <h2 class="text-xl text-white mb-1">
             {$playerText(
               walletMode === "withdraw" ? "Withdraw funds" : "Make a Deposit",
             )}

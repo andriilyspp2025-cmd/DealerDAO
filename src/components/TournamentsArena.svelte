@@ -264,7 +264,7 @@
     >
   </div>
   <div class="card-glass p-5 space-y-4">
-    <h2 class="text-2xl font-bold text-white">
+    <h2 class="text-2xl text-white">
       {$playerText(
         selected?.title ||
           (format === "elimination"

@@ -70,7 +70,7 @@
   <div class="max-w-5xl mx-auto px-4 sm:px-6">
     <div class="mb-8 text-center space-y-3">
       <span class="badge-gold">Provably Fair · Instant</span>
-      <h2 id="coin-flip-title" class="text-3xl font-extrabold text-white">Provably Fair Coin Flip</h2>
+      <h2 id="coin-flip-title" class="text-3xl text-white">Provably Fair Coin Flip</h2>
       <p class="text-sm text-gray-400">Cryptographic SHA-256 commit-reveal fairness with instant USDT settlement.</p>
     </div>
     <div class="grid lg:grid-cols-2 gap-6 items-start">

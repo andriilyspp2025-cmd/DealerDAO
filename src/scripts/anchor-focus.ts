@@ -32,9 +32,10 @@ export function initAnchorFocus(signal: AbortSignal) {
       if (reduced.matches) return;
       const panel = (section.matches('section') && section.firstElementChild) || section;
       pulse = panel.animate([
-        { outline: '1px solid rgb(var(--color-gold) / .75)', outlineOffset: '-1px' },
-        { outline: '1px solid rgb(var(--color-gold) / 0)', outlineOffset: '6px' },
-      ], { duration: 1000, easing: 'cubic-bezier(.22, 1, .36, 1)', id: 'anchor-focus-pulse' });
+        { outline: '2px solid rgb(var(--color-gold) / .82)', outlineOffset: '0px', boxShadow: '0 0 18px 4px rgb(var(--color-gold) / .28)' },
+        { outline: '2px solid rgb(var(--color-gold) / .38)', outlineOffset: '7px', boxShadow: '0 0 25px 8px rgb(var(--color-gold) / .14)', offset: .42 },
+        { outline: '2px solid rgb(var(--color-gold) / 0)', outlineOffset: '14px', boxShadow: '0 0 34px 12px rgb(var(--color-gold) / 0)' },
+      ], { duration: 1400, easing: 'cubic-bezier(.22, 1, .36, 1)', id: 'anchor-focus-pulse' });
     };
 
     frame = requestAnimationFrame(check);

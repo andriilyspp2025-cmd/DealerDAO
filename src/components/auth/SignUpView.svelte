@@ -138,7 +138,7 @@
 </script>
 
 <form onsubmit={handleSubmit} class="space-y-4">
-  <h2 class="text-xl font-bold text-white">{$t('authSignUpTitle')}</h2>
+  <h2 class="text-xl text-white">{$t('authSignUpTitle')}</h2>
 
   <div>
     <label for="su-nickname" class="form-label">{$t('authNicknameLabel')} <span class="text-gold">*</span></label>

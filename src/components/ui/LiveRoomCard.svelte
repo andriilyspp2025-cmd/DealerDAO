@@ -34,7 +34,7 @@ function formatUsdt(value: number): string {
   <RoomMedia game={room.gameType} score={room.cvScore} />
 
   <div class="mt-4">
-    <svelte:element this={heading} class="text-base sm:text-lg font-bold text-white">{room.title}</svelte:element>
+    <svelte:element this={heading} class="text-base sm:text-lg font-semibold text-white">{room.title}</svelte:element>
     <span class="text-xs text-gray-400">{room.dealerName}</span>
   </div>
 

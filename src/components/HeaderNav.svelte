@@ -82,7 +82,7 @@
 
 <header data-i18n-ignore class="site-header">
   <div class="header-container">
-    <a href={sitePath('/')} class="brand-mark flex items-center gap-2">
+    <a href={sitePath('/')} class="brand-mark flex items-center gap-2" translate="no">
       <img src={sitePath('/assets/Logo/logo-mini.svg')} alt="" width="32" height="32" class="w-8 h-8" />
       <span>Dealer<span>DAO</span></span>
     </a>

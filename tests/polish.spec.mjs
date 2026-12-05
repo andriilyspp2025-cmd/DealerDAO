@@ -37,10 +37,6 @@ test('the hand ticker pauses, copies full hashes and initializes after Astro nav
 });
 
 test('home anchors focus their destinations and the footer and HUD stay readable at 375px', async ({ page }) => {
-  await page.route('https://polygon-bor-rpc.publicnode.com/**', (route) => route.fulfill({
-    json: { jsonrpc: '2.0', id: 1, result: '0x89' },
-    headers: { 'access-control-allow-origin': '*' },
-  }));
   await page.goto('/');
   const hero = page.locator('.editorial-hero');
   const deposit = hero.getByRole('link', { name: 'Calculate deposit' });
@@ -51,8 +47,8 @@ test('home anchors focus their destinations and the footer and HUD stay readable
   const calc = page.locator('#calculator');
   await expect(calc).toBeFocused();
   await expect.poll(() => calc.locator(':scope > div').first().evaluate((panel) => (
-    panel.getAnimations().some(({ id }) => id === 'anchor-focus-pulse')
-  ))).toBe(true);
+    panel.getAnimations().find(({ id }) => id === 'anchor-focus-pulse')?.effect.getTiming().duration
+  ))).toBe(1400);
 
   await page.setViewportSize({ width: 375, height: 820 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -72,14 +68,89 @@ test('home anchors focus their destinations and the footer and HUD stay readable
   const footer = page.getByRole('contentinfo');
   const back = footer.getByRole('link', { name: 'Back to top' });
   await back.scrollIntoViewIfNeeded();
-  await expect(footer.getByText('Operational', { exact: true })).toBeVisible();
-  await expect(footer.getByText('Demo telemetry', { exact: true })).toBeVisible();
+  await expect(footer.getByText('Polygon RPC', { exact: true })).toHaveCount(0);
+  await expect(footer.getByText('Demo telemetry', { exact: true })).toHaveCount(0);
+  await expect(footer.locator('.footer-base').getByRole('link', { name: 'Back to top' })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'Launch a room' })).toHaveAttribute('href', '/dealer-application');
   for (const name of ['Privacy Policy', 'Terms of Service', 'AML / KYC Policy']) {
     await expect(footer.getByRole('link', { name, exact: true })).toHaveCount(1);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
   await back.click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test('Ukrainian Hero and footer fit at desktop and mobile widths in both themes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto(width === 1440 ? '/?lang=uk' : '/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
+    const hero = page.locator('.editorial-hero');
+    const title = hero.getByRole('heading', { level: 1 });
+    const footer = page.getByRole('contentinfo');
+    for (const theme of ['dark', 'light']) {
+      await expect(title).toHaveText('Гра наживо. Усе прозоро.');
+      expect(await page.locator('html').getAttribute('class')).toMatch(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/);
+      const layout = await hero.evaluate(async (section) => {
+        const title = section.querySelector('h1');
+        const italic = title.querySelector('em');
+        const fonts = await Promise.all([
+          document.fonts.load('600 48px "Cormorant Garamond"', title.textContent),
+          document.fonts.load('italic 600 48px "Cormorant Garamond"', italic.textContent),
+          document.fonts.load('400 16px Inter', 'Кімната Ґ Ї Є І'),
+        ]);
+        const lines = [...title.querySelectorAll('.hero-line > *')].reduce((total, element) => {
+          const range = document.createRange();
+          range.selectNodeContents(element);
+          return total + range.getClientRects().length;
+        }, 0);
+        const actions = section.querySelector('.hero-actions').getBoundingClientRect();
+        return {
+          font: getComputedStyle(title).fontFamily,
+          loaded: fonts.every((faces) => faces.length && faces.every((face) => face.status === 'loaded')),
+          lines,
+          actionsFit: actions.top >= 73 && actions.bottom <= innerHeight,
+          pageWidth: document.documentElement.scrollWidth,
+        };
+      });
+      expect(layout).toMatchObject({ font: '"Cormorant Garamond", serif', loaded: true, lines: 2, actionsFit: true, pageWidth: width });
+      await expect(hero.getByRole('link', { name: 'Обрати кімнату' })).toBeVisible();
+      await expect(hero.getByRole('link', { name: 'Розрахувати депозит' })).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'DealerDAO', exact: true })).toBeVisible();
+      await expect(footer.getByRole('link', { name: 'Запустити кімнату' })).toBeVisible();
+      for (const name of ['X', 'Telegram', 'GitHub']) {
+        await expect(footer.getByRole('link', { name, exact: true })).toBeVisible();
+      }
+      await expect(footer.locator('.footer-base')).toContainText('© 2026 DealerDAO.');
+      await expect(footer.locator('.footer-base').getByRole('link', { name: 'На початок' })).toBeVisible();
+      await page.getByRole('button', { name: 'Темна тема' }).click();
+    }
+  }
+});
+
+test('Lenis eases desktop wheel scrolling and releases native anchors, Astro swaps and reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const root = page.locator('html');
+  await expect(root).toHaveClass(/\blenis\b/);
+  await page.mouse.move(380, 415);
+  await page.mouse.wheel(0, 800);
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY))).toBe(600);
+
+  await page.mouse.wheel(0, 600);
+  await page.locator('.editorial-hero').getByRole('link', { name: 'Calculate deposit' }).press('Enter');
+  await expect(page).toHaveURL(/#calculator$/);
+  await expect(page.locator('#calculator')).toBeFocused();
+  await page.locator('.site-header a[href="/live-rooms"]').first().click();
+  await expect(page).toHaveURL(/\/live-rooms\/?$/);
+  await expect(root).toHaveClass(/\blenis\b/);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(root).not.toHaveClass(/\blenis\b/);
+  await page.setViewportSize({ width: 375, height: 820 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(root).not.toHaveClass(/\blenis\b/);
 });
 
 test('bankroll interpolates and the gallery stays within its frames with motion on or off', async ({ page }) => {
