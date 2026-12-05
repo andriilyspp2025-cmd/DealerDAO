@@ -180,6 +180,24 @@ test('Hero type-in restarts with the language, keeps its layout and respects red
   await expect(heading).toHaveAccessibleName('Живий стіл, кожна карта на виду.');
   await expect(ukrainian.first()).toHaveCSS('animation-name', 'hero-letter-in');
   await expect(ukrainian.first()).toHaveCSS('animation-play-state', 'running');
+  const accentRows = heading.locator('[lang="uk"] .hero-accent-row');
+  await expect(accentRows).toHaveText(['кожна карта', 'на виду.']);
+  const [rowEnd, nextRow, phraseEnd] = await accentRows.evaluateAll(([first, second]) => [
+    first.lastElementChild,
+    second.firstElementChild,
+    second.lastElementChild,
+  ].map(letter => {
+    const style = getComputedStyle(letter);
+    return {
+      start: parseFloat(style.getPropertyValue('--letter-start')),
+      interval: parseFloat(style.getPropertyValue('--letter-interval')),
+      caret: getComputedStyle(letter, '::after').animationName,
+    };
+  }));
+  expect(nextRow.start).toBe(rowEnd.start + rowEnd.interval);
+  expect(rowEnd.caret).toBe('hero-caret-step');
+  expect(phraseEnd.caret).toBe('hero-caret-fade');
+  expect(phraseEnd.start - 400).toBeGreaterThan(2100);
   expect((await heading.boundingBox()).height).toBe(englishHeight);
   await nav.getByRole('button', { name: 'EN', exact: true }).click();
   await expect(heading).toHaveAccessibleName('The live table, in full view.');

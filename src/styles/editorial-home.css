@@ -40,7 +40,8 @@
 .hero-description { max-width: 28rem; margin-top: 1.65rem; color: rgb(var(--color-gray-300)); line-height: 1.65; font-size: clamp(1rem, 1.6vw, 1.13rem); }
 .hero-line { display: block; overflow: hidden; }
 .hero-line > * { display: block; }
-.hero-headline, .hero-accent { display: block; }
+.hero-headline { display: flex; flex-direction: column; }
+.hero-accent, .hero-accent-row { display: block; }
 html[lang="uk"] .hero-headline[lang="en"],
 html:not([lang="uk"]) .hero-headline[lang="uk"] { display: none; }
 .hero-headline .hero-line { padding-block: .12em; margin-block: -.12em; white-space: nowrap; }
@@ -148,7 +149,7 @@ html:not([lang="uk"]) .hero-headline[lang="uk"] { display: none; }
     pointer-events: none;
     animation: hero-caret-step var(--letter-interval) step-end var(--letter-start);
   }
-  .hero-letter:last-child::after { animation: hero-caret-fade 900ms ease var(--letter-start); }
+  .hero-accent-row:last-child .hero-letter:last-child::after { animation: hero-caret-fade 900ms ease var(--letter-start); }
   [data-hero-pending] .hero-line > *,
   [data-hero-pending] .hero-letter,
   [data-hero-pending] .hero-letter::after { animation-play-state: paused; }
