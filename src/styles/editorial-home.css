@@ -46,6 +46,7 @@ html:not([lang="uk"]) .hero-headline[lang="uk"] { display: none; }
 .hero-headline .hero-line { padding-block: .12em; margin-block: -.12em; white-space: nowrap; }
 .hero-headline .hero-line + .hero-line { --hero-delay: 20ms; }
 .hero-accent { white-space: nowrap; }
+:root:not(.dark) .hero-accent { color: rgb(var(--color-gold)); }
 .hero-letter { white-space: pre; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem 1.25rem; margin-top: 1.9rem; }
 .editorial-button, .editorial-text-link {
