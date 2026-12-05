@@ -133,7 +133,7 @@ html:not([lang="uk"]) .hero-headline[lang="uk"] { display: none; }
   .hero-headline .hero-line > * { animation-duration: 380ms; }
   .hero-letter {
     position: relative;
-    animation: hero-letter-in 100ms ease-out var(--letter-start) both;
+    animation: hero-letter-in 100ms ease-out var(--letter-start) backwards;
   }
   .hero-letter::after {
     content: '';
@@ -146,9 +146,9 @@ html:not([lang="uk"]) .hero-headline[lang="uk"] { display: none; }
     background: currentColor;
     opacity: 0;
     pointer-events: none;
-    animation: hero-caret-step var(--letter-interval) step-end var(--letter-start) forwards;
+    animation: hero-caret-step var(--letter-interval) step-end var(--letter-start);
   }
-  .hero-letter:last-child::after { animation: hero-caret-fade 900ms ease var(--letter-start) forwards; }
+  .hero-letter:last-child::after { animation: hero-caret-fade 900ms ease var(--letter-start); }
   [data-hero-pending] .hero-line > *,
   [data-hero-pending] .hero-letter,
   [data-hero-pending] .hero-letter::after { animation-play-state: paused; }

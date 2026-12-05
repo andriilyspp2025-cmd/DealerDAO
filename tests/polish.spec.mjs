@@ -135,14 +135,15 @@ test('Ukrainian Hero and footer fit at desktop and mobile widths in both themes'
 });
 
 test('Hero type-in restarts with the language, keeps its layout and respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const heading = page.locator('#hero-title');
   const english = heading.locator('[lang="en"] .hero-letter');
   const ukrainian = heading.locator('[lang="uk"] .hero-letter');
   await expect(heading).toHaveAccessibleName('The live table, in full view.');
-  await expect(english.first()).toHaveCSS('animation-delay', '0.4s');
   await page.evaluate(() => document.fonts.ready);
   const englishHeight = (await heading.boundingBox()).height;
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   const result = await heading.evaluate((title) => {
     const first = title.querySelector('[lang="en"] .hero-letter');
@@ -165,6 +166,7 @@ test('Hero type-in restarts with the language, keeps its layout and respects red
     return [sample(0), sample(510), sample(end + 300), sample(end + 800), sample(end + 910)];
   });
   const [start, typing, typed, fading, finished] = result;
+  await expect(english.first()).toHaveCSS('animation-delay', '0.4s');
   expect(start).toMatchObject({ first: 0, last: 0, caret: 0 });
   expect(typing).toMatchObject({ first: 1, last: 0 });
   expect(typed).toMatchObject({ first: 1, last: 1, caret: 1 });
