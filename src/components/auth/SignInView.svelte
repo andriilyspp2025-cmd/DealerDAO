@@ -53,7 +53,7 @@
 </script>
 
 <div class="space-y-4">
-  <h2 class="text-xl font-bold text-white">{$t('authSignInTitle')}</h2>
+  <h2 class="text-xl text-white">{$t('authSignInTitle')}</h2>
 
   <FastConnectButtons />
 

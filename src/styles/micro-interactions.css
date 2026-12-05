@@ -1,19 +1,59 @@
-:root[data-astro-transition] { scroll-behavior: auto; }
+:root { scroll-padding-top: 5.25rem; }
+:root:is([data-astro-transition], [data-route-phase]) { scroll-behavior: auto; }
+:root[data-route-phase] { view-transition-name: none; }
+[data-anchor-target]:focus:not(:focus-visible) { outline: none; }
 
-@media (prefers-reduced-motion: no-preference) {
-  :root[data-astro-transition]::view-transition-group(root) { animation-duration: 230ms; }
-  :root[data-astro-transition-fallback="old"] { animation: route-fade-out 120ms ease both; }
-  :root[data-astro-transition-fallback="new"] { animation: route-fade-in 180ms ease both; }
+.route-curtain {
+  position: fixed;
+  inset: 73px 0 0;
+  z-index: 35;
+  overflow: hidden;
+}
+
+.route-curtain-panel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-top: 1px solid #004225;
+  background: #e6e2da;
+  transform: translateY(100%);
+}
+
+.dark .route-curtain-panel {
+  border-color: var(--editorial-ink);
+  background: #013220;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-astro-transition]::view-transition-group(root),
-  :root[data-astro-transition]::view-transition-old(root),
-  :root[data-astro-transition]::view-transition-new(root) { animation: none; }
+  .route-curtain { display: none; }
 }
 
-@keyframes route-fade-out { to { opacity: 0; } }
-@keyframes route-fade-in { from { opacity: 0; } }
+.site-toast {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  pointer-events: none;
+  max-width: calc(100% - 2rem);
+  width: max-content;
+  color: var(--editorial-ink);
+  font: 600 .7rem/1.35 ui-monospace, monospace;
+}
+
+.site-toast:not(:empty) {
+  border: 1px solid var(--editorial-rule);
+  padding: .8rem 1.05rem;
+  background: var(--editorial-paper);
+}
+
+.site-header .nav-link[aria-current] {
+  color: var(--editorial-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .4em;
+}
 
 .scroll-progress {
   position: absolute;

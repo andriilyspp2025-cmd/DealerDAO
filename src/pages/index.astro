@@ -10,12 +10,23 @@ import LandingMedia from '../components/ui/LandingMedia.astro';
 import DesignGallery from '../components/ui/DesignGallery.astro';
 import TrustSection from '../components/ui/TrustSection.astro';
 import HowItWorks from '../components/ui/HowItWorks.astro';
+import FairTicker from '../components/ui/FairTicker.astro';
 import { studioPhotos } from '../data/studio';
 import '../styles/editorial-home.css';
 import { HOME_PAGE_TEXT, CALCULATOR_TEXT } from '../constants';
 
 const hero = HOME_PAGE_TEXT.hero;
 const table = studioPhotos.table;
+const headlines = [
+  { lang: 'en', lines: ['The live', 'table,'], accentLines: ['in full view.'] },
+  { lang: 'uk', lines: ['Живий стіл,'], accentLines: ['кожна карта', 'на виду.'] },
+];
+const letterIntervals = [124, 140, 112, 134, 118, 148, 122];
+const descriptionLines = [
+  'Live games with verifiable deals,',
+  'dealer-funded tables and tools',
+  'to plan your bankroll.',
+];
 ---
 
 <Layout title="DealerDAO — decentralized live-gaming platform">
@@ -24,11 +35,37 @@ const table = studioPhotos.table;
       <div class="hero-grid">
         <div class="hero-copy">
           <p class="editorial-label"><span></span>DealerDAO live studio</p>
-          <h1 id="hero-title" class="editorial-display">The live table,<br /><em>in full view.</em></h1>
-          <p class="hero-description">Live games with verifiable deals, dealer-funded tables and tools to plan your bankroll.</p>
+          <h1 id="hero-title" class="editorial-display" data-i18n-ignore>
+            {headlines.map(({ lang, lines, accentLines }) => {
+              let delay = 400;
+              let letterIndex = 0;
+              return (
+                <span class="hero-headline" lang={lang}>
+                  {lines.map((line) => <span class="hero-line"><span>{line}</span></span>)}
+                  <em class="hero-accent">
+                    <span class="sr-only">{accentLines.join(' ')}</span>
+                    {accentLines.map((line) => (
+                      <span class="hero-accent-row" aria-hidden="true">{Array.from(line, (letter) => {
+                        const interval = letterIntervals[letterIndex % letterIntervals.length];
+                        const timing = `--letter-start: ${delay}ms; --letter-interval: ${interval}ms`;
+                        delay += interval;
+                        letterIndex += 1;
+                        return <span class="hero-letter" style={timing}>{letter}</span>;
+                      })}</span>
+                    ))}
+                  </em>
+                </span>
+              );
+            })}
+          </h1>
+          <p class="hero-description">
+            {descriptionLines.map((line, index) => (
+              <span class="hero-line" style={`--hero-delay: ${(index + 2) * 52}ms`}><span>{line + ' '}</span></span>
+            ))}
+          </p>
           <div class="hero-actions">
-            <a href={sitePath('/live-rooms')} class="editorial-button" data-magnetic>{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l8-8m-6 0h6v6"/></svg></a>
-            <a href="#calculator" class="editorial-text-link" data-magnetic>{hero.ctaPrimary} <span aria-hidden="true">↓</span></a>
+            <a href="#live-rooms" class="editorial-button" data-magnetic>{hero.ctaSecondary} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10m-4-4 4 4 4-4"/></svg></a>
+            <a href="#calculator" class="editorial-text-link" data-magnetic>{hero.ctaPrimary} <svg class="hero-deposit-arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v11m-4-4 4 4 4-4"/></svg></a>
           </div>
         </div>
 
@@ -47,12 +84,14 @@ const table = studioPhotos.table;
     </div>
   </section>
 
+  <FairTicker />
+
   <!-- §2 LIVE ROOMS -->
-  <section id="live-rooms" class="py-20" data-scroll-reveal>
+  <section id="live-rooms" class="py-20" data-scroll-reveal data-anchor-target>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2">
+          <h2 class="text-2xl sm:text-3xl text-white flex items-center gap-2">
             {HOME_PAGE_TEXT.liveRooms.title}
           </h2>
           <p class="text-sm text-gray-400 mt-1 max-w-xl">
@@ -77,7 +116,7 @@ const table = studioPhotos.table;
   <CoinFlipGame client:load />
 
   <!-- §3 CALCULATOR -->
-  <section id="calculator" class="py-24 border-t border-border relative bg-surface/80" data-scroll-reveal>
+  <section id="calculator" class="py-24 border-t border-border relative bg-surface/80" data-scroll-reveal data-anchor-target>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="section-heading-wrapper">
         <span class="badge-gold mb-3">{CALCULATOR_TEXT.badge}</span>

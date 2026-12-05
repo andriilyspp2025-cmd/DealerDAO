@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from './icons/EditorialIcon.svelte';
   import { DEALER_APP_TEXT } from '../constants/dealerApp';
   import { session as playerSession } from '../stores/authStore';
   import { modalStore } from '../stores/modalStore';
@@ -69,7 +70,7 @@
 <div class="card-glass border-border-gold max-w-3xl mx-auto p-6 sm:p-10">
   {#if !session}
     <div class="text-center py-10 space-y-4">
-      <div class="text-4xl">🔐</div>
+      <div><EditorialIcon name="lock" size={44} /></div>
       <h3 class="text-lg font-bold text-white">{$t('authSignInTitle')}</h3>
       <p class="text-sm text-gray-400 max-w-sm mx-auto">{$t('dealerSignInRequired')}</p>
       <button type="button" class="btn-gold px-6 py-2.5" onclick={() => modalStore.open('auth')}>

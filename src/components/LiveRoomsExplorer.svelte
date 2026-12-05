@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from './icons/EditorialIcon.svelte';
   import { sitePath } from '../lib/site-path';
   import { LIVE_ROOMS } from '../constants/liveRooms';
   import LiveRoomCard from './ui/LiveRoomCard.svelte';
@@ -81,8 +82,8 @@
     </div>
   {:else}
     <div class="card-glass py-16 text-center space-y-2">
-      <div class="text-4xl">🔍</div>
-      <h2 class="text-lg font-bold text-white">{$t('emptyTitle')}</h2>
+      <div><EditorialIcon name="search" size={44} /></div>
+      <h2 class="text-lg text-white">{$t('emptyTitle')}</h2>
       <p class="text-sm text-gray-400">{$t('emptySubtitle')}</p>
     </div>
   {/if}

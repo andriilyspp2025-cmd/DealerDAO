@@ -5,13 +5,13 @@ import { studioPhotos } from '../../data/studio';
 const images = Object.entries(studioPhotos);
 ---
 
-<section id="design-gallery" aria-labelledby="design-gallery-title" class="editorial-section" data-design-gallery>
+<section id="design-gallery" aria-labelledby="design-gallery-title" class="editorial-section" data-design-gallery data-anchor-target>
   <div class="editorial-shell">
     <div class="editorial-section-heading" data-scroll-reveal>
       <p class="editorial-label">Photo gallery</p>
       <h2 id="design-gallery-title" class="editorial-display">Inside the <em>studio.</em></h2>
     </div>
-    <div class="studio-collage">
+    <div class="studio-collage" data-gallery-parallax>
       {images.map(([id, photo]) => (
         <a href={sitePath(`/assets/studio/${id}.webp`)} class="studio-frame" data-astro-reload data-fancybox="dealerdao-studio" data-scroll-reveal>
           <div class="studio-photo" data-dot-reveal data-gallery-preview>

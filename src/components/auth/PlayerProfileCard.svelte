@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import type { PlayerSession } from '../../stores/authStore';
   import { AUTH_TEXT } from '../../constants/auth';
 
@@ -14,9 +15,7 @@
 </script>
 
 <div class="panel-gold flex items-center gap-4">
-  <div class="avatar-circle">
-    👤
-  </div>
+  <EditorialIcon name="user" size={44} />
   <div class="flex-1 min-w-0 space-y-1">
     <div class="flex items-center gap-2 flex-wrap">
       <strong class="text-white text-base truncate">{session.nickname}</strong>

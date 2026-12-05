@@ -158,7 +158,7 @@
   class="card-glass border-border-gold p-5 sm:p-8 space-y-5"
 >
   <div class="flex flex-wrap justify-between gap-3">
-    <h2 class="text-2xl font-bold text-white">
+    <h2 class="text-2xl text-white">
       {$playerText("Live table terminal")}
     </h2>
     <span class="badge-gold">{$playerText(game)}</span>

@@ -17,17 +17,17 @@ export const ABOUT_PAGE_TEXT = {
   ],
   pillars: [
     {
-      icon: "📊",
+      icon: "chart",
       title: "Predictable bankroll",
       description: "The starting deposit calculator helps dealers choose a risk profile (Conservative, Balanced, Aggressive) and estimate the reserve and limits in advance."
     },
     {
-      icon: "💳",
+      icon: "card",
       title: "Barrier-free gaming",
       description: "Players top up their balance in their usual USD currency with a bank card or Apple Pay — no hassle with gas fees or private keys."
     },
     {
-      icon: "shield",
+      icon: "scan",
       title: "Every card verified",
       description: "The neural network highlights the cards over the video stream, and the \"Verify this hand\" button instantly checks the deal result against the immutable on-chain hash."
     }

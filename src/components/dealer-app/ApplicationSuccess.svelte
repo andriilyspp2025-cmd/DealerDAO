@@ -15,7 +15,7 @@
   <div class="success-check-circle">
     ✓
   </div>
-  <h2 class="text-2xl font-bold text-white">{$t('dealerSuccessTitle')}</h2>
+  <h2 class="text-2xl text-white">{$t('dealerSuccessTitle')}</h2>
   <p class="text-sm text-gray-300 max-w-md mx-auto">
     {$t('dealerSuccessDesc', { name: dealerName, email: dealerEmail })}
   </p>

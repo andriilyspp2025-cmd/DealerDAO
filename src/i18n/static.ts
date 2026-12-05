@@ -15,10 +15,18 @@
 type TextMap = Record<string, string>;
 
 export const EN_UK: TextMap = {
-  "The live table,": "Прямий ефір,",
-  "in full view.": "відкритий для перевірки.",
   "DealerDAO live studio": "Студія DealerDAO",
-  "Live games with verifiable deals, dealer-funded tables and tools to plan your bankroll.": "Ігри наживо з перевіркою роздач, власним банкролом дилерів та інструментами його розрахунку.",
+  "DealerDAO Studio": "Студія DealerDAO",
+  "Live games with verifiable deals,": "Прямі трансляції та перевірка роздач.",
+  "dealer-funded tables and tools": "Столи з власним банкролом дилерів",
+  "to plan your bankroll.": "і калькулятор резерву.",
+  "Demo": "Демо",
+  "Back to top": "На початок",
+  "Launch a room": "Запустити кімнату",
+  "Studio preview": "Прев’ю студії",
+  "Copy hash": "Скопіювати хеш",
+  "Hash copied to clipboard": "Хеш скопійовано до буфера обміну",
+  "Could not copy the hash": "Не вдалося скопіювати хеш",
   "Explore the studio": "Подивитися студію",
   "Oval green-felt table under a warm studio light": "Овальний стіл із зеленим сукном під теплим студійним світлом",
   "How verification works": "Як працює перевірка",
@@ -40,11 +48,34 @@ export const EN_UK: TextMap = {
   "Illustrative feedback based on six product-use scenarios.": "Приклади відгуків за шістьма сценаріями використання.",
   "Previous review": "Попередній відгук",
   "Next review": "Наступний відгук",
+  "The health indicator gives me a quick way to compare rooms. I can also see the exact table limits before I open the stream.":
+    "За індикатором резерву я швидко порівнюю кімнати. Ліміти столу видно ще до відкриття трансляції.",
+  "I can change the risk profile in the calculator and see what happens to the recommended reserve before planning a table.":
+    "Перед відкриттям столу я можу змінити профіль ризику в калькуляторі й побачити, як зміниться рекомендований резерв.",
+  "The room filters are more useful than a long list. I can search by dealer name or narrow the list down to one game.":
+    "З фільтрами швидше знаходжу потрібний стіл. Можу шукати за іменем дилера або вибрати одну гру.",
+  "The gallery gives me a sense of the planned studio. The captions help me tell the different tables and setups apart.":
+    "Галерея показує, якою задумали студію. За підписами легко розрізнити столи й обладнання.",
+  "I prefer the paper theme in daylight. The calculator still has clear labels, and the theme stays the same when I open the room catalogue.":
+    "Удень мені зручніша світла тема. Підписи в калькуляторі добре видно, а вибір теми зберігається, коли я відкриваю каталог кімнат.",
+  "The calculator separates the recommended bankroll from the risk estimate. I can compare figures without losing track of my inputs.":
+    "Калькулятор показує рекомендований банкрол та оцінку ризику окремо. Можу порівнювати результати, а введені значення лишаються перед очима.",
+  "Room browsing": "Огляд кімнат",
+  "Bankroll planning": "Планування банкролу",
+  "Finding a table": "Пошук столу",
+  "Exploring the studio": "Огляд студії",
+  "Using the light theme": "Світла тема",
+  "Comparing estimates": "Порівняння розрахунків",
+  "Player scenario": "Сценарій гравця",
+  "Dealer scenario": "Сценарій дилера",
+  "Visitor scenario": "Сценарій відвідувача",
+  "Mobile scenario": "Сценарій на телефоні",
+  "How Provably Fair Works": "Як працює перевірка Provably Fair",
   "Validate your details here, then send your message from your email app.": "Перевірте дані у формі, потім надішліть повідомлення через поштову програму.",
   "Open email draft": "Відкрити чернетку листа",
   "Skip to content": "Перейти до вмісту",
   'DealerDAO is a student project exploring live game interfaces, verifiable game results, and tools for estimating a dealer’s bankroll.':
-    'DealerDAO — студентський проєкт про інтерфейси live-ігор, перевірку результатів і розрахунок банкролу дилера.',
+    'DealerDAO — студентський проєкт про інтерфейси ігор наживо, перевірку результатів і розрахунок банкролу дилера.',
   'Learn about the project': 'Детальніше про проєкт',
   'Example poker broadcast': 'Приклад покерної трансляції',
   'PokerStars footage from EPT Barcelona 2026.': 'Відео PokerStars з EPT Barcelona 2026.',
@@ -121,12 +152,12 @@ export const EN_UK: TextMap = {
   "Registration closed": "Реєстрацію закрито",
   "Tournament full": "Турнір заповнений",
   "Commitment changed; refresh": "Зобов’язання змінилося; оновіть дані",
-  "Play live rooms to score; claim after the race ends": "Грайте в лайв-кімнатах для отримання балів; заберіть приз після завершення гонки",
+  "Play live rooms to score; claim after the race ends": "Грайте в ігрових кімнатах для отримання балів; заберіть приз після завершення гонки",
   "Waiting for more players before starting": "Очікуємо більше гравців перед початком",
   "You are eliminated; claim when the event ends": "Ви вибули; заберіть приз після завершення події",
   "Other players remain; finish the event before claiming": "Залишилися інші гравці; дочекайтеся завершення події",
   "Prize reserve exhausted": "Резерв призів вичерпано",
-  "Live service is not configured": "Лайв-сервіс не налаштовано",
+  "Live service is not configured": "Сервіс ігор наживо не налаштовано",
   "Room is not active": "Кімната неактивна",
   "Room bankroll cannot cover this wager": "Банкрол кімнати не покриває цю ставку",
   "Wager outside room limits": "Ставка поза лімітами кімнати",
@@ -189,7 +220,7 @@ export const EN_UK: TextMap = {
   "Knockout / Elimination Bracket": "Нокаут / Турнір на вибування",
   "Knockout bounties track eliminations; separate cash bounties are not funded in this event.": "Баунті враховують вибування; окремі грошові нагороди за них у цій події не фінансуються.",
   "Live Elimination Leaderboard": "Таблиця турніру на вибування",
-  "Live Rooms Leaderboard Race": "Гонка лідерів лайв-кімнат",
+  "Live Rooms Leaderboard Race": "Гонка лідерів ігрових кімнат",
   "Live table terminal": "Ігровий термінал",
   "Loading your Polygon USDT wallet...": "Завантаження вашого гаманця Polygon USDT…",
   "Network:": "Мережа:",
@@ -248,7 +279,7 @@ export const EN_UK: TextMap = {
   "Demo champion! Virtual showcase payout only.": "Чемпіон демо! Виплата лише віртуальна.",
   "Demo elimination — no real funds lost": "Вибування в демо — реальні кошти не втрачені",
   "Demo knockout won": "Нокаут у демо виграно",
-  "Demo race points added. Funded race points come only from settled live-room wins.": "Демо-бали додано. У фінансованій гонці бали нараховуються лише за розраховані перемоги в лайв-кімнатах.",
+  "Demo race points added. Funded race points come only from settled live-room wins.": "Демо-бали додано. У фінансованій гонці бали нараховуються лише за розраховані перемоги в ігрових кімнатах.",
   "Demo stack eliminated. Register to restart.": "Демо-стек вибув. Зареєструйтеся для нової гри.",
   "Deposit completed! Your balance has been updated.": "Депозит зараховано! Баланс оновлено.",
   "Failed to initialize your wallet. Please try again.": "Не вдалося налаштувати гаманець. Спробуйте ще раз.",
@@ -258,7 +289,7 @@ export const EN_UK: TextMap = {
   "Game Push": "Нічия у грі",
   "Game Win": "Виграш у грі",
   "IN PLAY": "У ГРІ",
-  "Live Rooms Multiplier Race": "Гонка множників лайв-кімнат",
+  "Live Rooms Multiplier Race": "Гонка множників ігрових кімнат",
   "Live table data is unavailable. Please try later.": "Дані столу недоступні. Спробуйте пізніше.",
   "Live table setup is not yet available.": "Налаштування столу ще недоступне.",
   "Local demo standings · virtual chips and prizes · no wallet debit or credit": "Локальна демо-таблиця · віртуальні фішки та призи · баланс гаманця не змінюється",
@@ -342,13 +373,13 @@ export const EN_UK: TextMap = {
   '+ Deposit': '+ Депозит',
   'Legal information': 'Правова інформація',
   'Fair live gaming with a transparent bankroll, protected MPC vaults and no crypto barriers.':
-    'Чесний live-геймінг із прозорим банкролом, захистом MPC-ваултів та грою без криптобар’єрів.',
+    'Ігри наживо з прозорим банкролом та захищеними MPC-сховищами.',
   'Platform': 'Платформа',
   'Home': 'Головна',
-  'Live rooms': 'Лайв-кімнати',
+  'Live rooms': 'Ігрові кімнати',
   'Tournaments': 'Турніри',
-  'Live Tables': 'Лайв-столи',
-  'Live events': 'Лайв-події',
+  'Live Tables': 'Столи наживо',
+  'Live events': 'Події наживо',
   'Position Payout Structure': 'Розподіл призових за місцями',
   'Register / Buy-In': 'Реєстрація / Бай-ін',
   'Play Tournament Hand': 'Зіграти турнірну роздачу',
@@ -370,20 +401,20 @@ export const EN_UK: TextMap = {
   'Privacy Policy': 'Політика конфіденційності',
   'AML / KYC Policy': 'Політика AML / KYC',
   'Responsible Gaming': 'Відповідальна гра',
-  'Dealer Agreement': 'Угода Ділера',
-  'Cookie Policy': 'Політика Cookie',
-  '© 2026 DealerDAO. All rights reserved.': '© 2026 DealerDAO. Всі права захищені.',
+  'Dealer Agreement': 'Угода дилера',
+  'Cookie Policy': 'Політика щодо файлів cookie',
+  '© 2026 DealerDAO. All rights reserved.': '© 2026 DealerDAO. Усі права захищені.',
 
   // ── Головна: хіро ─────────────────────────────────────────────────
-  'Provably fair live gaming with your own bankroll and': 'Чесний live-геймінг із власним банкролом та',
-  'gaming without crypto barriers': 'грою без криптобарʼєрів',
+  'Provably fair live gaming with your own bankroll and': 'Ігри наживо з власним банкролом і перевіркою результатів',
+  'gaming without crypto barriers': 'грою без складнощів із криптовалютою',
   'DealerDAO combines direct video streams of live deals with neural-network card control (Computer Vision) and isolated MPC vaults. Launch your own streaming rooms or place bets with instant top-ups by card or Apple Pay.':
-    'DealerDAO поєднує пряму відеотрансляцію роздач із нейромережевим контролем карт (Computer Vision) та ізольованими MPC-ваултами. Створюйте авторські стрім-кімнати або робіть ставки з миттєвим поповненням карткою чи Apple Pay.',
+    'DealerDAO поєднує пряму відеотрансляцію роздач із нейромережевим контролем карт (Computer Vision) та ізольованими MPC-сховищами. Створюйте авторські стрім-кімнати або робіть ставки з миттєвим поповненням карткою чи Apple Pay.',
   'Calculate deposit': 'Розрахувати депозит',
-  'Choose a live room': 'Обрати live-кімнату',
+  'Choose a live room': 'Обрати кімнату',
 
   // ── Головна: live rooms ───────────────────────────────────────────
-  'Verified rooms streaming live': 'Верифіковані кімнати у прямому ефірі',
+  'Verified rooms streaming live': 'Перевірені кімнати наживо',
   'Every room is funded by the dealer\u2019s own USDT bankroll and verified by Computer Vision.':
     'Кожна кімната фінансується власним банкролом дилера в USDT та перевіряється Computer Vision.',
   '4 rooms live now': '4 кімнати у прямому ефірі',
@@ -392,23 +423,23 @@ export const EN_UK: TextMap = {
   // ── Головна: security ─────────────────────────────────────────────
   'Trust built into every deal and spin': 'Довіра, закладена в кожну роздачу та спін',
   'Every deal is transparent, every deposit is isolated.': 'Кожна роздача прозора, кожен депозит ізольований.',
-  'Isolated MPC vaults': 'Ізольовані MPC-ваулти',
+  'Isolated MPC vaults': 'Ізольовані MPC-сховища',
   'Each room has its own vault smart contract. Dealer funds are never mixed with the platform’s capital.':
-    'Кожна кімната має окремий смарт-контракт ваулту. Кошти дилера ніколи не змішуються з капіталом платформи.',
+    'Сховищем кожної кімнати керує окремий смартконтракт. Кошти дилера зберігаються окремо від капіталу платформи.',
   'Computer Vision & Provably Fair': 'Computer Vision та Provably Fair',
   'A neural network reads the cards right on the table felt with a confidence score above 98%, and every deal result is recorded on-chain.':
-    'Нейромережа зчитує карти прямо на сукні столу з confidence score > 98%, а результат роздачі фіксується у блокчейні.',
+    'Нейромережа розпізнає карти на столі з упевненістю понад 98 %. Результат роздачі записується в блокчейн.',
   'AML screening & fiat gateway': 'AML-скринінг та фіатний шлюз',
   'Continuous on-chain monitoring protects the vaults from dirty funds, while the fiat gateway lets you play without crypto barriers.':
-    'Постійний ончейн-моніторинг захищає ваулти від брудних коштів, а фіатний шлюз дозволяє грати без криптобарʼєрів.',
+    'Перевірка переказів у блокчейні захищає сховища від незаконних коштів. Баланс можна поповнити карткою.',
   'Room': 'Кімната',
-  'Vault contract': 'Контракт ваулту',
+  'Vault contract': 'Контракт сховища',
   'Segregated': 'Ізольовано',
   'Platform Capital': 'Капітал платформи',
   'Separate balance': 'Окремий баланс',
   'Detected card': 'Розпізнана карта',
   'A♠ · 98.7% conf': 'A♠ · 98,7% впевненості',
-  'on-chain hash:': 'Ончейн-хеш:',
+  'on-chain hash:': 'Хеш у блокчейні:',
   'AML Check': 'Перевірка AML',
   'Passed': 'Пройдено',
   'Low Risk': 'Низький ризик',
@@ -416,73 +447,73 @@ export const EN_UK: TextMap = {
 
   // ── Головна: how it works ─────────────────────────────────────────
   'From calculator to': 'Від калькулятора до',
-  'live room.': 'лайв-кімнати.',
+  'live room.': 'ігрової кімнати.',
   'Choose a role': 'Оберіть роль',
   'Step · Calculator': 'Крок · Калькулятор',
-  'On-chain · MPC': 'Ончейн · MPC',
+  'On-chain · MPC': 'Блокчейн · MPC',
   'AI · 98% CV': 'ШІ · 98% CV',
   'Status · Live': 'Статус · Ефір',
   'Filter · Live': 'Фільтр · Ефір',
   'Instant · Fiat/USDT': 'Миттєво · Фіат/USDT',
-  'Verify · On-chain': 'Перевірка · Ончейн',
+  'Verify · On-chain': 'Перевірка · Блокчейн',
   'Calculate your bankroll': 'Розрахуйте банкрол',
   'The calculator estimates the recommended deposit, risk buffer and break-even point for your room.':
     'Калькулятор порахує рекомендований депозит, буфер ризику та точку беззбитковості вашої кімнати.',
-  'Deposit into the vault': 'Внесіть депозит у ваулт',
+  'Deposit into the vault': 'Внесіть депозит у сховище',
   'Funds are locked in an isolated MPC vault by smart contract — only the room can access them.':
-    'Кошти блокуються в ізольованому MPC-ваулті смарт-контрактом — доступ має лише кімната.',
-  'Get verified': 'Пройдіть верифікацію',
+    'Кошти блокуються в ізольованому MPC-сховищі смарт-контрактом — доступ має лише кімната.',
+  'Get verified': 'Пройдіть перевірку',
   'Connect your stream and table: Computer Vision calibrates to your felt and starts recording every deal.':
-    'Підключіть стрім та відео-стіл: Computer Vision калібрується на вашу сукню і починає фіксувати роздачі.',
+    'Підключіть трансляцію зі столу. Комп’ютерний зір налаштується на зображення й почне фіксувати роздачі.',
   'Launch the room': 'Запустіть кімнату',
   'Your room appears in the catalogue and you earn from every verified hand.':
-    'Кімната зʼявляється у каталозі, а ваш заробіток капає з кожної верифікованої роздачі.',
+    'Кімната з’явиться в каталозі, і ви отримуватимете дохід із кожної перевіреної роздачі.',
   'Pick a room': 'Оберіть кімнату',
   'Bankroll health': 'Стан банкролу',
   'Filter by game, bet limits and the dealer’s bankroll health.':
-    'Фільтруйте за грою, лімітами ставок та здоровʼям банкролу дилера.',
+    'Відфільтруйте кімнати за грою, розміром ставок і станом банкролу дилера.',
   'Top up your balance': 'Поповніть баланс',
   'By card, Apple Pay or USDT — deposits land instantly, with no crypto barriers.':
-    'Карткою, Apple Pay або USDT — депозит зараховується миттєво, без криптобарʼєрів.',
+    'Карткою, Apple Pay або USDT — депозит зараховується миттєво, без складнощів із криптовалютою.',
   'Play & verify': 'Грайте та перевіряйте',
   'Bet during the stream and verify any hand with its hash and CV log.':
-    'Робіть ставки під час стріму і перевіряйте будь-яку роздачу хешем та логом CV.',
+    'Робіть ставки під час трансляції та перевіряйте роздачі за хешем і записом комп’ютерного зору.',
 
   // ── Головна: відгуки ──────────────────────────────────────────────
   'Testimonials': 'Відгуки',
-  'Trusted by dealers and players': 'Нам довіряють стріми та ставки',
+  'Trusted by dealers and players': 'Нам довіряють дилери й гравці',
   'Dealers and players already on the platform.': 'Дилери та гравці, які вже працюють на платформі.',
   'For the first time I can prove to players that the deals are fair — the Computer Vision log removes all doubts. The room turned a profit within three weeks.':
     'Вперше можу довести гравцям, що роздачі чесні, — лог Computer Vision знімає усі питання. Кімната вийшла на прибуток за три тижні.',
   'I top up by card, play in USDT and can verify every hand with its hash. This is the only live casino I trust with my balance.':
     'Поповнюю карткою, граю у USDT, кожну роздачу можу перевірити хешем. Це єдиний live-casino, якому я довіряю баланс.',
   'The MPC vaults and AML screening passed our internal audit with no findings. The stream integration took one evening.':
-    'MPC-ваулти і AML-скринінг пройшли наш внутрішній аудит без зауважень. Інтеграція стріму зайняла один вечір.',
+    'MPC-сховища і AML-скринінг пройшли наш внутрішній аудит без зауважень. Інтеграція стріму зайняла один вечір.',
   'Dealer, Blackjack High Stakes': 'Дилер, Blackjack High Stakes',
-  'Player, VIP tier': 'Гравець, tiers VIP',
+  'Player, VIP tier': 'Гравець рівня VIP',
   'Dealer, Speed Roulette': 'Дилер, Speed Roulette',
 
   // ── Головна: CTA-панелі ───────────────────────────────────────────
   'Become a DealerDAO dealer': 'Станьте дилером DealerDAO',
   'Calculate your deposit, fund the vault and launch your own signature room today.':
-    'Розрахуйте депозит, внесіть його у ваулт і запустіть власну авторську кімнату вже сьогодні.',
-  'Play in verified rooms': 'Грайте у верифікованих кімнатах',
+    'Розрахуйте й внесіть депозит, щоб відкрити власну кімнату.',
+  'Play in verified rooms': 'Грайте в перевірених кімнатах',
   'Pick a live room, top up by card and verify every deal independently.':
-    'Оберіть live-кімнату, поповніть баланс карткою і перевіряйте кожну роздачу незалежно.',
+    'Оберіть кімнату, поповніть баланс карткою й самостійно перевіряйте роздачі.',
   'Browse rooms': 'Переглянути кімнати',
 
   // ── Калькулятор (заголовок секції) ────────────────────────────────
   'Interactive estimate': 'Інтерактивний розрахунок',
   'Streamer deposit calculator': 'Калькулятор депозиту для стрімерів',
   'Learn the exact recommended bankroll, risk buffer and break-even point for your room.':
-    'Дізнайтеся точний розмір рекомендованого банку, буфер ризику та точку беззбитковості для вашої кімнати.',
+    'Оцініть рекомендований банкрол, резерв на випадок втрат і точку беззбитковості кімнати.',
 
-  // ── Лайв-кімнати (каталог) ────────────────────────────────────────
+  // ── Ігрові кімнати (каталог) ────────────────────────────────────────
   'Choose a room by bankroll, bet limits and bankroll health status. Every deal is verified by Computer Vision in real time.':
-    'Обирайте кімнату за банкролом, лімітами ставок та статусом здоровʼя банку. Кожна роздача перевіряється Computer Vision у реальному часі.',
+    'Обирайте кімнату за банкролом, станом коштів і розміром ставок. Комп’ютерний зір перевіряє кожну роздачу в реальному часі.',
 
   // ── Сторінка кімнати ──────────────────────────────────────────────
-  'Watch stream': 'Дивитися стрім',
+  'Watch stream': 'Дивитися трансляцію',
   'Verify a deal': 'Перевірити роздачу',
   'Room bankroll': 'Банкрол кімнати',
   'Bet limits': 'Ліміти ставок',
@@ -512,7 +543,7 @@ export const EN_UK: TextMap = {
     'Хеш роздачі, server seed та лог CV доступні гравцю одразу після завершення раунду.',
   'Isolated bankroll': 'Ізольований банкрол',
   'Room funds are locked in a separate MPC vault — the platform cannot move or swap them.':
-    'Кошти кімнати locked у окремому MPC-ваулті — платформа не може їх рушити чи підмінити.',
+    'Кошти кімнати зберігаються в окремому MPC-сховищі. Платформа не може їх перемістити чи обміняти.',
   'About this room': 'Питання щодо кімнати',
   'Common questions about this room': 'Часті питання про цю кімнату',
   'What do the Healthy / Watch / Low bankroll statuses mean?': 'Що означає статус банкролу Healthy / Watch / Low?',
@@ -524,26 +555,26 @@ export const EN_UK: TextMap = {
   'How fast are winnings paid out?': 'Як швидко виплачуються виграші?',
   'Winnings are credited to your balance right after Computer Vision verifies the hand — usually within 5 seconds of the round ending.':
     'Виграш зараховується на ваш баланс одразу після верифікації роздачі Computer Vision — зазвичай до 5 секунд після завершення раунду.',
-  '← All live rooms': '← Усі лайв-кімнати',
+  '← All live rooms': '← Усі ігрові кімнати',
 
   // ── Про нас ───────────────────────────────────────────────────────
   'About us | DealerDAO': 'Про нас | DealerDAO',
   'The DealerDAO mission: decentralized gaming, an open bankroll and the removal of crypto barriers.':
-    "Місія DealerDAO: децентралізований геймінг, відкритий банкрол та усунення криптобар'єрів.",
+    'Місія DealerDAO — децентралізовані ігри з прозорим банкролом і простим поповненням балансу.',
   'About DealerDAO': 'Про DealerDAO',
   'Why we are building': 'Чому ми створюємо',
   'In traditional live gaming, players doubt the fairness of deals and face payout delays, while dealers depend on corporations. We are building a decentralized P2P ecosystem where smart contracts and computer vision act as the guarantor.':
-    "У традиційному live-геймінгу гравці сумніваються в чесності роздач і стикаються із затримками виплат, а дилери залежать від корпорацій. Ми будуємо децентралізовану P2P екосистему, де гарантом виступають смарт-контракти та комп'ютерний зір.",
+    'У традиційних іграх наживо гравці можуть сумніватися в чесності роздач і довго чекати на виплати, а дилери залежать від операторів. Ми будуємо децентралізовану P2P-платформу зі смартконтрактами й перевіркою роздач за допомогою комп’ютерного зору.',
   'Provably Fair deals': 'Provably Fair роздач',
   'Capital commingling': 'Змішування капіталу',
   'CV control speed': 'Швидкість CV контролю',
-  'Transparent live tables': 'Прозорі live-столи',
+  'Transparent live tables': 'Прозорі ігри наживо',
   'Predictable bankroll': 'Прогнозований банкрол',
   'The starting deposit calculator helps dealers choose a risk profile (Conservative, Balanced, Aggressive) and estimate the reserve and limits in advance.':
     'Калькулятор стартового депозиту допомагає дилерам обрати профіль ризику (Conservative, Balanced, Aggressive) та заздалегідь оцінити резерв і ліміти.',
   'Barrier-free gaming': "Безбар'єрна гра",
   'Players top up their balance in their usual USD currency with a bank card or Apple Pay — no hassle with gas fees or private keys.':
-    'Гравці поповнюють баланс у звичній валюті USD банківською карткою чи Apple Pay — без складнощів із gas fee чи приватними ключами.',
+    'Поповнюйте баланс у доларах карткою або через Apple Pay. Комісії блокчейну й приватні ключі не потрібні.',
   'Every card verified': 'Перевірка кожної карти',
   'The neural network highlights the cards over the video stream, and the "Verify this hand" button instantly checks the deal result against the immutable on-chain hash.':
     'Нейромережа підсвічує карти поверх відеопотоку, а кнопка «Verify this hand» миттєво звіряє результат роздачі з незмінним on-chain хешем.',
@@ -586,13 +617,13 @@ export const EN_UK: TextMap = {
   // ── Дилерам ───────────────────────────────────────────────────────
   'For dealers & streamers | DealerDAO': 'Дилерам та стрімерам | DealerDAO',
   'Launch your own live gaming room with your own bankroll and earn up to 90% of the revenue.':
-    'Запустіть власну ігрову live-кімнату з власним банкролом та отримуйте до 90% доходу.',
+    'Відкрийте ігрову кімнату з власним банкролом і отримуйте до 90 % доходу.',
   "For streamers & dealers": "Для стрімерів та круп'є",
-  'Launch your own live room on': 'Запустіть власну live-кімнату на',
+  'Launch your own live room on': 'Відкрийте ігрову кімнату на',
   'Run games live on your own bankroll, earn up to 90% of the room\u2019s GGR and attract a worldwide audience with no middlemen.':
     'Проводьте ігри у прямому ефірі на власний банкрол, отримуйте до 90% від GGR кімнати та залучайте аудиторію з усього світу без посередників.',
   'Submit the dealer application →': 'Подати анкету дилера →',
-  'Review the Dealer Agreement': 'Ознайомитися з Угодою Ділера',
+  'Review the Dealer Agreement': 'Ознайомитися з угодою дилера',
   'Registration & application': 'Реєстрація та анкета',
   "Complete the dealer application form and confirm basic experience or a willingness to stream.":
     "Заповніть анкету круп'є та підтвердіть базовий досвід або бажання стрімити.",
@@ -601,7 +632,7 @@ export const EN_UK: TextMap = {
     '2-хвилинний тест: нейромережа перевіряє чіткість камери 1080p та освітлення карт.',
   'Bankroll deposit': 'Внесення банкролу',
   'Fund your personal isolated MPC vault to cover the insurance on bets.':
-    'Поповніть персональний ізольований MPC-ваулт для страхового покриття ставок.',
+    'Поповніть особисте сховище MPC, щоб створити резерв для виплат за ставками.',
   'Stream & payouts': 'Стрім та виплати',
   'Choose Blackjack, Roulette or Poker and go live. The smart contract settles every round.':
     'Оберіть Blackjack, Roulette або Poker і почніть ефір. Смарт-контракт розраховує кожен раунд.',
@@ -636,7 +667,7 @@ export const EN_UK: TextMap = {
   '1. Qualification and game-running experience': '1. Кваліфікація та досвід проведення ігор',
   'Your name or nickname': "Ваше ім'я або нікнейм",
   'Contact email': 'Контактний Email',
-  'Do you have experience working as a dealer (online/offline)?': 'Чи маєте досвід роботи ділером (онлайн/офлайн)?',
+  'Do you have experience working as a dealer (online/offline)?': 'Чи маєте досвід роботи дилером (онлайн/офлайн)?',
   'Yes, I have experience': 'Так, маю досвід',
   'Beginner (I will take the training)': 'Початківець (пройду навчання)',
   'Which games can you run?': 'Які ігри вмієте проводити?',
@@ -661,11 +692,11 @@ export const EN_UK: TextMap = {
   '3. Fairness, Provably Fair and arbitration': '3. Чесність, Provably Fair та арбітраж',
   'Key fairness standards of the DealerDAO platform:': 'Ключові стандарти чесності платформи DealerDAO:',
   'The platform provides cryptographic verification of results (Provably Fair). The Dealer agrees to keep the deck or wheel in constant camera view.':
-    'Платформа забезпечує криптографічну перевірку результатів (Provably Fair). Ділер зобов\'язується тримати колоду або колесо в постійному полі зору камери.',
+    'Платформа забезпечує криптографічну перевірку результатів (Provably Fair). Дилер зобов\'язується тримати колоду або колесо в постійному полі зору камери.',
   'I understand the Provably Fair mechanism and agree that the seed hash is generated by the blockchain and cannot be tampered with.':
     'Я розумію механізм Provably Fair і згоден, що посівний хеш генерується блокчейном і не підлягає підміні.',
   'I agree to automatic CV analysis of card recognition and dealer movements to prevent fraud.':
-    'Я погоджуюся на автоматичний CV-аналіз розпізнавання карт та рухів ділера для запобігання шахрайству.',
+    'Я погоджуюся на автоматичний CV-аналіз розпізнавання карт та рухів дилера для запобігання шахрайству.',
   'I agree to the video recording of all rounds and storing the logs in IPFS/Arweave for the arbitration of disputed bets.':
     'Я згоден на відеозапис усіх раундів та збереження логів в IPFS/Arweave для арбітражу спірних ставок.',
   '4. Legal consent and responsibility': '4. Юридична згода та відповідальність',
@@ -686,7 +717,7 @@ export const EN_UK: TextMap = {
     'Я підтверджую, що досяг повноліття (18+ або 21+ згідно із законодавством моєї юрисдикції) і не знаходжусь під санкціями.',
   '← Back': '← Назад',
   'Next →': 'Далі →',
-  'Submit the dealer application ✓': 'Подати заявку ділера ✓',
+  'Submit the dealer application ✓': 'Подати заявку дилера ✓',
   'Please provide your name and email.': "Будь ласка, вкажіть ваше ім'я та email.",
   'All 5 legal items in Section 4 are mandatory.': 'Усі 5 юридичних пунктів у Розділі 4 є обов\'язковими для погодження.',
 
@@ -708,32 +739,32 @@ export const EN_UK: TextMap = {
   // ── FAQ ───────────────────────────────────────────────────────────
   'FAQ | DealerDAO': 'Часті питання (FAQ) | DealerDAO',
   'Answers about live games, MPC vaults, Provably Fair and withdrawals.':
-    'Відповіді на запитання щодо live-ігор, MPC-ваултів, Provably Fair та виведення коштів.',
+    'Відповіді на запитання про ігри наживо, сховища MPC, перевірку Provably Fair та виведення коштів.',
   'Help center': 'Довідковий центр',
   'Frequently asked questions (FAQ)': 'Часті питання (FAQ)',
   'Learn everything about decentralized live gaming, isolated MPC vaults and the rules of playing without crypto barriers.':
-    'Дізнайтеся все про децентралізований live-геймінг, роботу ізольованих MPC-ваултів та правила гри без криптобар’єрів.',
+    'Дізнайтеся, як працюють децентралізовані ігри наживо, ізольовані MPC-сховища та поповнення балансу.',
   'Search questions or keywords...': 'Пошук за питаннями або ключовими словами...',
   'Nothing found for your query. Try changing the keywords.': 'Нічого не знайдено за вашим запитом. Спробуйте змінити ключові слова.',
-  'All questions': 'Всі питання',
+  'All questions': 'Усі запитання',
   'For players': 'Гравцям',
   'Security & CV': 'Безпека та CV',
   'Payments & AML': 'Платежі та AML',
   'Do I need a crypto wallet or Web3 knowledge to play?': 'Чи потрібен мені криптогаманець або знання Web3 для гри?',
   'No, a crypto wallet is not required. You can top up your balance with a Visa / Mastercard bank card or via Apple Pay and Google Pay. Automatic conversion to your internal USDT balance happens in the background — no gas fees or seed phrases needed.':
-    'Ні, криптогаманець не обов’язковий. Ви можете поповнювати рахунок банківською карткою Visa / Mastercard або через Apple Pay та Google Pay. Автоматична конвертація у внутрішній баланс USDT відбувається у фоні без необхідності оплачувати gas fee чи записувати seed-фрази.',
+    'Ні, криптогаманець не потрібен. Поповніть баланс карткою Visa чи Mastercard, через Apple Pay або Google Pay. Кошти автоматично зараховуються в USDT без комісії мережі та без фрази відновлення.',
   'How can I verify the fairness of a card deal (Provably Fair)?': 'Як перевірити чесність роздачі карт (Provably Fair)?',
   'Every room stream has a "Verify this hand" action. Clicking it gives you the cryptographic hash of the round and a link to the immutable on-chain record. The Computer Vision system captures every card pulled from the shoe and compares it with the generated deck hash.':
     'У трансляції кожної кімнати є дія «Перевірити роздачу» (Verify this hand). Натиснувши її, ви отримуєте криптографічний хеш раунду та посилання на незмінний on-chain запис. Система Computer Vision фіксує кожну витягнуту з шуза карту та звіряє її зі згенерованим хешем колоди.',
   'What is the Bankroll Health indicator and why do I need it?': 'Що таке індикатор Bankroll Health і навіщо він потрібен?',
   'The indicator shows the financial state and liquidity of the room vault in real time. Green (Healthy) means full solvency, yellow (Warning) warns that the limit is approaching, and red (Low) automatically blocks high bets to protect payouts.':
-    'Індикатор показує фінансовий стан та ліквідність ваулту кімнати у реальному часі. Зелений колір (Healthy) означає повну платоспроможність, жовтий (Warning) попереджає про наближення до ліміту, а червоний (Low) автоматично блокує прийом високих ставок для захисту виплат.',
+    'Індикатор показує фінансовий стан та ліквідність сховища кімнати у реальному часі. Зелений колір (Healthy) означає повну платоспроможність, жовтий (Warning) попереджає про наближення до ліміту, а червоний (Low) автоматично блокує прийом високих ставок для захисту виплат.',
   'How can a dealer start running games on the DealerDAO platform?': 'Як дилеру почати проводити ігри на платформі DealerDAO?',
   'Just fill in the dealer application form, pass identity verification (Level 2 KYC), deposit the insurance bankroll into a personal MPC vault and set up the camera with table lighting for the neural network to recognise the cards.':
-    'Достатньо заповнити анкету дилера, пройти верифікацію особи (KYC Рівень 2), внести страховий банкрол у персональний MPC-ваулт та налаштувати камеру з освітленням столу для розпізнавання карт нейромережею.',
-  'What are isolated MPC vaults and why are they safer?': 'Що таке ізольовані MPC-ваулти і чим вони безпечніші?',
+    'Заповніть анкету дилера, підтвердьте особу (KYC другого рівня) і внесіть страховий банкрол в особисте сховище MPC. Потім налаштуйте камеру й освітлення столу, щоб нейромережа розпізнавала карти.',
+  'What are isolated MPC vaults and why are they safer?': 'Що таке ізольовані MPC-сховища і чим вони безпечніші?',
   'An MPC (Multi-Party Computation) vault is a cryptographically protected store whose keys are split between participants. The funds of each room are isolated: they are never mixed with the capital of other dealers or of the platform itself.':
-    'MPC (Multi-Party Computation) ваулт — це криптографічно захищене сховище, ключі до якого розділені між учасниками. Кошти кожної кімнати ізольовані: вони ніколи не змішуються з капіталом інших дилерів або самої платформи.',
+    'MPC (Multi-Party Computation) сховище — це криптографічно захищене сховище, ключі до якого розділені між учасниками. Кошти кожної кімнати ізольовані: вони ніколи не змішуються з капіталом інших дилерів або самої платформи.',
   'What are the withdrawal limits without KYC?': 'Які діють ліміти на виведення коштів без проходження KYC?',
   'Under the progressive onboarding system, newcomers (Tier 0) can withdraw up to $100 / day with no documents. After activating 2FA and whitelisting, the limit rises to $2,000 / day. The full VIP limit of $50,000+ becomes available after the Sumsub ID check.':
     'За системою прогресивного онбордингу, новачки (Tier 0) можуть виводити до $100 / добу без документів. Після активації 2FA та вайтлістингу ліміт зростає до $2,000 / добу. Повноцінний VIP-ліміт від $50,000+ стає доступним саме після проходження перевірки ID в Sumsub.',
@@ -743,9 +774,9 @@ export const EN_UK: TextMap = {
 
   // ── Акаунт: швидкий старт ─────────────────────────────────────────
   'Quick start at DealerDAO': 'Швидкий старт у DealerDAO',
-  'P2P live games with no mandatory KYC. Start in 30 seconds.': 'P2P live-ігри без обов’язкового KYC. Почніть за 30 секунд.',
+  'P2P live games with no mandatory KYC. Start in 30 seconds.': 'Ігри P2P наживо без обов’язкової перевірки особи. Почніть за 30 секунд.',
   'Web3 wallet': 'Web3-гаманець',
-  'Autonomous MPC vault': 'Автономний MPC-ваулт',
+  'Autonomous MPC vault': 'Автономне MPC-сховище',
   'or enter your details manually': 'або вкажіть дані вручну',
   'Table nickname': 'Нікнейм за столом',
   'Available ✓': 'Вільний ✓',
@@ -790,10 +821,10 @@ export const EN_UK: TextMap = {
   'Texas — Allowed ✓': 'Техас (Texas / TX) — Дозволено ✓',
   'New York — Allowed ✓': 'Нью-Йорк (New York / NY) — Дозволено ✓',
   'Other state without a direct ban — Allowed ✓': 'Інший штат без прямої заборони — Дозволено ✓',
-  'Washington — Restricted ❌': 'Вашингтон (Washington / WA) — Заборонено ❌',
-  'Utah — Restricted ❌': 'Юта (Utah / UT) — Заборонено ❌',
-  'Idaho — Restricted ❌': 'Айдахо (Idaho / ID) — Заборонено ❌',
-  'Hawaii — Restricted ❌': 'Гаваї (Hawaii / HI) — Заборонено ❌',
+  'Washington — Restricted': 'Вашингтон (Washington / WA) — Заборонено',
+  'Utah — Restricted': 'Юта (Utah / UT) — Заборонено',
+  'Idaho — Restricted': 'Айдахо (Idaho / ID) — Заборонено',
+  'Hawaii — Restricted': 'Гаваї (Hawaii / HI) — Заборонено',
 
   // ── Акаунт: Центр безпеки ─────────────────────────────────────────
   'Security & limits center': 'Центр безпеки та лімітів',
@@ -802,7 +833,7 @@ export const EN_UK: TextMap = {
   '(VIP Unlimited)': '(VIP Безліміт)',
   'Backup email:': 'Резервний Email:',
   '✓ Linked · 0% fee active': "✓ Прив'язано · 0% fee активний",
-  '✉️ Add an email to protect your account': '✉️ Додайте Email для захисту акаунта',
+  'Add an email to protect your account': 'Додайте Email для захисту акаунта',
   'Not linked': "Не прив'язано",
   'You skipped the email step during registration. Add it now to enable account recovery and a 0% fee on your first withdrawal!':
     'Ви пропустили вказання email під час реєстрації. Додайте його зараз для відновлення доступу та активації 0% комісії на перше виведення!',
@@ -816,55 +847,61 @@ export const EN_UK: TextMap = {
   'Raises the withdrawal limit to $2,000/day': 'Підвищує ліміт виведення до $2,000/добу',
   '2FA active ✓': '2FA Активно ✓',
   'Activate 2FA': 'Активувати 2FA',
-  '✅ 2FA activated! Limit raised to $2,000/day.': '✅ 2FA активовано! Ліміт збільшено до $2,000/добу.',
+  '2FA activated! Limit raised to $2,000/day.': '2FA активовано! Ліміт збільшено до $2,000/добу.',
   'Enter a 6-digit numeric code.': 'Введіть 6-значний числовий код.',
   'Stage 3: Raising the limit to $50,000+ / day (KYC)': 'Етап 3: Збільшення ліміту до $50,000+ / добу (KYC)',
-  '⚡ The limit increase to $50,000+ USDT/day (VIP) happens ONLY after identity verification via the Sumsub SDK.':
-    '⚡ Збільшення ліміту до $50,000+ USDT/добу (VIP) відбувається САМЕ ПІСЛЯ підтвердження особи через Sumsub SDK.',
+  'The limit increase to $50,000+ USDT/day (VIP) happens ONLY after identity verification via the Sumsub SDK.':
+    'Збільшення ліміту до $50,000+ USDT/добу (VIP) відбувається САМЕ ПІСЛЯ підтвердження особи через Sumsub SDK.',
   'Identity verified (Sumsub ID approved)!': 'Особу верифіковано (Sumsub ID Approved)!',
   'The daily limit has been raised after KYC to $50,000+ / day. All VIP tables are available.':
     'Добовий ліміт успішно збільшено саме після KYC до $50,000+ / добу. Доступні всі VIP-столи.',
-  'Run Sumsub verification (raise the limit to $50,000+)': 'Пройти верифікацію Sumsub (Збільшити ліміт до $50,000+)',
+  'Run Sumsub verification (raise the limit to $50,000+)': 'Пройти перевірку Sumsub (Збільшити ліміт до $50,000+)',
   'Sumsub document check…': 'Перевірка документів Sumsub...',
 
   // ── Юридичний центр ───────────────────────────────────────────────
-  'Legal center & Compliance': 'Юридичний центр & Compliance',
-  'Legal documents': 'Юридичні регламенти DealerDAO',
+  'Legal center & Compliance': 'Правила та документи',
+  'Legal center & Compliance | DealerDAO': 'Правила та документи | DealerDAO',
+  'Terms of Service, Privacy Policy, AML/KYC, Responsible Gaming and the Dealer Agreement.':
+    'Умови використання, політика конфіденційності, правила AML / KYC, відповідальна гра та угода дилера.',
+  'Legal documents': 'Документи DealerDAO',
   'Transparency, accountability and the protection of player and dealer rights in decentralized live gaming.':
-    'Прозорість, відповідальність та захист прав гравців і дилерів у децентралізованому live-геймінгу.',
+    'Правила роботи платформи та захисту прав гравців і дилерів.',
   'Platform rules and payment guarantees.': 'Правила платформи та гарантії виплат.',
   'How your data is collected and protected.': 'Як збираються та захищаються ваші дані.',
   'Anti-money-laundering and KYC rules.': 'Правила протидії відмиванню коштів та KYC.',
   'Tools and limits for safe play.': 'Інструменти та ліміти для безпечної гри.',
-  'The terms of independent dealers.': 'Умови роботи незалежних ділерів.',
+  'The terms of independent dealers.': 'Умови роботи незалежних дилерів.',
   'How cookies and local storage are used.': 'Використання cookie та локального сховища.',
   'Read the document →': 'Читати документ →',
 
   // ── Заголовки сторінок ────────────────────────────────────────────
-  'DealerDAO — decentralized live gaming platform': 'DealerDAO — децентралізований live-геймінг',
+  'DealerDAO — decentralized live gaming platform': 'DealerDAO — децентралізована платформа ігор наживо',
   'Fair live games with your own bankroll, Computer Vision card control and gaming without crypto barriers.':
-    "Чесні live-ігри з власним банкролом, контролем карт Computer Vision та грою без криптобар'єрів.",
-  'DealerDAO — decentralized live-gaming platform': 'DealerDAO — децентралізована платформа live-геймінгу',
-  'Live rooms — DealerDAO': 'Лайв-кімнати — DealerDAO',
-  'Dealer application | DealerDAO': 'Анкета кандидата в ділери | DealerDAO',
+    'Ігри наживо з власним банкролом, перевіркою карт за допомогою комп’ютерного зору й простим поповненням балансу.',
+  'DealerDAO — decentralized live-gaming platform': 'DealerDAO — децентралізована платформа ігор наживо',
+  'Live rooms — DealerDAO': 'Ігрові кімнати — DealerDAO',
+  'Tournaments — DealerDAO': 'Турніри — DealerDAO',
+  'Tournament broadcasts, knockout stacks, leaderboard races and transparent position payouts.':
+    'Трансляції турнірів, таблиці лідерів і прозорі виплати за підсумкові місця.',
+  'Dealer application | DealerDAO': 'Анкета кандидата в дилери | DealerDAO',
   'Submit an official application to open a live room on the DealerDAO platform.':
-    'Подайте офіційну заявку на відкриття live-кімнати на платформі DealerDAO.',
+    'Подайте заявку на відкриття ігрової кімнати на платформі DealerDAO.',
   'Official application': 'Офіційна заявка',
-  'Dealer application form': 'Анкета ділера платформи',
+  'Dealer application form': 'Анкета дилера платформи',
   'Complete 4 sections: experience, technical requirements, Provably Fair standards and legal consent. Review takes up to 24 hours.':
     'Заповніть 4 розділи: досвід, технічні вимоги, стандарти Provably Fair та юридичну згоду. Розгляд триває до 24 годин.',
   'Terms of Service | DealerDAO': 'Умови використання | DealerDAO',
   'Privacy Policy | DealerDAO': 'Політика конфіденційності | DealerDAO',
   'AML / KYC Policy | DealerDAO': 'Політика AML / KYC | DealerDAO',
   'Responsible Gambling | DealerDAO': 'Відповідальна гра | DealerDAO',
-  'Dealer Agreement | DealerDAO': 'Угода Ділера | DealerDAO',
-  'Cookie Policy | DealerDAO': 'Політика Cookie | DealerDAO',
+  'Dealer Agreement | DealerDAO': 'Угода дилера | DealerDAO',
+  'Cookie Policy | DealerDAO': 'Політика щодо файлів cookie | DealerDAO',
   'Legal center': 'Юридичний центр',
-  'US states availability | DealerDAO': 'Доступність по штатах США | DealerDAO',
+  'US states availability | DealerDAO': 'Доступність у штатах США | DealerDAO',
   'Online casino availability by US state': 'Доступність онлайн-казино по штатах США',
   'Real-money online casino availability by US state, as of 2026.':
     'Доступність онлайн-казино на реальні гроші по штатах США станом на 2026 рік.',
-  'US state availability': 'Доступність по штатах США'
+  'US state availability': 'Доступність у штатах США'
 };
 
 // ── Машинерія перекладу ─────────────────────────────────────────────
@@ -912,7 +949,7 @@ function walkTextNodes(root: Node, map: TextMap | null) {
     } else if (child.nodeType === Node.ELEMENT_NODE) {
       const el = child as Element;
       if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') continue;
-      if (el.hasAttribute('data-i18n-ignore')) continue;
+      if (el.matches('[data-i18n-ignore], [translate="no"]')) continue;
       walkTextNodes(el, map);
     }
   }
@@ -921,7 +958,7 @@ function walkTextNodes(root: Node, map: TextMap | null) {
 function walkAttributes(map: TextMap | null) {
   const elements = document.querySelectorAll<HTMLElement>('body *');
   elements.forEach((el) => {
-    if (el.closest('[data-i18n-ignore]')) return;
+    if (el.closest('[data-i18n-ignore], [translate="no"]')) return;
     TRANSLATABLE_ATTRS.forEach((attr) => {
       const value = el.getAttribute(attr);
       if (!value || !value.trim()) return;
@@ -949,20 +986,15 @@ function apply(lang: 'uk' | 'en') {
   walkTextNodes(document.body, map);
   walkAttributes(map);
 
-  // <title> та meta description
+  // Page and social metadata use the same labels as the visible content.
   const titleEl = document.querySelector('title');
   if (titleEl) walkTextNodes(titleEl, map);
-  const metaDesc = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-  if (metaDesc) {
-    const original = originalAttrs.get(metaDesc)?.content ?? metaDesc.content;
-    if (map) {
-      const translated = translateNode(original, map);
-      if (translated !== metaDesc.content) {
-        if (!originalAttrs.has(metaDesc)) originalAttrs.set(metaDesc, { content: original });
-        metaDesc.content = translated;
-      }
-    } else if (originalAttrs.has(metaDesc)) {
-      metaDesc.content = original;
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="description"], meta[property="og:title"], meta[property="og:description"]')) {
+    const original = originalAttrs.get(meta)?.content ?? meta.content;
+    const value = map ? translateNode(original, map) : original;
+    if (value !== meta.content) {
+      originalAttrs.set(meta, { content: original });
+      meta.content = value;
     }
   }
 }

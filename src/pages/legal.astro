@@ -2,18 +2,18 @@
 import { sitePath } from '../lib/site-path';
 import Layout from '../layouts/Layout.astro';
 import PageHeader from '../components/ui/PageHeader.astro';
-import IconShield from '../components/icons/IconShield.svelte';
+import EditorialIcon from '../components/icons/EditorialIcon.svelte';
 
 const docs = [
   {
     href: '/terms',
-    icon: '📜',
+    icon: 'document',
     title: 'Terms of Service',
     description: 'Platform rules and payment guarantees.'
   },
   {
     href: '/privacy',
-    icon: '🔒',
+    icon: 'lock',
     title: 'Privacy Policy',
     description: 'How your data is collected and protected.'
   },
@@ -25,23 +25,23 @@ const docs = [
   },
   {
     href: '/responsible-gambling',
-    icon: '🎯',
+    icon: 'target',
     title: 'Responsible Gaming',
     description: 'Tools and limits for safe play.'
   },
   {
     href: '/dealer-agreement',
-    icon: '🎲',
+    icon: 'dice',
     title: 'Dealer Agreement',
     description: 'The terms of independent dealers.'
   },
   {
     href: '/cookies',
-    icon: '🍪',
+    icon: 'cookie',
     title: 'Cookie Policy',
     description: 'How cookies and local storage are used.'
   }
-];
+] as const;
 ---
 
 <Layout title="Legal center & Compliance | DealerDAO" description="Terms of Service, Privacy Policy, AML/KYC, Responsible Gaming and the Dealer Agreement.">
@@ -56,8 +56,8 @@ const docs = [
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mt-12">
         {docs.map((doc) => (
           <a href={sitePath(doc.href)} class="card-glass-interactive flex flex-col gap-3">
-            {doc.icon === 'shield' ? <div class="text-gold"><IconShield size={28} /></div> : <div class="text-3xl">{doc.icon}</div>}
-            <h2 class="text-base font-bold text-white">{doc.title}</h2>
+            <EditorialIcon name={doc.icon} size={40} />
+            <h2 class="text-base text-white">{doc.title}</h2>
             <p class="text-xs text-gray-400 leading-relaxed">{doc.description}</p>
             <span class="link-btn mt-auto text-xs">Read the document →</span>
           </a>

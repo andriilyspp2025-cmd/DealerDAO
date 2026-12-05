@@ -8,7 +8,7 @@
 
 <div class="space-y-10 max-w-3xl mx-auto">
   <div class="card-glass border-border-gold p-6 sm:p-8 space-y-4">
-    <h2 class="text-lg font-bold text-white">{$t('usStatesAllowed')}</h2>
+    <h2 class="text-lg text-white">{$t('usStatesAllowed')}</h2>
     <ul class="space-y-3">
       {#each ALLOWED_STATES as s (s.code)}
         <li class="flex flex-col sm:flex-row sm:items-baseline gap-x-3 gap-y-0.5">
@@ -22,7 +22,7 @@
   </div>
 
   <div class="card-glass p-6 sm:p-8 space-y-4">
-    <h2 class="text-lg font-bold text-white">{$t('usStatesNotAllowed')}</h2>
+    <h2 class="text-lg text-white">{$t('usStatesNotAllowed')}</h2>
     <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
       {#each NOT_ALLOWED_STATES as s (s.code)}
         <li class="text-sm text-gray-300">{name(s)}</li>

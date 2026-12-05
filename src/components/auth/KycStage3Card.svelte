@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { type PlayerSession } from "../../stores/authStore";
   import { playerText } from "../../i18n/player";
   import { AUTH_TEXT } from "../../constants/auth";
@@ -23,7 +24,7 @@
       >{AUTH_TEXT.dashboard.stage3CardTitle}</strong
     >
     <p class="text-gray-400 mt-0.5">
-      {AUTH_TEXT.dashboard.stage3CardDesc}
+      <EditorialIcon name="shield" size={20} /> {AUTH_TEXT.dashboard.stage3CardDesc}
     </p>
   </div>
 

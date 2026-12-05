@@ -41,10 +41,9 @@ export const FOOTER_SECTIONS = {
   resources: {
     title: "Resources",
     links: [
-      { href: "/#security", label: "Provably Fair" },
       { href: "/#calculator", label: "Deposit calculator" },
-      { href: "/aml", label: "AML check" },
-      { href: "/#security", label: "Computer Vision" }
+      { href: "/#design-gallery", label: "Photo gallery" },
+      { href: "/us-states", label: "US state availability" }
     ]
   },
   legal: {
@@ -55,15 +54,7 @@ export const FOOTER_SECTIONS = {
       { href: "/aml", label: "AML / KYC Policy" },
       { href: "/responsible-gambling", label: "Responsible Gaming" },
       { href: "/dealer-agreement", label: "Dealer Agreement" },
-      { href: "/cookies", label: "Cookie Policy" },
-      { href: "/us-states", label: "US state availability" }
+      { href: "/cookies", label: "Cookie Policy" }
     ]
-  },
-  bottomLinks: [
-    { href: "/privacy", label: "Privacy Policy" },
-    { href: "/terms", label: "Terms of Service" },
-    { href: "/aml", label: "AML / KYC" },
-    { href: "/responsible-gambling", label: "Responsible Gaming" },
-    { href: "/cookies", label: "Cookie" }
-  ]
+  }
 } as const;

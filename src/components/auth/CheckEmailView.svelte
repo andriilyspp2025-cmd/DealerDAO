@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { onMount } from 'svelte';
   import { t } from '../../stores/langStore';
   import { resendConfirmationEmail } from '../../lib/api/auth';
@@ -32,8 +33,8 @@
 </script>
 
 <div class="text-center py-6 space-y-4">
-  <div class="text-4xl">📧</div>
-  <h2 class="text-xl font-bold text-white">{$t('authCheckEmailTitle')}</h2>
+  <div><EditorialIcon name="mail" size={44} /></div>
+  <h2 class="text-xl text-white">{$t('authCheckEmailTitle')}</h2>
   <p class="text-sm text-gray-300 max-w-sm mx-auto leading-relaxed">
     {$t('authCheckEmailBody', { email })}
   </p>

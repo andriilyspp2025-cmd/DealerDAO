@@ -1,0 +1,148 @@
+---
+import { createHash } from 'node:crypto';
+
+const hands = [
+  [8492, 'A♠ K♦', '99.1'],
+  [8491, 'Q♥ J♣', '98.7'],
+  [8490, '9♠ 7♦', '99.4'],
+  [8489, 'K♣ 4♥', '98.9'],
+  [8488, '8♦ 8♣', '99.2'],
+  [8487, '10♠ 6♥', '99.6'],
+  [8486, 'A♦ 5♣', '98.8'],
+].map(([id, cards, confidence]) => {
+  const hash = '0x' + createHash('sha256').update(`demo-hand:${id}`).digest('hex');
+  return { id, cards, confidence, hash, shortHash: `${hash.slice(0, 6)}…${hash.slice(-4)}` };
+});
+---
+
+<section class="fair-ticker" aria-labelledby="fair-ticker-title" data-fair-ticker>
+  <h2 id="fair-ticker-title" class="sr-only">Provably Fair</h2>
+  <div class="ticker-strip" data-ticker-strip>
+    <div class="ticker-track">
+      {[false, true].map((repeat) => {
+        const Hash = repeat ? 'span' : 'button';
+        return (
+          <ul class:list={['ticker-list', { 'ticker-repeat': repeat }]} aria-hidden={repeat ? 'true' : undefined}>
+            {hands.map(({ id, cards, confidence, hash, shortHash }) => (
+              <li class="ticker-record">
+                <span><span class="ticker-hand-label">Demo</span> #{id}</span><span>{cards}</span><span>CV {confidence}%</span>
+                <Hash type={repeat ? undefined : 'button'} class="ticker-hash" data-copy-hash={hash}>
+                  {!repeat && <span class="sr-only">Copy hash </span>}<code>{shortHash}</code>
+                </Hash>
+              </li>
+            ))}
+          </ul>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { translateToUa } from '../../i18n/static';
+  import { onPageLoad } from '../../scripts/page-lifecycle';
+  import { showToast } from '../../scripts/toast';
+
+  onPageLoad((signal) => {
+    const ticker = document.querySelector('[data-fair-ticker]');
+    const strip = ticker?.querySelector<HTMLElement>('[data-ticker-strip]');
+    if (!ticker || !strip) return;
+
+    const motion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+    const updateMotion = () => {
+      ticker.toggleAttribute('data-running', motion.matches);
+      if (motion.matches) strip.scrollLeft = 0;
+    };
+
+    motion.addEventListener('change', updateMotion, { signal });
+    updateMotion();
+
+    const visibility = 'IntersectionObserver' in window
+      ? new IntersectionObserver(([entry]) => ticker.toggleAttribute('data-offscreen', !entry.isIntersecting))
+      : null;
+    visibility?.observe(ticker);
+    strip.addEventListener('focusout', (event) => {
+      if (motion.matches && !strip.contains(event.relatedTarget as Node | null)) strip.scrollLeft = 0;
+    }, { signal });
+
+    ticker.addEventListener('click', async (event) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-copy-hash]') : null;
+      const hash = target?.dataset.copyHash;
+      if (!hash) return;
+
+      let message = 'Hash copied to clipboard';
+      try {
+        await navigator.clipboard.writeText(hash);
+      } catch {
+        message = 'Could not copy the hash';
+      }
+      showToast(document.documentElement.lang === 'uk' ? translateToUa(message) : message);
+    }, { signal });
+
+    signal.addEventListener('abort', () => {
+      visibility?.disconnect();
+    }, { once: true });
+  });
+</script>
+
+<style>
+  .fair-ticker {
+    border-block: 1px solid var(--editorial-rule);
+    background: var(--editorial-paper);
+    color: rgb(var(--color-text-muted));
+    font: 600 .7rem/1.35 ui-monospace, monospace;
+  }
+  .ticker-strip { min-width: 0; overflow-x: auto; scrollbar-width: thin; --ticker-fade: .75rem; }
+  .ticker-strip:not(:has(.ticker-hash:focus-visible)) {
+    mask-image: linear-gradient(to right, transparent, #000 var(--ticker-fade), #000 calc(100% - var(--ticker-fade)), transparent);
+  }
+  [data-running] .ticker-strip { --ticker-fade: clamp(1rem, 5vw, 5rem); }
+  .fair-ticker:not([data-running]) .ticker-list { padding-inline: var(--ticker-fade); }
+  .ticker-track, .ticker-list { display: flex; width: max-content; }
+  .ticker-repeat { display: none; }
+  .ticker-record {
+    display: flex;
+    flex: none;
+    align-items: center;
+    padding-inline: .8rem;
+    gap: .5rem;
+    min-height: 48px;
+    white-space: nowrap;
+    border-inline-end: 1px solid var(--editorial-rule);
+  }
+  .ticker-record > span:nth-child(2) { color: rgb(var(--color-text-primary)); }
+  .ticker-hand-label { text-transform: uppercase; }
+  .ticker-record > span:nth-child(2)::before,
+  .ticker-record > span:nth-child(3)::before { content: "·" / ""; margin-inline-end: .5rem; }
+  .ticker-record .ticker-hash {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: .25rem;
+    color: var(--editorial-ink);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  .ticker-hash:focus-visible { outline-offset: -2px; }
+  @media (max-width: 480px) {
+    .ticker-record { padding-inline: .5rem; gap: .3rem; }
+    .ticker-record > span:nth-child(2)::before,
+    .ticker-record > span:nth-child(3)::before { margin-inline-end: .3rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-running] .ticker-strip:not(:has(.ticker-hash:focus-visible)) { overflow-x: hidden; }
+    [data-running] .ticker-strip:not(:has(.ticker-hash:focus-visible)) .ticker-repeat { display: flex; }
+    [data-running] .ticker-strip:not(:has(.ticker-hash:focus-visible)) .ticker-track {
+      animation: fair-ticker-loop 60s linear infinite;
+      animation-play-state: var(--ticker-play-state, running);
+    }
+    [data-offscreen] { --ticker-play-state: paused; }
+  }
+  @media (hover: hover) {
+    .fair-ticker:hover { --ticker-play-state: paused; }
+  }
+  @keyframes fair-ticker-loop { to { transform: translate3d(-50%, 0, 0); } }
+</style>

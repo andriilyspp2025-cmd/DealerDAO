@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { AUTH_TEXT } from '../../constants/auth';
 
   let { email = $bindable('') }: { email: string } = $props();
@@ -17,7 +18,7 @@
     class="input-base"
   />
   <div class="bonus-notice-box">
-    <span class="text-gold">🛡️</span>
+    <EditorialIcon name="shield" size={20} />
     <span><strong>{AUTH_TEXT.guest.emailBalanceNoteTitle}</strong> {AUTH_TEXT.guest.emailBalanceNoteBody}</span>
   </div>
 </div>

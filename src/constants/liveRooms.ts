@@ -9,7 +9,7 @@ export interface LiveRoom {
   gameType: GameType;
   gameLabel: string;
   dealerName: string;
-  icon: string;
+  tableCode: string;
   cvScore: string;
   health: { status: HealthStatus; pct: number };
   bankrollUsdt: number;
@@ -37,7 +37,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'blackjack',
     gameLabel: 'Blackjack',
     dealerName: 'Dealer Marcus',
-    icon: '🃏',
+    tableCode: 'TBL-01',
     cvScore: 'CV 99.8%',
     health: { status: 'healthy', pct: 100 },
     bankrollUsdt: 25000,
@@ -50,7 +50,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'roulette',
     gameLabel: 'Roulette',
     dealerName: 'Dealer Elena',
-    icon: '🎡',
+    tableCode: 'TBL-02',
     cvScore: 'CV 99.4%',
     health: { status: 'healthy', pct: 98 },
     bankrollUsdt: 12000,
@@ -63,7 +63,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'baccarat',
     gameLabel: 'Baccarat',
     dealerName: 'Dealer Tom',
-    icon: '🎴',
+    tableCode: 'TBL-03',
     cvScore: 'CV 99.9%',
     health: { status: 'watch', pct: 62 },
     bankrollUsdt: 8000,
@@ -76,7 +76,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'poker',
     gameLabel: 'Poker',
     dealerName: 'Dealer Alex',
-    icon: '♠️',
+    tableCode: 'TBL-04',
     cvScore: 'CV 99.7%',
     health: { status: 'healthy', pct: 100 },
     bankrollUsdt: 40000,
@@ -89,7 +89,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'blackjack',
     gameLabel: 'Blackjack',
     dealerName: 'Dealer Dmytro',
-    icon: '🂡',
+    tableCode: 'TBL-05',
     cvScore: 'CV 99.6%',
     health: { status: 'low', pct: 28 },
     bankrollUsdt: 3500,
@@ -102,7 +102,7 @@ export const LIVE_ROOMS: LiveRoom[] = [
     gameType: 'roulette',
     gameLabel: 'Roulette',
     dealerName: 'Dealer Solomiya',
-    icon: '🎯',
+    tableCode: 'TBL-06',
     cvScore: 'CV 99.2%',
     health: { status: 'healthy', pct: 95 },
     bankrollUsdt: 9500,
@@ -133,7 +133,6 @@ export const ROOM_DETAIL_TEXT = {
     rooms: 'Live rooms'
   },
   hero: {
-    liveBadge: 'Live now',
     ctaPrimary: 'Watch stream',
     ctaSecondary: 'Verify a deal',
     stats: {
@@ -146,7 +145,7 @@ export const ROOM_DETAIL_TEXT = {
     badge: 'Live table',
     title: 'The table, streaming live',
     subtitle: 'A video stream with Computer Vision card recognition — every deal is recorded with a cryptographic hash.',
-    streamPlaceholder: 'LIVE STREAM',
+    streamPlaceholder: 'Studio preview',
     lastHandTitle: 'Last verified hand',
     lastHand: {
       cardsLabel: 'Cards on table',
@@ -168,17 +167,17 @@ export const ROOM_DETAIL_TEXT = {
     subtitle: 'Three independent layers of verification for every room.',
     pillars: [
       {
-        iconUrl: '/assets/Icons/icon-security.svg',
+        icon: 'scan',
         title: 'Real-time Computer Vision',
         description: 'The neural network recognises the cards directly from the table felt and cross-checks the result reported by the dealer.'
       },
       {
-        iconUrl: '/assets/Icons/icon-analytics-bankroll.svg',
+        icon: 'document',
         title: 'Every hand verifiable',
         description: 'The hand hash, server seed and CV log are available to the player immediately after the round ends.'
       },
       {
-        iconUrl: '/assets/Icons/icon-mpc-vault.svg',
+        icon: 'vault',
         title: 'Isolated bankroll',
         description: 'Room funds are locked in a separate MPC vault — the platform cannot move or swap them.'
       }

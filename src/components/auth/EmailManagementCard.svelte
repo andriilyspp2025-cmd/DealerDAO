@@ -1,4 +1,5 @@
 <script lang="ts">
+  import EditorialIcon from '../icons/EditorialIcon.svelte';
   import { type PlayerSession } from "../../stores/authStore";
   import { getSupabase } from "../../lib/supabase";
   import { playerText } from "../../i18n/player";
@@ -36,7 +37,7 @@
     <!-- ALREADY LINKED: Never prompt again! -->
     <div class="email-linked-box">
       <div class="flex items-center gap-2 text-gray-200">
-        <span class="text-accent-green">✉️</span>
+        <EditorialIcon name="mail" size={20} />
         <span>{AUTH_TEXT.dashboard.emailLinkedTitle}</span>
         <code
           class="text-accent-green font-mono font-semibold bg-black/40 px-2 py-0.5 rounded"
@@ -52,7 +53,7 @@
     <div class="email-prompt-box">
       <div class="flex items-center justify-between">
         <strong class="text-white text-sm"
-          >{AUTH_TEXT.dashboard.emailAddPromptTitle}</strong
+          ><EditorialIcon name="mail" size={20} /> {AUTH_TEXT.dashboard.emailAddPromptTitle}</strong
         >
         <span
           class="text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded text-[11px]"

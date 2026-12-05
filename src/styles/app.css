@@ -3,12 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+  :root { --font-editorial: 'Cormorant Garamond', serif; }
+
   body {
     @apply text-gray-200 font-sans antialiased selection:bg-gold selection:text-black min-h-screen flex flex-col;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply text-white font-bold tracking-tight font-heading;
+  h1, h2 {
+    @apply text-white font-semibold font-heading;
+    line-height: 1.1;
+    letter-spacing: -.025em;
+  }
+
+  h3, h4, h5, h6 {
+    @apply text-white font-semibold font-sans;
   }
 }
 
@@ -89,14 +97,6 @@
     @apply w-10 h-10 text-gold shrink-0;
   }
 
-  .icon-box-lg {
-    @apply w-12 h-12 text-gold shrink-0;
-  }
-
-  .avatar-circle {
-    @apply w-12 h-12 rounded-full bg-gold/20 border-2 border-gold flex items-center justify-center text-xl shrink-0;
-  }
-
   .step-circle-badge {
     @apply w-8 h-8 rounded-full bg-gold/20 text-gold font-bold flex items-center justify-center text-sm border border-gold/40 shrink-0;
   }
@@ -132,10 +132,6 @@
      ========================================================================= */
   .badge-gold {
     @apply inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-gold/15 text-gold-cream border border-gold/30;
-  }
-
-  .badge-live {
-    @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-red/20 text-accent-red border border-accent-red/40 uppercase tracking-wider;
   }
 
   .badge-verified {
@@ -175,7 +171,7 @@
   }
 
   .section-title {
-    @apply text-3xl sm:text-4xl font-extrabold text-white;
+    @apply text-3xl sm:text-4xl text-white;
   }
 
   .section-subtitle {
@@ -336,11 +332,11 @@
   }
 
   .legal-doc h1 {
-    @apply text-2xl sm:text-3xl font-extrabold text-white mb-6;
+    @apply text-2xl sm:text-3xl text-white mb-6;
   }
 
   .legal-doc h2 {
-    @apply text-lg sm:text-xl font-bold text-white mt-8 mb-3;
+    @apply text-lg sm:text-xl text-white mt-8 mb-3;
   }
 
   .legal-doc h3 {

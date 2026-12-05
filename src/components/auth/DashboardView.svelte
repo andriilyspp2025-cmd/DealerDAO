@@ -16,7 +16,7 @@
       <IconShield size={40} />
     </div>
     <div>
-      <h2 class="text-base font-bold text-white leading-tight">Security & limits center</h2>
+      <h2 class="text-base text-white leading-tight">Security & limits center</h2>
       <p class="text-[11px] text-gray-400">Progressive withdrawal levels</p>
     </div>
   </div>

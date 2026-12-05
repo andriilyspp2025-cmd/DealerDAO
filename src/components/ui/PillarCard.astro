@@ -1,17 +1,15 @@
 ---
-import { sitePath } from '../../lib/site-path';
-import IconShield from '../icons/IconShield.svelte';
+import EditorialIcon, { type EditorialGlyph } from '../icons/EditorialIcon.svelte';
 
 interface Props {
-  icon?: string;
-  iconUrl?: string;
+  icon: EditorialGlyph;
   title: string;
   description: string;
   number?: string;
   headingLevel?: 2 | 3;
 }
 
-const { icon, iconUrl, title, description, number, headingLevel = 3 } = Astro.props;
+const { icon, title, description, number, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}`;
 ---
 
@@ -19,20 +17,8 @@ const Heading = `h${headingLevel}`;
   {number && (
     <span class="absolute top-5 right-5 text-xs font-mono font-bold text-gold-cream tracking-widest">{number}</span>
   )}
-  {iconUrl ? (
-    <div class="icon-box-lg">
-      <img src={sitePath(iconUrl)} alt="" class="w-full h-full object-contain" loading="lazy" />
-    </div>
-  ) : icon === 'shield' ? (
-    <div class="icon-box-lg">
-      <IconShield size={48} />
-    </div>
-  ) : (
-    <div class="icon-box-lg text-4xl leading-none">
-      {icon}
-    </div>
-  )}
-  <Heading class="text-lg font-bold text-white">{title}</Heading>
+  <EditorialIcon name={icon} size={44} />
+  <Heading class="text-lg font-semibold text-white">{title}</Heading>
   <p class="text-xs text-gray-300 leading-relaxed">
     {description}
   </p>
